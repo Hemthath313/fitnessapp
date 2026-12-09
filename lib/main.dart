@@ -6,6 +6,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:fitness_app/app/app.dart';
 import 'package:fitness_app/services/ad_consent_service.dart';
+import 'package:fitness_app/services/ai_availability.dart';
 import 'package:fitness_app/services/notification_service.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:flutter/material.dart';
@@ -30,9 +31,15 @@ void main() {
         }
       }
 
-      // Initialize Gemini
-      if (dotenv.env['GEMINI_API_KEY'] != null) {
-        Gemini.init(apiKey: dotenv.env['GEMINI_API_KEY']!);
+      // Initialize Gemini (AI features hide themselves when this fails).
+      try {
+        final key = dotenv.env['GEMINI_API_KEY'];
+        if (key != null && key.isNotEmpty) {
+          Gemini.init(apiKey: key);
+          AiAvailability.geminiReady = true;
+        }
+      } catch (e) {
+        debugPrint('Gemini not available: $e');
       }
 
       // Initialize Firebase

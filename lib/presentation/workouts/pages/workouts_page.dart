@@ -22,7 +22,6 @@ class WorkoutPage extends StatefulWidget {
 
 class _WorkoutPageState extends State<WorkoutPage> {
   bool _isLoading = false;
-  int _workoutCount = 0;
 
   @override
   void initState() {
@@ -40,12 +39,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
   Future<void> _handleRefresh() async {
     await Provider.of<WorkoutProvider>(context, listen: false)
         .fetchAndSetWorkouts();
-  }
-
-  /// Interstitials now show only after a finished workout (see
-  /// InterstitialAdService.showIfDueAfterWorkout); this page shows none.
-  void _showInterstitialAd() {
-    _workoutCount++;
   }
 
   @override
@@ -112,8 +105,6 @@ class _WorkoutPageState extends State<WorkoutPage> {
 
                                 await WorkoutProvider
                                     .updateStatisticsAfterWorkout(context);
-
-                                _showInterstitialAd();
                               },
                             );
                           },

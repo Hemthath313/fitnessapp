@@ -131,9 +131,13 @@ void main() {
         await tester.pumpAndSettle();
 
         // Check that all 3 plans are rendered
-        final monthlyFinder = find.text('Gym Buddy AI Premium Monthly');
-        final yearlyFinder = find.text('Gym Buddy AI Premium Yearly');
-        final lifetimeFinder = find.text('Gym Buddy AI Premium Lifetime');
+        // Cards show short labels (Monthly / Yearly / Lifetime); find them
+        // by their plan-id keys.
+        final monthlyFinder =
+            find.byKey(const Key('premium_plan_gymbuddy_premium_monthly:monthly'));
+        final yearlyFinder =
+            find.byKey(const Key('premium_plan_gymbuddy_premium_monthly:yearly'));
+        final lifetimeFinder = find.byKey(const Key('premium_plan_premium_yearly'));
 
         expect(monthlyFinder, findsOneWidget);
         expect(yearlyFinder, findsOneWidget);

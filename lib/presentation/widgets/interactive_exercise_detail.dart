@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'dart:async';
@@ -603,10 +604,11 @@ class _InteractiveExerciseDetailWidgetState
                   );
                 }
               } catch (e) {
+                reportError(e);
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Failed to delete log: $e', style: const TextStyle(color: Colors.white)),
+                      content: Text("Couldn't delete this log. Please try again.", style: const TextStyle(color: Colors.white)),
                       backgroundColor: ColorManager.error,
                     ),
                   );

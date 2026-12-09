@@ -29,10 +29,6 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>NSCameraUsageDescription</key>
-	<string>Gym Buddy uses your camera to capture your fitness progress photos.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Gym Buddy needs access to your photo library to select and upload your fitness progress photos.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

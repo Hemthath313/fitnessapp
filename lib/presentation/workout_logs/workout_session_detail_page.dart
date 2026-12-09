@@ -1,3 +1,4 @@
+import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -351,6 +352,15 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
                 .asMap()
                 .entries
                 .map((e) => _buildExerciseCard(e.value, e.key)),
+
+            // Ad (free users only) after the log. Hidden while editing sets,
+            // where a stray tap would land on it.
+            if (!_editing)
+              PremiumAwareBannerAd(
+                pageName: 'history',
+                framed: true,
+                margin: EdgeInsets.only(top: 12.h),
+              ),
             SizedBox(height: 32.h),
           ],
         ),

@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'dart:io' show Platform;
 import 'package:fitness_app/services/update_service.dart';
@@ -68,9 +69,10 @@ class UpdateDialog extends StatelessWidget {
         );
       }
     } catch (e) {
+      reportError(e);
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error opening link: $e')),
+          SnackBar(content: Text("Couldn't open the link.")),
         );
       }
     }

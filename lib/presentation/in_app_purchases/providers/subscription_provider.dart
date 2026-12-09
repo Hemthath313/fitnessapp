@@ -604,8 +604,10 @@ class SubscriptionProvider with ChangeNotifier {
           if (isMonthly || isYearly) {
             final pricingPhase = offer.pricingPhases.last;
             final price = pricingPhase.formattedPrice;
-            
-            newPlans.add(SubscriptionPlan(
+            final trialDays = freeTrialDaysFrom(offer.pricingPhases.map(
+                (p) => (priceMicros: p.priceAmountMicros, period: p.billingPeriod)));
+
+            final plan = SubscriptionPlan(
               id: '${product.id}:${offer.basePlanId}',
               title: isYearly ? 'Gym Buddy AI Premium Yearly' : 'Gym Buddy AI Premium Monthly',
               description: isYearly 
@@ -614,7 +616,24 @@ class SubscriptionProvider with ChangeNotifier {
               price: price,
               isYearly: isYearly,
               productDetails: product,
-            ));
+              freeTrialDays: trialDays,
+            );
+
+            // Play lists every offer of a base plan as its own product
+            // (the base offer plus, say, a free-trial offer the user is
+            // eligible for). Show one card per base plan: a free trial wins,
+            // otherwise the plain base offer.
+            final existing = newPlans.indexWhere((p) => p.id == plan.id);
+            if (existing == -1) {
+              newPlans.add(plan);
+            } else {
+              final current = newPlans[existing];
+              final newHasTrial = plan.hasFreeTrial && !current.hasFreeTrial;
+              final newIsBase = !plan.hasFreeTrial &&
+                  !current.hasFreeTrial &&
+                  offer.offerId == null;
+              if (newHasTrial || newIsBase) newPlans[existing] = plan;
+            }
           }
         } else {
           // Fallback if no offer details (e.g. one-time product or legacy billing)
@@ -674,6 +693,51 @@ class SubscriptionProvider with ChangeNotifier {
     _plans = newPlans;
   }
 
+  /// Loads the store plans again, e.g. after the paywall opened offline and
+  /// showed no prices.
+  Future<void> reloadPlans() async {
+    _isLoading = true;
+    _error = null;
+    notifyListeners();
+    try {
+      final iap = iapService;
+      await iap.initialize();
+      _products = iap.products;
+      _updatePlans();
+      // If the first start failed, purchases were never being listened to.
+      _purchaseSubscription ??= iap.purchaseStream.listen(_handlePurchaseUpdate);
+    } catch (e) {
+      debugPrint('SubscriptionProvider: reloadPlans error: $e');
+    } finally {
+      _isLoading = false;
+      notifyListeners();
+    }
+  }
+
+  /// Length in days of a free first pricing phase (a free trial), or null.
+  /// [phases] are the offer's pricing phases in order, as price in micros
+  /// and an ISO-8601 billing period such as `P7D`, `P1W` or `P1M`.
+  @visibleForTesting
+  static int? freeTrialDaysFrom(
+      Iterable<({int priceMicros, String period})> phases) {
+    if (phases.isEmpty) return null;
+    final first = phases.first;
+    if (first.priceMicros != 0) return null;
+    final days = isoPeriodToDays(first.period);
+    return (days != null && days > 0) ? days : null;
+  }
+
+  /// `P7D` -> 7, `P1W` -> 7, `P1M` -> 30, `P1Y` -> 365. Null if unreadable.
+  @visibleForTesting
+  static int? isoPeriodToDays(String period) {
+    final m = RegExp(r'^P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?$')
+        .firstMatch(period.trim().toUpperCase());
+    if (m == null) return null;
+    int part(int i) => int.tryParse(m.group(i) ?? '') ?? 0;
+    final days = part(1) * 365 + part(2) * 30 + part(3) * 7 + part(4);
+    return days == 0 ? null : days;
+  }
+
   Future<void> buyPlan(SubscriptionPlan plan) async {
     try {
       await iapService.buyProduct(plan.productDetails);
@@ -706,6 +770,9 @@ class SubscriptionPlan {
   final ProductDetails productDetails;
   final String? offerToken;
 
+  /// Free-trial length the store offers this user for the plan, if any.
+  final int? freeTrialDays;
+
   SubscriptionPlan({
     required this.id,
     required this.title,
@@ -715,7 +782,10 @@ class SubscriptionPlan {
     this.isLifetime = false,
     required this.productDetails,
     this.offerToken,
+    this.freeTrialDays,
   });
 
   bool get isMonthly => !isYearly && !isLifetime;
+
+  bool get hasFreeTrial => (freeTrialDays ?? 0) > 0;
 }

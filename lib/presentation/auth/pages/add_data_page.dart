@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/presentation/auth/pages/plan_ready_screen.dart';
 import 'package:fitness_app/presentation/auth/widgets/add_data_widgets.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
@@ -124,11 +125,8 @@ class _AddDataPageState extends State<AddDataPage> {
       return;
     }
 
+    // Surname is optional (edit profile treats it the same way).
     final surname = _surnameController.text.trim();
-    if (surname.isEmpty) {
-      _showSnackBar('Surname is required');
-      return;
-    }
 
     final ageText = _ageController.text.trim();
     if (ageText.isEmpty) {
@@ -225,7 +223,8 @@ class _AddDataPageState extends State<AddDataPage> {
         }
       }
     } catch (e) {
-      _showSnackBar('Failed to save profile: ${e.toString()}');
+      reportError(e);
+      _showSnackBar("Couldn't save your profile. Check your connection and try again.");
     } finally {
       if (mounted) {
         setState(() {
@@ -283,7 +282,8 @@ class _AddDataPageState extends State<AddDataPage> {
 
       return true;
     } catch (e) {
-      _showSnackBar('Failed to save data: ${e.toString()}');
+      reportError(e);
+      _showSnackBar("Couldn't save your details. Check your connection and try again.");
       return false;
     }
   }

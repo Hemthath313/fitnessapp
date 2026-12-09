@@ -3,6 +3,7 @@ import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
 import 'package:provider/provider.dart';
 import 'package:fitness_app/utils/managers/asset_manager.dart';
 import 'package:fitness_app/utils/managers/string_manager.dart';
@@ -67,11 +68,16 @@ class _ExploreWidgetState extends State<ExploreWidget>
         'title': 'Workout Splits',
         'description': 'PPL, Bro Split, Upper/Lower — structured for real gains.',
         'isPremiumRequired': true,
-        'onTap': () {
+        'onTap': () async {
           final sub = Provider.of<SubscriptionProvider>(context, listen: false);
-          if (!sub.isPremium) {
-            context.push(Routes.premiumScreen);
-          } else {
+          // Pro, or a running 24-hour trial earned with a rewarded ad.
+          if (sub.isPremium || await ProPlansTrial.isActive()) {
+            if (mounted) context.push(Routes.workoutSplitsRoute);
+            return;
+          }
+          if (!mounted) return;
+          // Weekly ad trial when available, otherwise the paywall.
+          if (await ProPlansTrial.offer(context) && mounted) {
             context.push(Routes.workoutSplitsRoute);
           }
         },
@@ -137,7 +143,11 @@ class _ExploreWidgetState extends State<ExploreWidget>
               },
             ),
           ),
-          const PremiumAwareBannerAd(pageName: 'explore'),
+          // Gap above the bottom nav bar so taps on the nav don't land on the ad.
+          PremiumAwareBannerAd(
+            pageName: 'explore',
+            margin: EdgeInsets.only(top: 4.h, bottom: 10.h),
+          ),
         ],
       ),
     );

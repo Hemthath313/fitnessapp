@@ -1,3 +1,5 @@
+import 'package:fitness_app/services/starter_plan.dart';
+import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/utils/managers/card_size_manager.dart';
 import 'package:fitness_app/data/exercise_data.dart';
@@ -72,8 +74,9 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
           await NotificationService().cancelRestDayReminders();
         } catch (_) {}
       } catch (e) {
+        reportError(e);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Couldn't reset your weekly plan. Please try again.")));
       } finally {
         if (mounted) LoadingOverlay.hide(context);
       }
@@ -468,36 +471,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
             SizedBox(height: 6.h),
             Center(
               child: TextButton.icon(
-                onPressed: () async {
-                  try {
-                    await workoutProvider.restoreDefaultThreeDaySplit();
-                    await statsProvider.updateScheduledDays(
-                      const ['Monday', 'Wednesday', 'Friday'],
-                      effectiveDate: DateTime.now(),
-                    );
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: const Text(
-                            '3-Day Starter Routine activated! Ready for your workout.',
-                            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                          ),
-                          backgroundColor: ColorManager.successDark,
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text('Failed to activate starter plan: $e', style: const TextStyle(color: Colors.white)),
-                          backgroundColor: ColorManager.error,
-                        ),
-                      );
-                    }
-                  }
-                },
+                onPressed: () => activateFreeStarterPlan(context),
                 icon: const Icon(Icons.fitness_center_rounded, color: Colors.white, size: 16),
                 label: const Text(
                   'Or Activate Free 3-Day Starter Routine',
@@ -629,8 +603,9 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
         if (!mounted) return;
         await Provider.of<WorkoutProvider>(context, listen: false).fetchAndSetWorkouts();
       } catch (e) {
+        reportError(e);
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("Couldn't remove the workout. Please try again.")));
       } finally {
         if (mounted) LoadingOverlay.hide(context);
       }

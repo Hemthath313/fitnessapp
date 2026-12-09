@@ -1,36 +1,60 @@
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
+import 'package:fitness_app/presentation/in_app_purchases/onboarding_paywall.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
-import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/config/legal_links.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
-/// Pro screen: what you get (Free vs Pro), then one clear plan choice.
+/// Pro screen (paywall).
 ///
 /// Layout, top to bottom:
-///  1. Short headline that speaks to the user's goal.
-///  2. Free vs Pro comparison table.
+///  1. Gradient header with a goal-aware headline.
+///  2. Four key Pro benefits.
 ///  3. Plan cards (radio style). Yearly is pre-selected and shows the
-///     monthly equivalent and the saving when store prices allow it.
-///  4. One "Continue" button for the selected plan, Restore, legal text.
+///     monthly equivalent, the saving and any free trial the store offers.
+///  4. Free vs Pro comparison, then the store's legal text.
+///  Sticky bottom: what the selected plan costs, one clear button and, at
+///  the end of onboarding, "Continue with Free".
+///
+/// Two modes:
+///  * In-app (default): pushed from a locked feature, back arrow closes it.
+///  * Onboarding ([onboarding] set): shown once after "Your plan is ready".
+///    A close button and "Continue with Free" both call [onFinish], and so
+///    does a successful purchase.
 class PremiumScreen extends StatefulWidget {
-  const PremiumScreen({super.key});
+  const PremiumScreen({super.key, this.onboarding, this.onFinish});
+
+  /// Set when shown at the end of onboarding.
+  final OnboardingPaywallArgs? onboarding;
+
+  /// Where to go when the onboarding paywall is closed or bought. When null
+  /// the screen just pops.
+  final VoidCallback? onFinish;
 
   @override
-  _PremiumScreenState createState() => _PremiumScreenState();
+  State<PremiumScreen> createState() => _PremiumScreenState();
 }
 
 class _PremiumScreenState extends State<PremiumScreen> {
   String? _selectedPlanId;
   bool _buying = false;
+  bool _finished = false;
+
+  bool get _isOnboarding => widget.onboarding != null;
 
   @override
   void initState() {
     super.initState();
+    // Re-attach an existing purchase in the background. Skipped at
+    // onboarding: the user is new, the router already checked Pro, and on
+    // iOS a restore can pop an unexpected Apple ID prompt.
+    if (_isOnboarding) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
       final sub = Provider.of<SubscriptionProvider>(context, listen: false);
       if (!sub.isPremium) {
         sub.restorePurchases();
@@ -38,10 +62,25 @@ class _PremiumScreenState extends State<PremiumScreen> {
     });
   }
 
+  void _finish() {
+    if (_finished) return;
+    _finished = true;
+    if (widget.onFinish != null) {
+      widget.onFinish!();
+    } else {
+      Navigator.of(context).maybePop();
+    }
+  }
+
   // ── Copy ──────────────────────────────────────────────────────────────
 
   /// Headline subtitle tailored to the goal saved at onboarding.
   String _goalLine(BuildContext context) {
+    final onboarding = widget.onboarding;
+    if (onboarding != null) {
+      final kcal = NumberFormat.decimalPattern().format(onboarding.calories.round());
+      return 'You have your $kcal kcal daily target. ${onboarding.pitch}';
+    }
     final home = Provider.of<HomeProvider?>(context, listen: false);
     final goal = (home?.userData['goal'] ?? '').toString().toLowerCase();
     if (goal.contains('lose') || goal.contains('cut') || goal.contains('fat')) {
@@ -53,6 +92,17 @@ class _PremiumScreenState extends State<PremiumScreen> {
     return 'Personal plans, full history, meal tracking and no ads, so every workout counts.';
   }
 
+  static const List<_Benefit> _benefits = [
+    _Benefit(Icons.flag_rounded, 'Transformation programmes',
+        'Guided week-by-week plans built around your goal'),
+    _Benefit(Icons.restaurant_rounded, 'Meal plans and calorie tracking',
+        'Log meals and see your calories and macros each day'),
+    _Benefit(Icons.fitness_center_rounded, 'Unlimited plans and pro splits',
+        'PPL, Upper/Lower and as many custom plans as you like'),
+    _Benefit(Icons.block_rounded, 'No ads, more streak freezes',
+        'Train without interruptions, with 3 freezes a month'),
+  ];
+
   static const List<_CompareRow> _rows = [
     _CompareRow('Log workouts and track your streak', free: '✓', pro: '✓'),
     _CompareRow('Streak freezes', free: '1 / month', pro: '3 / month'),
@@ -62,6 +112,28 @@ class _PremiumScreenState extends State<PremiumScreen> {
     _CompareRow('Export history to CSV', free: '—', pro: '✓'),
     _CompareRow('Ads', free: 'Yes', pro: 'None'),
   ];
+
+  static String _label(SubscriptionPlan p) =>
+      p.isLifetime ? 'Lifetime' : (p.isYearly ? 'Yearly' : 'Monthly');
+
+  static String _unit(SubscriptionPlan p) =>
+      p.isLifetime ? 'once' : (p.isYearly ? '/year' : '/month');
+
+  String _ctaLabel(SubscriptionPlan p) {
+    if (p.hasFreeTrial) return 'Start ${p.freeTrialDays}-day free trial';
+    if (p.isLifetime) return 'Get lifetime access';
+    return p.isYearly ? 'Continue with yearly' : 'Continue with monthly';
+  }
+
+  /// One line above the button saying exactly what the tap will cost.
+  String _ctaSummary(SubscriptionPlan p) {
+    if (p.isLifetime) return '${p.price} once. No subscription.';
+    final per = p.isYearly ? 'year' : 'month';
+    if (p.hasFreeTrial) {
+      return 'Free for ${p.freeTrialDays} days, then ${p.price}/$per. Cancel anytime.';
+    }
+    return '${p.price}/$per, renews automatically. Cancel anytime.';
+  }
 
   // ── Plans ─────────────────────────────────────────────────────────────
 
@@ -147,25 +219,198 @@ class _PremiumScreenState extends State<PremiumScreen> {
     final plans = _getSortedPlans(subProvider.plans);
     final selected = _selected(plans);
 
-    return Scaffold(
-      backgroundColor: ColorManager.background,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: IconThemeData(color: ColorManager.textPrimary),
-        title: Text('Gym Buddy Pro', style: TextStyle(color: ColorManager.textPrimary)),
+    // Onboarding: once Pro is active (bought or restored), move on.
+    if (_isOnboarding && subProvider.isPremium && !_finished) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _finished) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: const Text("You're Pro now. Enjoy the full plan!",
+                style: TextStyle(color: Colors.white)),
+            backgroundColor: ColorManager.success,
+          ),
+        );
+        _finish();
+      });
+    }
+
+    return PopScope(
+      // At onboarding this is the only page on the stack: back means
+      // "not now", not "leave the app".
+      canPop: !_isOnboarding,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _isOnboarding) _finish();
+      },
+      child: Scaffold(
+        backgroundColor: ColorManager.background,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          iconTheme: IconThemeData(color: ColorManager.textPrimary),
+          automaticallyImplyLeading: !_isOnboarding,
+          leading: _isOnboarding
+              ? IconButton(
+                  key: const Key('premium_close_button'),
+                  tooltip: 'Close',
+                  icon: Icon(Icons.close_rounded, color: ColorManager.textSecondary),
+                  onPressed: _finish,
+                )
+              : null,
+          actions: [
+            if (!subProvider.isPremium)
+              TextButton(
+                key: const Key('premium_restore_button'),
+                onPressed: subProvider.isLoading ? null : () => subProvider.restorePurchases(),
+                child: Text(
+                  'Restore',
+                  style: TextStyle(color: ColorManager.textSecondary, fontSize: 14.sp),
+                ),
+              ),
+            SizedBox(width: 4.w),
+          ],
+        ),
+        bottomNavigationBar: _buildBottomBar(subProvider, selected),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 24.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // 1. Header
+              _buildHeader(context),
+              SizedBox(height: 20.h),
+
+              // 2. Benefits
+              ..._benefits.map(_buildBenefit),
+              SizedBox(height: 12.h),
+
+              // 3. Plans
+              if (subProvider.isPremium)
+                _buildAlreadyPro()
+              else if (plans.isEmpty)
+                (subProvider.isLoading
+                    ? SizedBox(
+                        height: 120.h,
+                        child: const Center(child: CircularProgressIndicator()),
+                      )
+                    : _buildPlansUnavailable(subProvider))
+              else ...[
+                _sectionTitle('Choose your plan'),
+                if (subProvider.error != null) ...[
+                  SizedBox(height: 4.h),
+                  Text(
+                    subProvider.error!,
+                    style: TextStyle(color: ColorManager.errorText, fontSize: 12.sp),
+                  ),
+                ],
+                SizedBox(height: 10.h),
+                ...plans.map((plan) => _buildPlanCard(
+                      plan,
+                      isSelected: plan.id == selected?.id,
+                      maths: plan.isYearly ? _yearlyMaths(plan, plans) : null,
+                    )),
+              ],
+              SizedBox(height: 20.h),
+
+              // 4. Free vs Pro
+              _sectionTitle('Free vs Pro'),
+              SizedBox(height: 10.h),
+              _buildComparison(),
+              SizedBox(height: 20.h),
+
+              // 5. Trust + legal
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.lock_outline_rounded, color: ColorManager.textTertiary, size: 14.sp),
+                  SizedBox(width: 6.w),
+                  Flexible(
+                    child: Text(
+                      'Secure checkout with App Store / Play Store · Cancel anytime',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 12.sp, color: ColorManager.textTertiary),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 8.h),
+              // Store requirement: auto-renew disclosure + working links.
+              Text(
+                'Subscriptions renew automatically until cancelled. Cancel anytime in Google Play / App Store settings at least 24 hours before renewal.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11.sp, color: ColorManager.textTertiary),
+              ),
+              SizedBox(height: 4.h),
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  TextButton(
+                    key: const Key('premium_terms_link'),
+                    onPressed: () => LegalLinks.open(context, LegalLinks.termsUrl),
+                    style: TextButton.styleFrom(
+                      foregroundColor: ColorManager.textSecondary,
+                      textStyle: TextStyle(fontSize: 12.sp, decoration: TextDecoration.underline),
+                    ),
+                    child: const Text('Terms of Use'),
+                  ),
+                  Text('·', style: TextStyle(fontSize: 12.sp, color: ColorManager.textTertiary)),
+                  TextButton(
+                    key: const Key('premium_privacy_link'),
+                    onPressed: () => LegalLinks.open(context, LegalLinks.privacyPolicyUrl),
+                    style: TextButton.styleFrom(
+                      foregroundColor: ColorManager.textSecondary,
+                      textStyle: TextStyle(fontSize: 12.sp, decoration: TextDecoration.underline),
+                    ),
+                    child: const Text('Privacy Policy'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ),
-      bottomNavigationBar: (subProvider.isPremium || selected == null)
-          ? null
-          : SafeArea(
-              minimum: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 12.h),
-              child: SizedBox(
+    );
+  }
+
+  Widget _sectionTitle(String text) => Text(
+        text,
+        style: TextStyle(
+          fontSize: 18.sp,
+          fontWeight: FontWeight.bold,
+          color: ColorManager.textPrimary,
+        ),
+      );
+
+  Widget? _buildBottomBar(SubscriptionProvider sub, SubscriptionPlan? selected) {
+    if (sub.isPremium) return null;
+    if (selected == null && !_isOnboarding) return null;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: ColorManager.surface,
+        border: Border(top: BorderSide(color: ColorManager.divider)),
+      ),
+      child: SafeArea(
+        top: false,
+        minimum: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, _isOnboarding ? 4.h : 12.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (selected != null) ...[
+              Text(
+                _ctaSummary(selected),
+                key: const Key('premium_cta_summary'),
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12.sp, color: ColorManager.textSecondary),
+              ),
+              SizedBox(height: 8.h),
+              SizedBox(
+                width: double.infinity,
                 height: 52.h,
                 child: ElevatedButton(
                   key: const Key('premium_continue_button'),
-                  onPressed: subProvider.isLoading || _buying
-                      ? null
-                      : () => _buy(subProvider, selected),
+                  onPressed: sub.isLoading || _buying ? null : () => _buy(sub, selected),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: ColorManager.primary,
                     foregroundColor: ColorManager.onMint,
@@ -182,137 +427,193 @@ class _PremiumScreenState extends State<PremiumScreen> {
                               strokeWidth: 2, color: Colors.white),
                         )
                       : Text(
-                          selected.isLifetime
-                              ? 'Get lifetime access'
-                              : (selected.isYearly
-                                  ? 'Continue with yearly'
-                                  : 'Continue with monthly'),
+                          _ctaLabel(selected),
                           style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold),
                         ),
                 ),
               ),
+            ],
+            if (_isOnboarding)
+              TextButton(
+                key: const Key('premium_continue_free'),
+                onPressed: _buying ? null : _finish,
+                child: Text(
+                  'Continue with Free',
+                  style: TextStyle(
+                    color: ColorManager.textSecondary,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Container(
+      key: const Key('premium_header'),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [ColorManager.gradientStart, ColorManager.heroTealMid],
+        ),
+        borderRadius: BorderRadius.circular(AppRadius.hero.r),
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -18.w,
+            top: -14.h,
+            child: Icon(
+              Icons.workspace_premium_rounded,
+              size: 120.sp,
+              color: Colors.white.withValues(alpha: 0.08),
             ),
-      body: subProvider.isLoading && plans.isEmpty
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16.w, 4.h, 16.w, 24.h),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. Headline
-                  Text(
-                    'Train smarter with Pro',
-                    style: TextStyle(
-                      fontSize: 24.sp,
-                      fontWeight: FontWeight.bold,
-                      color: ColorManager.textPrimary,
-                    ),
+          ),
+          Padding(
+            padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 22.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: ColorManager.premium,
+                    borderRadius: BorderRadius.circular(AppRadius.pill.r),
                   ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    _goalLine(context),
-                    style: TextStyle(fontSize: 14.sp, color: ColorManager.textSecondary, height: 1.4),
-                  ),
-                  SizedBox(height: SizeManager.s20.h),
-
-                  // 2. Free vs Pro
-                  _buildComparison(),
-                  SizedBox(height: SizeManager.s24.h),
-
-                  // 3. Plans
-                  if (subProvider.isPremium)
-                    _buildAlreadyPro()
-                  else ...[
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'Choose your plan',
-                            style: TextStyle(
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                              color: ColorManager.textPrimary,
-                            ),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: subProvider.isLoading
-                              ? null
-                              : () => subProvider.restorePurchases(),
-                          child: Text(
-                            'Restore',
-                            style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (subProvider.error != null) ...[
-                      SizedBox(height: 4.h),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.workspace_premium_rounded, color: Colors.black, size: 13.sp),
+                      SizedBox(width: 4.w),
                       Text(
-                        subProvider.error!,
-                        style: TextStyle(color: ColorManager.errorText, fontSize: 12.sp),
+                        'GYM BUDDY PRO',
+                        style: TextStyle(
+                          color: Colors.black,
+                          fontSize: 11.sp,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 0.6,
+                        ),
                       ),
                     ],
-                    SizedBox(height: 8.h),
-                    ...plans.map((plan) => _buildPlanCard(
-                          plan,
-                          isSelected: plan.id == selected?.id,
-                          maths: plan.isYearly ? _yearlyMaths(plan, plans) : null,
-                        )),
-                  ],
-                  SizedBox(height: 12.h),
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                Text(
+                  _isOnboarding ? 'Get the most from your plan' : 'Train smarter with Pro',
+                  key: const Key('premium_headline'),
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 24.sp,
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  _goalLine(context),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 14.sp,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                  // 4. Trust + legal
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.lock_outline_rounded, color: ColorManager.textTertiary, size: 14.sp),
-                      SizedBox(width: 6.w),
-                      Flexible(
-                        child: Text(
-                          'Secure checkout with App Store / Play Store · Cancel anytime',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 12.sp, color: ColorManager.textTertiary),
-                        ),
-                      ),
-                    ],
+  Widget _buildBenefit(_Benefit b) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 14.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36.w,
+            height: 36.w,
+            decoration: BoxDecoration(
+              color: ColorManager.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(AppRadius.small.r),
+            ),
+            child: Icon(b.icon, color: ColorManager.primaryText, size: 18.sp),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  b.title,
+                  style: TextStyle(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold,
+                    color: ColorManager.textPrimary,
                   ),
-                  SizedBox(height: 8.h),
-                  // Store requirement: auto-renew disclosure + working links.
-                  Text(
-                    'Subscriptions renew automatically until cancelled. Cancel anytime in Google Play / App Store settings at least 24 hours before renewal.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 11.sp, color: ColorManager.textTertiary),
-                  ),
-                  SizedBox(height: 4.h),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      TextButton(
-                        key: const Key('premium_terms_link'),
-                        onPressed: () => LegalLinks.open(context, LegalLinks.termsUrl),
-                        style: TextButton.styleFrom(
-                          foregroundColor: ColorManager.textSecondary,
-                          textStyle: TextStyle(fontSize: 12.sp, decoration: TextDecoration.underline),
-                        ),
-                        child: const Text('Terms of Use'),
-                      ),
-                      Text('·', style: TextStyle(fontSize: 12.sp, color: ColorManager.textTertiary)),
-                      TextButton(
-                        key: const Key('premium_privacy_link'),
-                        onPressed: () => LegalLinks.open(context, LegalLinks.privacyPolicyUrl),
-                        style: TextButton.styleFrom(
-                          foregroundColor: ColorManager.textSecondary,
-                          textStyle: TextStyle(fontSize: 12.sp, decoration: TextDecoration.underline),
-                        ),
-                        child: const Text('Privacy Policy'),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  b.subtitle,
+                  style: TextStyle(fontSize: 12.sp, color: ColorManager.textSecondary, height: 1.3),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPlansUnavailable(SubscriptionProvider sub) {
+    return Container(
+      key: const Key('premium_plans_unavailable'),
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: ColorManager.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card.r),
+        border: Border.all(color: ColorManager.divider),
+      ),
+      child: Column(
+        children: [
+          Icon(Icons.cloud_off_rounded, color: ColorManager.textTertiary, size: 28.sp),
+          SizedBox(height: 8.h),
+          Text(
+            "Couldn't load plans",
+            style: TextStyle(
+              fontSize: 16.sp,
+              fontWeight: FontWeight.bold,
+              color: ColorManager.textPrimary,
+            ),
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            'Check your connection and that you are signed in to the store, then try again.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 13.sp, color: ColorManager.textSecondary),
+          ),
+          SizedBox(height: 12.h),
+          OutlinedButton(
+            key: const Key('premium_retry_button'),
+            onPressed: sub.isLoading ? null : () => sub.reloadPlans(),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: ColorManager.primaryText,
+              side: BorderSide(color: ColorManager.primary),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.button.r),
               ),
             ),
+            child: const Text('Try again'),
+          ),
+        ],
+      ),
     );
   }
 
@@ -374,7 +675,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
   Widget _buildAlreadyPro() {
     return Container(
-      padding: EdgeInsets.all(SizeManager.s16.w),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: ColorManager.primary.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppRadius.card.r),
@@ -383,7 +684,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
       child: Row(
         children: [
           Icon(Icons.check_circle, color: ColorManager.primaryText),
-          SizedBox(width: SizeManager.s12.w),
+          SizedBox(width: 12.w),
           Expanded(
             child: Text(
               "You're a Pro member. Thanks for your support!",
@@ -401,7 +702,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
     ({String perMonth, int savePercent})? maths,
   }) {
     final String? badge = plan.isYearly
-        ? (maths != null ? 'Save ${maths.savePercent}%' : 'Best value')
+        ? (maths != null && maths.savePercent > 0 ? 'Save ${maths.savePercent}%' : 'Best value')
         : (plan.isLifetime ? 'One-time' : null);
     final String periodLine = plan.isLifetime
         ? 'Pay once, keep Pro forever'
@@ -411,94 +712,131 @@ class _PremiumScreenState extends State<PremiumScreen> {
 
     return Padding(
       padding: EdgeInsets.only(bottom: 10.h),
-      child: InkWell(
-        key: Key('premium_plan_${plan.id}'),
-        borderRadius: BorderRadius.circular(AppRadius.tile.r),
-        onTap: () => setState(() => _selectedPlanId = plan.id),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          padding: EdgeInsets.all(14.w),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? ColorManager.primary.withValues(alpha: 0.08)
-                : ColorManager.surface,
-            borderRadius: BorderRadius.circular(AppRadius.tile.r),
-            border: Border.all(
-              color: isSelected ? ColorManager.primary : ColorManager.divider,
-              width: isSelected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
-                color: isSelected ? ColorManager.primaryText : ColorManager.textTertiary,
-                size: 22.sp,
+      child: Semantics(
+        button: true,
+        selected: isSelected,
+        inMutuallyExclusiveGroup: true,
+        child: InkWell(
+          key: Key('premium_plan_${plan.id}'),
+          borderRadius: BorderRadius.circular(AppRadius.tile.r),
+          onTap: () => setState(() => _selectedPlanId = plan.id),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 14.h),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? ColorManager.primary.withValues(alpha: 0.08)
+                  : ColorManager.surface,
+              borderRadius: BorderRadius.circular(AppRadius.tile.r),
+              border: Border.all(
+                color: isSelected ? ColorManager.primary : ColorManager.divider,
+                width: isSelected ? 2 : 1,
               ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            plan.title,
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isSelected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded,
+                  color: isSelected ? ColorManager.primaryText : ColorManager.textTertiary,
+                  size: 22.sp,
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 6.w,
+                        runSpacing: 4.h,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(
+                            _label(plan),
                             style: TextStyle(
-                              fontSize: 14.sp,
+                              fontSize: 16.sp,
                               fontWeight: FontWeight.bold,
                               color: ColorManager.textPrimary,
                             ),
                           ),
-                        ),
-                        if (badge != null) ...[
-                          SizedBox(width: 6.w),
-                          Container(
-                            padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                            decoration: BoxDecoration(
-                              color: plan.isYearly
-                                  ? ColorManager.success.withValues(alpha: 0.16)
-                                  : ColorManager.premium.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Text(
-                              badge,
-                              style: TextStyle(
-                                fontSize: 11.sp,
-                                fontWeight: FontWeight.bold,
+                          if (badge != null)
+                            Container(
+                              padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                              decoration: BoxDecoration(
                                 color: plan.isYearly
-                                    ? ColorManager.successText
-                                    : ColorManager.warningText,
+                                    ? ColorManager.success.withValues(alpha: 0.16)
+                                    : ColorManager.premium.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(AppRadius.pill.r),
+                              ),
+                              child: Text(
+                                badge,
+                                style: TextStyle(
+                                  fontSize: 11.sp,
+                                  fontWeight: FontWeight.bold,
+                                  color: plan.isYearly
+                                      ? ColorManager.successText
+                                      : ColorManager.warningText,
+                                ),
                               ),
                             ),
-                          ),
                         ],
+                      ),
+                      SizedBox(height: 3.h),
+                      Text(
+                        periodLine,
+                        style: TextStyle(fontSize: 12.sp, color: ColorManager.textSecondary),
+                      ),
+                      if (plan.hasFreeTrial) ...[
+                        SizedBox(height: 3.h),
+                        Row(
+                          children: [
+                            Icon(Icons.check_rounded, color: ColorManager.successText, size: 14.sp),
+                            SizedBox(width: 4.w),
+                            Text(
+                              '${plan.freeTrialDays} days free, cancel anytime',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w600,
+                                color: ColorManager.successText,
+                              ),
+                            ),
+                          ],
+                        ),
                       ],
-                    ),
-                    SizedBox(height: 2.h),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
                     Text(
-                      periodLine,
-                      style: TextStyle(fontSize: 12.sp, color: ColorManager.textSecondary),
+                      plan.price,
+                      style: TextStyle(
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                        color: ColorManager.textPrimary,
+                      ),
+                    ),
+                    Text(
+                      _unit(plan),
+                      style: TextStyle(fontSize: 11.sp, color: ColorManager.textTertiary),
                     ),
                   ],
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                plan.price,
-                style: TextStyle(
-                  fontSize: 16.sp,
-                  fontWeight: FontWeight.bold,
-                  color: ColorManager.textPrimary,
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+class _Benefit {
+  const _Benefit(this.icon, this.title, this.subtitle);
+  final IconData icon;
+  final String title;
+  final String subtitle;
 }
 
 class _CompareRow {

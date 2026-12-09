@@ -1,7 +1,7 @@
+import 'package:fitness_app/services/starter_plan.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/data/exercise_data.dart';
 import 'package:fitness_app/model/workout_model.dart';
-import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
@@ -513,39 +513,6 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
     );
   }
 
-  Future<void> _activateFreeStarterPlan(BuildContext context) async {
-    try {
-      final workoutProvider =
-          Provider.of<WorkoutProvider>(context, listen: false);
-      final statsProvider =
-          Provider.of<StatisticsProvider>(context, listen: false);
-      await workoutProvider.restoreDefaultThreeDaySplit();
-      final now = workoutProvider.currentNow;
-      await statsProvider.updateScheduledDays(
-        const ['Monday', 'Wednesday', 'Friday'],
-        effectiveDate: now,
-      );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              '3-Day Starter Routine activated! Ready for your workout.',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-            ),
-            backgroundColor: ColorManager.successDark,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to activate starter plan: $e', style: const TextStyle(color: Colors.white)),
-            backgroundColor: ColorManager.error,
-          ),
-        );
-      }
-    }
-  }
+  Future<void> _activateFreeStarterPlan(BuildContext context) =>
+      activateFreeStarterPlan(context);
 }

@@ -23,6 +23,9 @@
 # Keep Home Widget Provider
 -keep class com.gymbuddy.fitnessapp.FitnessWidgetProvider { *; }
 
+# Keep KeepSafe ReLinker used by Flutter engine
+-keep class com.getkeepsafe.relinker.** { *; }
+
 # Keep native methods
 -keepclasseswithmembernames class * {
     native <methods>;

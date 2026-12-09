@@ -1,3 +1,4 @@
+import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
@@ -136,6 +137,13 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
               // Weekly Consistency & Streak Calendar
               const StreakCalendarWidget(),
               SizedBox(height: 20.h),
+
+              // Ad (free users only), between the streak and weight sections.
+              PremiumAwareBannerAd(
+                pageName: 'progress',
+                framed: true,
+                margin: EdgeInsets.only(bottom: 20.h),
+              ),
 
               // Timeframe Tabs selector
               Container(

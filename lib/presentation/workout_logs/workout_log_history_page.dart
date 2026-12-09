@@ -1,3 +1,6 @@
+import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_prompt.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_service.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'dart:convert';
@@ -206,6 +209,21 @@ class WorkoutLogHistoryPage extends StatefulWidget {
       out.add(entries[i].item);
     }
     return out;
+  }
+
+  /// Index in [timeline] after which the feed shows its one ad: the
+  /// [afterCards]-th workout card, or the last card when there are fewer.
+  /// Null when there are no cards. Headers do not count as cards.
+  static int? adSlotAfter(List<HistoryFeedItem> timeline, {int afterCards = 3}) {
+    int? last;
+    var cards = 0;
+    for (var i = 0; i < timeline.length; i++) {
+      if (timeline[i].header != null) continue;
+      cards++;
+      last = i;
+      if (cards == afterCards) return i;
+    }
+    return last;
   }
 
   static DateTime normalizeDate(DateTime date) {
@@ -490,10 +508,18 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
     }
   }
 
-  void _showProFeatureDialog(BuildContext context) {
+  void _showProFeatureDialog(BuildContext context, {required bool hasNoLogs}) {
+    // Never ask for an ad when there is nothing to export.
+    if (hasNoLogs) {
+      AppFeedback.info(context, 'No workout logs to export yet. Log a workout first!');
+      return;
+    }
+    // Hide the ad option where no ad can play (no unit / no consent).
+    final offerAd = RewardedAdService.isOfferable;
+    if (offerAd) RewardedAdService.load();
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         backgroundColor: ColorManager.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
         title: Row(
@@ -504,21 +530,43 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
           ],
         ),
         content: Text(
-          'Exporting workout history as CSV is a Premium feature. Upgrade to unlock full access!',
+          offerAd
+              ? 'Exporting workout history as CSV is a Pro feature. Upgrade for unlimited exports, or watch a short video ad for 1 export now.'
+              : 'Exporting workout history as CSV is a Pro feature. Upgrade for unlimited exports.',
           style: TextStyle(color: ColorManager.textSecondary),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Maybe Later'),
           ),
+          if (offerAd)
+            OutlinedButton(
+              key: const Key('history_export_watch_ad_button'),
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                final rewarded = await runRewardedAdFlow(
+                  this.context,
+                  earlyDismissMessage:
+                      'Watch the full video ad to export your CSV.',
+                );
+                if (rewarded && mounted) {
+                  _exportLogs(this.context);
+                }
+              },
+              style: OutlinedButton.styleFrom(
+                foregroundColor: ColorManager.primaryText,
+                side: BorderSide(color: ColorManager.primary),
+              ),
+              child: const Text('Watch ad (1 export)'),
+            ),
           ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
+              Navigator.pop(dialogContext);
               context.push(Routes.premiumScreen);
             },
             style: ElevatedButton.styleFrom(backgroundColor: ColorManager.primary),
-            child: const Text('Go Premium', style: TextStyle(color: ColorManager.onMint)),
+            child: const Text('Go Pro', style: TextStyle(color: ColorManager.onMint)),
           ),
         ],
       ),
@@ -565,6 +613,9 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                   withHeaders: _selectedDay == null,
                 );
                 final isSearching = _query.trim().isNotEmpty;
+                final adAfter = subProvider.isPremium
+                    ? null
+                    : WorkoutLogHistoryPage.adSlotAfter(timeline);
                 final progressExercise = isSearching
                     ? WorkoutLogHistoryPage.singleMatchingExercise(
                         allSessions, allLogs, _query)
@@ -659,7 +710,11 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                           if (subProvider.isPremium) {
                                             _exportLogs(context);
                                           } else {
-                                            _showProFeatureDialog(context);
+                                            _showProFeatureDialog(
+                                              context,
+                                              hasNoLogs: logSnapshot.hasData &&
+                                                  allLogs.isEmpty,
+                                            );
                                           }
                                         }
                                       },
@@ -1119,7 +1174,20 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                         padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 40.h),
                         sliver: SliverList(
                           delegate: SliverChildBuilderDelegate(
-                            (context, index) {
+                            (context, rawIndex) {
+                              // One ad slot after the 3rd workout card
+                              // (free users only; empty until an ad loads).
+                              if (adAfter != null && rawIndex == adAfter + 1) {
+                                return PremiumAwareBannerAd(
+                                  key: const Key('history_feed_ad'),
+                                  pageName: 'history',
+                                  framed: true,
+                                  margin: EdgeInsets.only(bottom: 12.h),
+                                );
+                              }
+                              final index = adAfter != null && rawIndex > adAfter + 1
+                                  ? rawIndex - 1
+                                  : rawIndex;
                               final item = timeline[index];
                               if (item.header != null) {
                                 return Padding(
@@ -1141,7 +1209,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                               }
                               return LegacyWorkoutLogCard(log: item.log!);
                             },
-                            childCount: timeline.length,
+                            childCount: timeline.length + (adAfter != null ? 1 : 0),
                           ),
                         ),
                       ),

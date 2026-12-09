@@ -1,7 +1,9 @@
+import 'package:fitness_app/services/starter_plan.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/data/exercise_data.dart';
 import 'package:fitness_app/widgets/exercise_video_player.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
@@ -68,10 +70,16 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
   ];
   final List<int> _daysOptions = [3, 4, 5, 6];
 
+  /// Free users: 24-hour Pro plans trial earned with a rewarded ad.
+  bool _proPlansPass = false;
+
   @override
   void initState() {
     super.initState();
     _initGoalFromProfile();
+    ProPlansTrial.isActive().then((active) {
+      if (mounted && active) setState(() => _proPlansPass = true);
+    });
     final days = widget.initialDays;
     if (days != null && _daysOptions.contains(days)) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -175,9 +183,12 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
     final subscriptionProvider =
         Provider.of<SubscriptionProvider?>(context, listen: false);
     final isPremium = subscriptionProvider?.isPremium ?? false;
-    if (!isPremium) {
-      context.push(Routes.premiumScreen);
-      return;
+    if (!isPremium && !_proPlansPass) {
+      // Offers the weekly 24-hour trial by rewarded ad when available,
+      // otherwise opens the paywall.
+      final unlocked = await ProPlansTrial.offer(context);
+      if (!unlocked || !mounted) return;
+      setState(() => _proPlansPass = true);
     }
 
     setState(() {
@@ -531,37 +542,9 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
   }
 
   Future<void> _activateFreeStarterPlan(BuildContext context) async {
-    try {
-      final workoutProvider = Provider.of<WorkoutProvider>(context, listen: false);
-      final statsProvider = Provider.of<StatisticsProvider>(context, listen: false);
-      await workoutProvider.restoreDefaultThreeDaySplit();
-      final now = workoutProvider.currentNow;
-      await statsProvider.updateScheduledDays(
-        const ['Monday', 'Wednesday', 'Friday'],
-        effectiveDate: now,
-      );
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: const Text(
-              '3-Day Starter Routine activated! Ready for your workout.',
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-            ),
-            backgroundColor: ColorManager.successDark,
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
-        Navigator.pop(context);
-      }
-    } catch (e) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Failed to activate starter plan: $e', style: const TextStyle(color: Colors.white)),
-            backgroundColor: ColorManager.error,
-          ),
-        );
-      }
+    // Leaves the Plan Builder once the starter plan is active.
+    if (await activateFreeStarterPlan(context) && context.mounted) {
+      Navigator.pop(context);
     }
   }
 
@@ -591,8 +574,14 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
     final isPremium = subscriptionProvider?.isPremium ?? false;
 
     if (!isPremium) {
-      _showUpgradeToSaveDialog(context);
-      return;
+      // A running 24-hour trial (rewarded ad) also allows saving.
+      final trialActive = _proPlansPass && await ProPlansTrial.isActive();
+      if (!mounted) return;
+      if (!trialActive) {
+        setState(() => _proPlansPass = false);
+        _showUpgradeToSaveDialog(context);
+        return;
+      }
     }
 
     final provider = Provider.of<WorkoutProvider>(context, listen: false);
@@ -745,7 +734,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
   Widget _buildResultsSection() {
     final isPremium =
         Provider.of<SubscriptionProvider?>(context)?.isPremium ?? false;
-    final bool canSave = isPremium;
+    final bool canSave = isPremium || _proPlansPass;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

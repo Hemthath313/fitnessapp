@@ -26,7 +26,7 @@ class StringsManager {
       'Password reset link has been sent.\nCheck your email!';
   static const String ageHint = 'Age';
   static const String nameHint = 'Name';
-  static const String surnameHint = 'Surname';
+  static const String surnameHint = 'Surname (optional)';
   static const String settingsABtitle = 'SETTINGS';
   static const String addMealABtitle = 'Add Meal';
   static const String workoutsABtitle = 'MY WORKOUT';

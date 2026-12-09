@@ -1184,46 +1184,6 @@ class NotificationService {
     }
   }
 
-  /// Schedule photo check-in reminder
-  Future<void> scheduleTransformationPhotoCheckIn({
-    required int dayNumber,
-    required DateTime scheduledDate,
-  }) async {
-    try {
-      final hasPermission = await hasNotificationPermission();
-      if (!hasPermission) return;
-
-      const androidDetails = AndroidNotificationDetails(
-        'transformation_reminders',
-        'Transformation Reminders',
-        channelDescription: 'Reminders for transformation progress photos and milestones',
-        importance: Importance.high,
-        priority: Priority.high,
-      );
-      const iosDetails = DarwinNotificationDetails();
-      const platformChannelSpecifics = NotificationDetails(
-        android: androidDetails,
-        iOS: iosDetails,
-      );
-
-      final scheduleMode = await _resolveScheduleMode();
-
-      final tzScheduled = tz.TZDateTime.from(scheduledDate, tz.local);
-
-      await _localNotificationsPlugin.zonedSchedule(
-        id: 41,
-        title: '📸 Transformation Photo Check-In (Day $dayNumber)',
-        body: 'Take a progress photo today to celebrate your visual physique changes!',
-        scheduledDate: tzScheduled,
-        notificationDetails: platformChannelSpecifics,
-        payload: Routes.progressPhotosRoute,
-        androidScheduleMode: scheduleMode,
-      );
-    } catch (e) {
-      if (kDebugMode) print('Failed to schedule photo check-in reminder: $e');
-    }
-  }
-
   /// Schedule transformation milestone reminder
   Future<void> scheduleTransformationMilestoneReminder({
     required String milestoneTitle,
@@ -1383,6 +1343,7 @@ class NotificationService {
   Future<void> cancelTransformationReminders() async {
     try {
       await _localNotificationsPlugin.cancel(id: 40);
+      // 41: retired photo check-in reminder; still cancelled for old installs.
       await _localNotificationsPlugin.cancel(id: 41);
       await _localNotificationsPlugin.cancel(id: 42);
       await _localNotificationsPlugin.cancel(id: 43);

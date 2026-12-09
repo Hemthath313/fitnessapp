@@ -1,3 +1,4 @@
+import 'package:fitness_app/presentation/home/widgets/streak_freeze_reward_card.dart';
 import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/presentation/consumption/providers/consumption_provider.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
@@ -168,6 +169,10 @@ class _HomePageState extends State<HomePage> {
               const NextBadgeCard(),
               SizedBox(height: SizeManager.s8.h),
 
+              // 2c. Free users: opt-in rewarded ad for an extra streak freeze
+              // (once a week; renders nothing when not offered).
+              const StreakFreezeRewardCard(),
+
               // 3. Weekly activity bars — progress at a glance
               const WeeklyActivityBars(),
               SizedBox(height: SizeManager.s8.h),
@@ -176,11 +181,18 @@ class _HomePageState extends State<HomePage> {
               const QuickActionsWidget(),
               SizedBox(height: SizeManager.s16.h),
 
+              // Ad (free users only): mid-dashboard where people actually
+              // look, in an "Ad" card. Takes no space until an ad loads.
+              PremiumAwareBannerAd(
+                pageName: 'home',
+                framed: true,
+                margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, SizeManager.s16.h),
+              ),
+
               // 5. Discovery Shelf — Transformation Challenges & Technique Hub
               const DashboardChallengeSection(),
               SizedBox(height: SizeManager.s16.h),
 
-              const PremiumAwareBannerAd(pageName: 'home', bottomMargin: 60.0),
               SizedBox(height: SizeManager.s16.h),
             ],
           ),

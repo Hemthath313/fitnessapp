@@ -15,7 +15,6 @@ import '../presentation/settings/providers/settings_provider.dart';
 import '../presentation/profile/providers/profile_provider.dart';
 import '../presentation/home/providers/statistics_provider.dart';
 import '../presentation/workouts/providers/workout_provider.dart';
-import '../presentation/progress_photos/providers/progress_photo_provider.dart';
 import '../presentation/theme/providers/theme_provider.dart';
 import '../presentation/transformation_plans/providers/transformation_provider.dart';
 
@@ -454,9 +453,6 @@ class _MyAppState extends State<MyApp> {
         ),
         ChangeNotifierProvider(
           create: (_) => StatisticsProvider(),
-        ),
-        ChangeNotifierProvider(
-          create: (_) => ProgressPhotoProvider(),
         ),
         ChangeNotifierProxyProvider<SubscriptionProvider, TransformationProvider>(
           create: (_) => TransformationProvider(),

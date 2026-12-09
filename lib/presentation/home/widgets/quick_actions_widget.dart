@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:fitness_app/utils/router/router.dart';
 
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
+import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
 
@@ -17,6 +18,16 @@ class QuickActionsWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     // Water logging lives on the Today's Snapshot water card, so it is not
     // repeated here.
+    // Meal logging is Pro-only (PRODUCT_RULES.md): free users get an honest
+    // "Nutrition" tile (the hub's info and estimator) instead of "Log Meal".
+    SubscriptionProvider? sub;
+    try {
+      sub = Provider.of<SubscriptionProvider?>(context);
+    } on ProviderNotFoundException {
+      sub = null;
+    }
+    final canLogMeals = sub == null || sub.isPremium;
+
     return Selector<StatisticsProvider, bool>(
       selector: (_, stats) => stats.hasWorkoutToday,
       builder: (context, workoutDoneToday, _) {
@@ -30,7 +41,7 @@ class QuickActionsWidget extends StatelessWidget {
           },
           {
             'icon': Icons.restaurant_menu_rounded,
-            'label': 'Log Meal',
+            'label': canLogMeals ? 'Log Meal' : 'Nutrition',
             'alias': 'Diet Plans',
             'isCompleted': false,
             'onTap': () {

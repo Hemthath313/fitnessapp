@@ -1,3 +1,4 @@
+import 'package:fitness_app/presentation/main/pages/main_page.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/profile/profile_data.dart';
@@ -159,7 +160,14 @@ class _HomePageAppBarWidgetState extends State<HomePageAppBarWidget> {
                 ? '$streak day streak, $freezes streak ${freezes == 1 ? 'freeze' : 'freezes'} left. Opens workout history'
                 : 'No streak yet. Opens workout history',
             child: GestureDetector(
-          onTap: () => context.push(Routes.workoutHistoryRoute),
+          onTap: () {
+            // Switch to the History tab rather than stacking a second copy.
+            if (MainPage.isShowing) {
+              MainPage.tabRequest.value = MainPage.historyTab;
+            } else {
+              context.push(Routes.workoutHistoryRoute);
+            }
+          },
           behavior: HitTestBehavior.opaque,
           child: SizedBox(
             height: 44.h,

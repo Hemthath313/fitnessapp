@@ -4,6 +4,7 @@ import 'package:fitness_app/model/personal_record_model.dart';
 import 'package:fitness_app/model/workout_session_model.dart';
 import 'package:fitness_app/presentation/home/widgets/achievements_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
 import 'package:fitness_app/presentation/widgets/reminder_opt_in_card.dart';
 import 'package:fitness_app/services/session_reward_service.dart';
 import 'package:fitness_app/utils/haptics.dart';
@@ -129,6 +130,10 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
                       NextBadgeBar(progress: data.nextBadge!, padded: false),
                     SizedBox(height: 12.h),
                     widget.reminderCard,
+                    // Free users: opt-in "ad-free for 24h" (skips the ad
+                    // break this Done button may trigger). Renders nothing
+                    // for Pro or when no ad can play.
+                    const AdFreePassCard(),
                   ],
                 ),
               ),

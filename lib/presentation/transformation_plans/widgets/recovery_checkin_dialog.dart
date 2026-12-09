@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -211,11 +212,12 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
                           );
                         }
                       } catch (e) {
+                        reportError(e);
                         if (mounted) {
                           setState(() => _isSaving = false);
                           messenger.showSnackBar(
                             SnackBar(
-                              content: Text('Failed to save recovery check-in: $e', style: const TextStyle(color: Colors.white)),
+                              content: Text("Couldn't save your recovery check-in. Please try again.", style: const TextStyle(color: Colors.white)),
                               backgroundColor: ColorManager.error,
                             ),
                           );

@@ -16,6 +16,7 @@
         android:label="Gym Buddy"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon"
+        android:extractNativeLibs="true"
         android:enableOnBackInvokedCallback="true">
             <!-- AdMob App ID -->
            <meta-data

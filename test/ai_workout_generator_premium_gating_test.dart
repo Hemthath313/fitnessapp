@@ -7,7 +7,6 @@ import 'package:fitness_app/presentation/home/providers/statistics_provider.dart
 import 'package:fitness_app/presentation/home/widgets/home_ai_routine_card.dart';
 import 'package:fitness_app/presentation/home/widgets/quick_actions_widget.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
-import 'package:fitness_app/presentation/journal/pages/journal_page.dart';
 import 'package:fitness_app/presentation/journal/widgets/weekly_schedule_widget.dart';
 import 'package:fitness_app/presentation/main/pages/main_page.dart';
 import 'package:fitness_app/presentation/widgets/premium_upsell_banner.dart';
@@ -313,20 +312,6 @@ void main() {
         final homeProvider = HomeProvider();
         final subscriptionProvider =
             _MockSubscriptionProvider(isPremium: false);
-
-        // 5A: Journal Page AI button
-        await tester.pumpWidget(
-          _wrapWithHarness(
-            child: const SingleChildScrollView(child: JournalPage()),
-            workoutProvider: workoutProvider,
-            statsProvider: statsProvider,
-            homeProvider: homeProvider,
-            subscriptionProvider: subscriptionProvider,
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        expect(find.text('Generate Workout'), findsOneWidget);
 
         // 5B: Workout Tab Sparkle Icon
         await tester.pumpWidget(

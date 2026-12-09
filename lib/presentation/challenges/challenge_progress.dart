@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_unlocks.dart';
 
 /// Where the user is in the 30-day Six-Pack challenge.
 ///
@@ -34,6 +35,11 @@ class ChallengeProgress {
   /// Finishing [day] only moves progress forward. Re-doing an earlier day must
   /// never rewind the challenge or re-lock tomorrow's day.
   bool advancesProgress(int day) => day > lastCompletedDay;
+
+  /// Whether [day] may be played now: any earlier day (a repeat), or the
+  /// next day as long as today's workout isn't already done.
+  bool canStart(int day, DateTime now) =>
+      day <= lastCompletedDay || (day == currentDay && !isCompletedToday(now));
 
   /// Why a tile is not openable yet, in words the user can act on.
   ///
@@ -149,5 +155,40 @@ class FirestoreSixPackProgressStore implements SixPackProgressStore {
       'dateTime': DateTime.now(),
       'id': 'challenge_day_$day',
     });
+  }
+}
+
+/// Persists single-day Six-Pack challenge unlocks earned via rewarded ads.
+/// Six-pack days unlocked "for today" with a rewarded video ad. Backed by
+/// [RewardedUnlocks] (one pass per day, ending at local midnight), the same
+/// store every other rewarded placement uses.
+class SixPackAdUnlocks {
+  SixPackAdUnlocks._();
+
+  /// Days 1–3 are free, so only 4–30 can be ad-unlocked.
+  static const int firstProDay = 4;
+  static const int lastDay = 30;
+
+  static String _feature(int day) => 'sixpack_day_$day';
+
+  /// Returns all day numbers unlocked today via rewarded video ads.
+  static Future<Set<int>> unlockedDaysToday({DateTime? now}) async {
+    final days = <int>{};
+    for (var day = firstProDay; day <= lastDay; day++) {
+      if (await isUnlockedToday(day, now: now)) days.add(day);
+    }
+    return days;
+  }
+
+  /// Returns `true` when [day] was unlocked today via a rewarded video ad.
+  static Future<bool> isUnlockedToday(int day, {DateTime? now}) =>
+      RewardedUnlocks.hasPass(_feature(day), now: now);
+
+  /// Records that [day] was unlocked today via a rewarded video ad. The
+  /// unlock ends at local midnight.
+  static Future<void> unlockDayForToday(int day, {DateTime? now}) {
+    final t = now ?? DateTime.now();
+    final midnight = DateTime(t.year, t.month, t.day + 1);
+    return RewardedUnlocks.grantPass(_feature(day), midnight.difference(t), now: t);
   }
 }

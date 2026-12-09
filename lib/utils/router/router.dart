@@ -7,8 +7,9 @@ import 'package:fitness_app/presentation/auth/pages/login_or_register_page.dart'
 import 'package:fitness_app/presentation/auth/pages/plan_ready_screen.dart';
 import 'package:fitness_app/presentation/auth/providers/auth_provider.dart';
 import 'package:fitness_app/presentation/boarding/pages/boarding_page.dart';
-import 'package:fitness_app/presentation/chat_screen/chat_screen.dart';
+import 'package:fitness_app/presentation/in_app_purchases/onboarding_paywall.dart';
 import 'package:fitness_app/presentation/in_app_purchases/premimum_screen.dart';
+import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/transformation_plans/pages/transformation_hub_screen.dart';
 import 'package:fitness_app/presentation/transformation_plans/pages/transformation_onboarding_screen.dart';
 import 'package:fitness_app/presentation/transformation_plans/pages/transformation_plan_detail_screen.dart';
@@ -37,7 +38,6 @@ import 'package:fitness_app/presentation/diet_nutrition/diet_main.dart';
 import 'package:fitness_app/presentation/diet_nutrition/maintain_diet/maintain_diet.dart';
 import 'package:fitness_app/presentation/email_verification/email_verify.dart';
 import 'package:fitness_app/presentation/main/pages/main_page.dart';
-import 'package:fitness_app/presentation/notifications/pages/notifications_page.dart';
 import 'package:fitness_app/presentation/post_workout/recovery.dart';
 import 'package:fitness_app/presentation/profile/pages/change_measurements_page.dart';
 import 'package:fitness_app/presentation/profile/pages/change_weight_page.dart';
@@ -60,16 +60,12 @@ import 'package:fitness_app/presentation/workout_logs/workout_session_detail_pag
 import 'package:fitness_app/presentation/custom_workouts/workout_session_launcher_page.dart';
 import 'package:fitness_app/presentation/workout_logs/exercise_tracker_page.dart';
 import 'package:fitness_app/presentation/workout_logs/strength_analytics_page.dart';
-import 'package:fitness_app/presentation/progress_photos/progress_photos_screen.dart';
-import 'package:fitness_app/presentation/progress_photos/add_progress_photo_screen.dart';
-import 'package:fitness_app/presentation/progress_photos/photo_comparison_screen.dart';
 import 'package:fitness_app/presentation/profile/pages/monthly_comparison_page.dart';
 import 'package:fitness_app/presentation/diet_nutrition/pages/protein_chart_page.dart';
 import 'package:fitness_app/presentation/progress/muscle_analytics_page.dart';
 import 'package:fitness_app/presentation/challenges/exercise_of_the_week.dart';
 import 'package:fitness_app/presentation/ai_coach/workout_generator_screen.dart';
 import 'package:fitness_app/utils/managers/string_manager.dart';
-import 'package:fitness_app/utils/widgets/coming_soon.dart';
 import 'package:fitness_app/utils/widgets/page_transition.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -82,7 +78,6 @@ class Routes {
   static const String authRoute = '/auth';
   static const String cardioRoute = '/cardio';
   static const String bodypartsPage = '/bodypartsPage';
-  static const String notificationsRoute = '/notifications';
   static const String forgotPasswordRoute = '/forgotPassword';
   static const String changePasswordRoute = '/changePassword';
   static const String changeEmailRoute = '/changeEmail';
@@ -90,6 +85,7 @@ class Routes {
   static const String newMealRoute = '/newMeal';
   static const String addDataRoute = '/addData';
   static const String planReadyRoute = '/planReady';
+  static const String onboardingPaywallRoute = '/onboardingPaywall';
   static const String addWaterRoute = '/addWater';
   static const String addNewExerciseRoute = '/addExercise';
   static const String changeWeightRoute = '/changeWeight';
@@ -117,14 +113,8 @@ class Routes {
   static const String fullBodySplit = '/fullBodySplit';
   static const String upperLowerSplit = '/upperLowerSplit';
   static const String recoveryRoute = '/recovery';
-  static const String comingSoon = '/comingSoon';
   static const String workoutLogRoute = '/workoutLog';
   static const String workoutHistoryRoute = '/workoutHistory';
-  static const String progressPhotosRoute = '/progressPhotos';
-  static const String addProgressPhotoRoute = '/addProgressPhoto';
-  static const String photoComparisonRoute = '/photoComparison';
-  static const String plateauAnalysisRoute = '/plateauAnalysis';
-  static const String aiChatRoute = '/aiChat';
   static const String exerciseOfTheWeekRoute = '/exerciseOfTheWeek';
   static const String workoutGeneratorRoute = '/workoutGenerator';
   static const String monthlyComparisonRoute = '/monthlyComparison';
@@ -342,11 +332,6 @@ final GoRouter router = GoRouter(
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey, MaintainDietScreen())),
     GoRoute(
-        path: Routes.notificationsRoute,
-        pageBuilder: (context, state) =>
-            PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, NotificationsPage())),
-    GoRoute(
         path: Routes.forgotPasswordRoute,
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
@@ -366,11 +351,6 @@ final GoRouter router = GoRouter(
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey, DeleteAccountPage())),
-    GoRoute(
-        path: Routes.comingSoon,
-        pageBuilder: (context, state) =>
-            PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, ComingSoon())),
 
     GoRoute(
         path: Routes.newMealRoute,
@@ -389,15 +369,62 @@ final GoRouter router = GoRouter(
             state.extra is PlanReadyArgs ? null : Routes.mainRoute,
         pageBuilder: (context, state) {
           final router = GoRouter.of(context);
+          final args = state.extra as PlanReadyArgs;
+          var leaving = false;
+          // Both buttons pass through the one-time onboarding paywall
+          // (free users with store plans only), then carry on where the
+          // user was heading.
+          Future<void> leave({required bool buildWorkout}) async {
+            if (leaving) return;
+            leaving = true;
+            final sub = Provider.of<SubscriptionProvider>(context, listen: false);
+            final uid = sub.currentUserId;
+            final show = await OnboardingPaywall.shouldShow(
+              isPremium: sub.isPremium,
+              uid: uid,
+              hasPlans: sub.plans.isNotEmpty,
+            );
+            if (!show) {
+              router.go(Routes.mainRoute);
+              if (buildWorkout) router.push(Routes.workoutGeneratorRoute);
+              return;
+            }
+            await OnboardingPaywall.markSeen(uid!);
+            router.go(
+              Routes.onboardingPaywallRoute,
+              extra: OnboardingPaywallArgs(
+                goal: args.goal,
+                calories: args.calories,
+                buildWorkout: buildWorkout,
+              ),
+            );
+          }
+
           return PageTransitions.buildPageWithSlideTransition(
             state.pageKey,
             PlanReadyScreen(
-              args: state.extra as PlanReadyArgs,
-              onBuildWorkout: () {
+              args: args,
+              onBuildWorkout: () => leave(buildWorkout: true),
+              onSkip: () => leave(buildWorkout: false),
+            ),
+          );
+        }),
+    GoRoute(
+        path: Routes.onboardingPaywallRoute,
+        // Only reachable from the plan screen, with its data.
+        redirect: (context, state) =>
+            state.extra is OnboardingPaywallArgs ? null : Routes.mainRoute,
+        pageBuilder: (context, state) {
+          final router = GoRouter.of(context);
+          final args = state.extra as OnboardingPaywallArgs;
+          return PageTransitions.buildPageWithSlideInFromBottomTransition(
+            state.pageKey,
+            PremiumScreen(
+              onboarding: args,
+              onFinish: () {
                 router.go(Routes.mainRoute);
-                router.push(Routes.workoutGeneratorRoute);
+                if (args.buildWorkout) router.push(Routes.workoutGeneratorRoute);
               },
-              onSkip: () => router.go(Routes.mainRoute),
             ),
           );
         }),
@@ -457,26 +484,6 @@ final GoRouter router = GoRouter(
           return PageTransitions.buildPageWithSlideTransition(
               state.pageKey, ExerciseTrackerPage(exerciseName: exerciseName));
         }),
-    GoRoute(
-        path: Routes.progressPhotosRoute,
-        pageBuilder: (context, state) =>
-            PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, const ProgressPhotosScreen())),
-    GoRoute(
-        path: Routes.addProgressPhotoRoute,
-        pageBuilder: (context, state) =>
-            PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, const AddProgressPhotoScreen())),
-    GoRoute(
-        path: Routes.photoComparisonRoute,
-        pageBuilder: (context, state) =>
-            PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, const PhotoComparisonScreen())),
-    GoRoute(
-        path: Routes.aiChatRoute,
-        pageBuilder: (context, state) =>
-            PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, const ChatScreen())),
     GoRoute(
         path: Routes.exerciseOfTheWeekRoute,
         pageBuilder: (context, state) =>

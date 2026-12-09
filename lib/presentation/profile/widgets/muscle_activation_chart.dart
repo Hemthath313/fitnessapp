@@ -2,6 +2,9 @@ import 'dart:ui' show ImageFilter;
 
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/model/workout_log.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_service.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_unlocks.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
@@ -21,6 +24,24 @@ class MuscleActivationChart extends StatefulWidget {
 
 class _MuscleActivationChartState extends State<MuscleActivationChart> {
   final _logService = WorkoutLogService();
+
+  /// 24-hour view earned with a rewarded ad (free users).
+  static const String _adPassFeature = 'muscle_breakdown';
+  bool _adPassActive = false;
+
+  @override
+  void initState() {
+    super.initState();
+    RewardedUnlocks.hasPass(_adPassFeature).then((active) {
+      if (!mounted) return;
+      if (active) {
+        setState(() => _adPassActive = true);
+      } else {
+        final sub = maybeSubscription(context, listen: false);
+        if (sub != null && !sub.isPremium) RewardedAdService.load();
+      }
+    });
+  }
 
   String _getMuscleGroup(String exerciseName, String category) {
     final name = exerciseName.toLowerCase();
@@ -256,8 +277,9 @@ class _MuscleActivationChartState extends State<MuscleActivationChart> {
                     ),
                   ),
 
-                  // Free users: the real chart blurred, with an unlock button.
-                  if (!isPremium)
+                  // Free users: the real chart blurred, with an unlock button
+                  // (Pro, or a 24-hour pass from a rewarded ad).
+                  if (!isPremium && !_adPassActive)
                     Positioned.fill(
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(16.r),
@@ -296,6 +318,12 @@ class _MuscleActivationChartState extends State<MuscleActivationChart> {
                                   ),
                                   child: Text('Unlock with Pro',
                                       style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold)),
+                                ),
+                                RewardedPassButton(
+                                  feature: _adPassFeature,
+                                  onUnlocked: () {
+                                    if (mounted) setState(() => _adPassActive = true);
+                                  },
                                 ),
                               ],
                             ),

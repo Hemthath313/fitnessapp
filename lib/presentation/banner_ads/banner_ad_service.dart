@@ -1,7 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:fitness_app/utils/ad_config.dart';
+import 'package:fitness_app/utils/managers/color_manager.dart';
+import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/services/ad_consent_service.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_unlocks.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -11,18 +17,35 @@ class BannerAdService {
   }
 }
 
+/// Inner padding of a framed ("Ad" card) banner.
+const double _framePadding = 10;
+
 class BannerAdWidget extends StatefulWidget {
   final String? pageName; // Optional page name to use specific ad unit
   final double bottomMargin;
+
+  /// Width the banner may use. Defaults to the screen width.
+  final double? maxWidth;
+
+  /// Show the banner inside a card with an "Ad" label, for ads placed
+  /// between content (feeds, dashboards) rather than pinned to an edge.
+  final bool framed;
+
+  /// Space around the ad, applied only once an ad has loaded so an empty
+  /// slot takes no room.
+  final EdgeInsetsGeometry margin;
 
   const BannerAdWidget({
     super.key,
     this.pageName,
     this.bottomMargin = 0.0,
+    this.maxWidth,
+    this.framed = false,
+    this.margin = EdgeInsets.zero,
   });
 
   @override
-  _BannerAdWidgetState createState() => _BannerAdWidgetState();
+  State<BannerAdWidget> createState() => _BannerAdWidgetState();
 }
 
 class _BannerAdWidgetState extends State<BannerAdWidget> {
@@ -41,13 +64,13 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   Future<void> _loadAd() async {
     if (!mounted) return;
 
+    final adUnitId =
+        BannerAdService.getAdUnitIdForPage(widget.pageName ?? 'home');
     try {
-      final adUnitId =
-          BannerAdService.getAdUnitIdForPage(widget.pageName ?? 'home');
+      double width = widget.maxWidth ?? MediaQuery.of(context).size.width;
+      if (widget.framed) width -= 2 * _framePadding.w + 2;
 
-      double screenWidth = MediaQuery.of(context).size.width;
-
-      if (screenWidth <= 0) {
+      if (width <= 0) {
         // Fallback to standard banner if width not available
         _createBannerAd(adUnitId, AdSize.banner);
         return;
@@ -55,19 +78,24 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
       final AnchoredAdaptiveBannerAdSize? size =
           await AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(
-              screenWidth.truncate());
+              width.truncate());
 
       _createBannerAd(adUnitId, size ?? AdSize.banner);
     } catch (e) {
-      print('Error in _loadAd: $e');
-      final adUnitId = BannerAdService.getAdUnitIdForPage(widget.pageName ?? 'home');
+      debugPrint('[Ads] banner size error: $e');
       _createBannerAd(adUnitId, AdSize.banner);
     }
   }
 
   void _createBannerAd(String adUnitId, AdSize size) {
-    if (!mounted) return;
-    
+    if (!mounted || _bannerAd != null) return;
+    // No ad unit for this platform yet (see AdConfig): show nothing.
+    if (adUnitId.isEmpty) {
+      debugPrint('[Ads] no banner unit for this platform, skipping');
+      return;
+    }
+    debugPrint('[Ads] requesting banner ($adUnitId, ${widget.pageName})');
+
     setState(() {
       _adSize = size;
     });
@@ -78,6 +106,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
       request: const AdRequest(),
       listener: BannerAdListener(
         onAdLoaded: (_) {
+          debugPrint('[Ads] banner loaded ($adUnitId, ${widget.pageName})');
           if (mounted) {
             setState(() {
               _isAdLoaded = true;
@@ -85,6 +114,8 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
           }
         },
         onAdFailedToLoad: (ad, error) {
+          debugPrint('[Ads] banner failed to load ($adUnitId): '
+              '${error.code} ${error.message}');
           ad.dispose();
         },
       ),
@@ -98,15 +129,54 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     }
 
     final double displayHeight = _adSize?.height.toDouble() ?? 50.0;
+    final double displayWidth = _adSize?.width.toDouble() ?? 320.0;
 
-    Widget adWidget = SizedBox(
-      width: double.infinity,
-      height: displayHeight,
-      child: AdWidget(ad: _bannerAd!),
-    );
+    Widget adWidget = widget.framed
+        ? Container(
+            key: const Key('framed_banner_ad'),
+            padding: EdgeInsets.all(_framePadding.w),
+            decoration: BoxDecoration(
+              color: ColorManager.surface,
+              borderRadius: BorderRadius.circular(AppRadius.tile.r),
+              border: Border.all(color: ColorManager.divider),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 1.h),
+                  decoration: BoxDecoration(
+                    color: ColorManager.textTertiary.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(4.r),
+                  ),
+                  child: Text(
+                    'Ad',
+                    style: TextStyle(
+                      color: ColorManager.textSecondary,
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 6.h),
+                Center(
+                  child: SizedBox(
+                    width: displayWidth,
+                    height: displayHeight,
+                    child: AdWidget(ad: _bannerAd!),
+                  ),
+                ),
+              ],
+            ),
+          )
+        : SizedBox(
+            width: double.infinity,
+            height: displayHeight,
+            child: AdWidget(ad: _bannerAd!),
+          );
 
     if (widget.bottomMargin > 0.0) {
-      return Column(
+      adWidget = Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           adWidget,
@@ -115,7 +185,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
       );
     }
 
-    return adWidget;
+    return Padding(padding: widget.margin, child: adWidget);
   }
 
   @override
@@ -125,30 +195,78 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
   }
 }
 
+/// A banner for free users only, shown once consent is resolved and the ads
+/// SDK has started. Takes no space until an ad has actually loaded.
 class PremiumAwareBannerAd extends StatelessWidget {
+  /// Log the "hidden for Pro" reason once, not on every rebuild.
+  static bool _loggedPro = false;
+
   final String? pageName;
   final double bottomMargin;
+
+  /// See [BannerAdWidget.framed].
+  final bool framed;
+
+  /// See [BannerAdWidget.margin].
+  final EdgeInsetsGeometry margin;
 
   const PremiumAwareBannerAd({
     super.key,
     this.pageName,
     this.bottomMargin = 0.0,
+    this.framed = false,
+    this.margin = EdgeInsets.zero,
   });
+
+  static SubscriptionProvider? _subscription(BuildContext context) {
+    try {
+      return Provider.of<SubscriptionProvider>(context);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Consumer<SubscriptionProvider>(
-      builder: (context, subProvider, _) {
-        if (subProvider.isPremium) return const SizedBox.shrink();
+    // Screens and tests without a SubscriptionProvider simply show no ad.
+    final subProvider = _subscription(context);
+    if (subProvider == null) return const SizedBox.shrink();
 
-        // No ad request until consent is resolved and the SDK is started.
-        return ValueListenableBuilder<bool>(
-          valueListenable: AdConsentService.adsReady,
-          builder: (context, ready, _) {
-            if (!ready) return const SizedBox.shrink();
-            return BannerAdWidget(
-              pageName: pageName,
-              bottomMargin: bottomMargin,
+    if (subProvider.isPremium) {
+      if (!_loggedPro) {
+        _loggedPro = true;
+        debugPrint('[Ads] banners hidden: this account is Pro');
+      }
+      return const SizedBox.shrink();
+    }
+
+    // A free user who earned a 24-hour ad-free pass sees no banners.
+    unawaited(AdFreePass.ensureLoaded());
+
+    // No ad request until consent is resolved and the SDK is started.
+    return ValueListenableBuilder<bool>(
+      valueListenable: AdConsentService.adsReady,
+      builder: (context, ready, _) {
+        if (!ready) return const SizedBox.shrink();
+        return ValueListenableBuilder<DateTime?>(
+          valueListenable: AdFreePass.activeUntil,
+          builder: (context, adFreeUntil, _) {
+            if (AdFreePass.isActive) return const SizedBox.shrink();
+            return LayoutBuilder(
+              builder: (context, constraints) {
+                final horizontalMargin =
+                    margin.resolve(Directionality.of(context)).horizontal;
+                final available = constraints.maxWidth.isFinite
+                    ? constraints.maxWidth - horizontalMargin
+                    : null;
+                return BannerAdWidget(
+                  pageName: pageName,
+                  bottomMargin: bottomMargin,
+                  maxWidth: available,
+                  framed: framed,
+                  margin: margin,
+                );
+              },
             );
           },
         );

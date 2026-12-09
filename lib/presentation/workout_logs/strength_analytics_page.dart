@@ -3,6 +3,11 @@ import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/model/personal_record_model.dart';
 import 'package:fitness_app/model/workout_log.dart';
 import 'package:fitness_app/model/workout_session_model.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_prompt.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_service.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_unlocks.dart';
+import 'package:fitness_app/services/ai_availability.dart';
 import 'package:fitness_app/services/strength_service.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
@@ -40,10 +45,32 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
   final Map<String, String> _aiSuggestions = {};
   final Map<String, bool> _loadingAI = {};
 
+  // Free users: 1 AI tip a day, then one rewarded ad per extra tip (max 3).
+  // Pro is unlimited. Each tip is a paid AI call, so this also caps cost.
+  static const String _tipFeature = 'ai_strength_tip';
+  static const int _freeTipsPerDay = 1;
+  static const int _maxAdTipsPerDay = 3;
+  int _tipsToday = 0;
+
+  /// Free users are limited; Pro (and screens without a provider) are not.
+  bool get _tipsLimited {
+    final sub = maybeSubscription(context, listen: false);
+    return sub != null && !sub.isPremium;
+  }
+
+  bool get _needsAdForTip => _tipsLimited && _tipsToday >= _freeTipsPerDay;
+  bool get _tipCapReached =>
+      _tipsLimited && _tipsToday >= _freeTipsPerDay + _maxAdTipsPerDay;
+
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
+    RewardedUnlocks.usesToday(_tipFeature).then((n) {
+      if (!mounted) return;
+      setState(() => _tipsToday = n);
+      if (_needsAdForTip && !_tipCapReached) RewardedAdService.load();
+    });
   }
 
   @override
@@ -52,34 +79,81 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
     super.dispose();
   }
 
+  /// Blocks double taps while the ad or the AI call is in flight.
+  bool _tipBusy = false;
+
   Future<void> _getAISuggestion(ExerciseInsight insight) async {
-    if (_aiSuggestions.containsKey(insight.exerciseName)) return;
-    setState(() => _loadingAI[insight.exerciseName] = true);
+    if (_tipBusy) return;
+    _tipBusy = true;
     try {
-      final gemini = Gemini.instance;
+      await _getAISuggestionGated(insight);
+    } finally {
+      _tipBusy = false;
+    }
+  }
+
+  /// An ad was watched but the tip didn't arrive (network error): the next
+  /// try is free instead of asking for another ad.
+  bool _adCreditAvailable = false;
+
+  Future<void> _getAISuggestionGated(ExerciseInsight insight) async {
+    if (_aiSuggestions.containsKey(insight.exerciseName)) return;
+    final needsAd = _needsAdForTip && !_adCreditAvailable;
+    if (needsAd && (_tipCapReached || !RewardedAdService.isOfferable)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("You've used today's AI tips. Go Pro for unlimited tips."),
+          action: SnackBarAction(
+            label: 'Go Pro',
+            onPressed: () => context.push(Routes.premiumScreen),
+          ),
+        ),
+      );
+      return;
+    }
+    if (needsAd) {
+      final rewarded = await runRewardedAdFlow(
+        context,
+        earlyDismissMessage: 'Watch the full video ad to get another AI tip.',
+      );
+      if (!rewarded || !mounted) return;
+      _adCreditAvailable = true;
+    }
+    setState(() => _loadingAI[insight.exerciseName] = true);
+    String? suggestion;
+    try {
       final prompt =
           'I am a fitness user. My exercise "${insight.exerciseName}" has plateaued — '
           'I have been lifting ${Units.fmt(insight.latestWeight, 1)} ${Units.label}. '
           'Give me ONE specific, actionable suggestion (under 60 words) to break through this plateau. '
           'Be direct, practical, and motivating.';
-      final response = await gemini.text(prompt);
-      final suggestion = response?.output ??
-          'Try deloading 20% this week, then push a new PR next week with high CNS recovery!';
-      if (mounted) {
-        setState(() {
-          _aiSuggestions[insight.exerciseName] = suggestion;
-          _loadingAI[insight.exerciseName] = false;
-        });
-      }
-    } catch (_) {
-      if (mounted) {
-        setState(() {
-          _aiSuggestions[insight.exerciseName] =
-              'Deload by 20% this week for active recovery, then attempt a new PR next week with better CNS readiness.';
-          _loadingAI[insight.exerciseName] = false;
-        });
-      }
+      final response = await Gemini.instance.text(prompt);
+      final output = response?.output?.trim();
+      if (output != null && output.isNotEmpty) suggestion = output;
+    } catch (e) {
+      debugPrint('AI tip failed: $e');
     }
+    if (!mounted) return;
+    if (suggestion == null) {
+      // No canned text: say it failed and keep the user's tip (and any ad
+      // they already watched) for the next try.
+      setState(() => _loadingAI[insight.exerciseName] = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Couldn't get a tip right now. Please try again.")),
+      );
+      return;
+    }
+    // Count the tip only once it actually arrived.
+    if (_tipsLimited) {
+      _tipsToday = await RewardedUnlocks.addUseToday(_tipFeature);
+      _adCreditAvailable = false;
+      if (!mounted) return;
+      if (_needsAdForTip && !_tipCapReached) RewardedAdService.load();
+    }
+    setState(() {
+      _aiSuggestions[insight.exerciseName] = suggestion!;
+      _loadingAI[insight.exerciseName] = false;
+    });
   }
 
   bool _matchesCategory(String exerciseName, String category) {
@@ -797,7 +871,8 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
           ),
 
           // Optional Gemini AI Coach button if stalled
-          if (insight.status == StrengthStatus.stalled) ...[
+          // AI tips only when Gemini is configured (never canned text).
+          if (insight.status == StrengthStatus.stalled && AiAvailability.geminiReady) ...[
             SizedBox(height: 10.h),
             const Divider(height: 1),
             SizedBox(height: 8.h),
@@ -835,7 +910,17 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
                       ? SizedBox(width: 14.w, height: 14.w, child: const CircularProgressIndicator(strokeWidth: 2))
                       : Icon(Icons.auto_awesome, size: 14.sp, color: ColorManager.warningText),
                   label: Text(
-                    isLoadingAI ? 'Analyzing...' : 'Ask AI Coach for Tips',
+                    isLoadingAI
+                        ? 'Analyzing...'
+                        : _tipCapReached
+                            ? 'Unlimited AI tips with Pro'
+                            : _adCreditAvailable
+                                ? 'Ask AI Coach for Tips'
+                            : _needsAdForTip && RewardedAdService.isOfferable
+                                ? 'Watch ad for an AI tip'
+                                : _needsAdForTip
+                                    ? 'Unlimited AI tips with Pro'
+                                    : 'Ask AI Coach for Tips',
                     style: TextStyle(color: ColorManager.warningText, fontSize: 12.sp, fontWeight: FontWeight.bold),
                   ),
                 ),

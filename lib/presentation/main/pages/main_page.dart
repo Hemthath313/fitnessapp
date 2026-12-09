@@ -39,6 +39,18 @@ class MainPage extends StatefulWidget {
     this.initialShowBannerForTesting,
   });
 
+  /// Tab indexes, for [tabRequest].
+  static const int historyTab = 2;
+
+  /// Lets widgets inside the main screen switch tabs (e.g. the streak chip
+  /// opens the History tab instead of pushing a second History page).
+  static final ValueNotifier<int?> tabRequest = ValueNotifier<int?>(null);
+
+  static int _mountedCount = 0;
+
+  /// True while the main (tabbed) screen is on screen.
+  static bool get isShowing => _mountedCount > 0;
+
   @override
   State<MainPage> createState() => _MainPageState();
 }
@@ -83,9 +95,18 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
   bool _isMandatoryUpdateBlocked = false;
   AppUpdateInfo? _mandatoryUpdateInfo;
 
+  void _onTabRequest() {
+    final index = MainPage.tabRequest.value;
+    if (index == null) return;
+    MainPage.tabRequest.value = null;
+    if (mounted) ontap(index);
+  }
+
   @override
   void initState() {
     super.initState();
+    MainPage._mountedCount++;
+    MainPage.tabRequest.addListener(_onTabRequest);
     WidgetsBinding.instance.addObserver(this);
     UpdateService().onUpdateReadyPrompt = _showUpdateReadySnackBar;
     if (widget.initialShowBannerForTesting == true) {
@@ -179,6 +200,8 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    MainPage._mountedCount--;
+    MainPage.tabRequest.removeListener(_onTabRequest);
     WidgetsBinding.instance.removeObserver(this);
     _paywallTimer?.cancel();
     if (UpdateService().onUpdateReadyPrompt == _showUpdateReadySnackBar) {

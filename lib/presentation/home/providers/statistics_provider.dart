@@ -21,15 +21,64 @@ class StatisticsProvider with ChangeNotifier {
   int _monthlyFreezeAllowance = 1;
   DateTime? _freezeNoticeDate;
 
+  // ── Extra freezes earned by watching a rewarded ad (free users) ──
+  // At most one every [freezeAdCooldown] and [maxAdFreezesPerMonth] a month,
+  // so a free user tops out at Pro's 3 a month.
+  static const String _adFreezePrefsKey = 'streak_freeze_ad_rewards';
+  static const int maxAdFreezesPerMonth = 2;
+  static const Duration freezeAdCooldown = Duration(days: 7);
+  List<DateTime> _adFreezeRewards = [];
+
+  int _adFreezesIn(int year, int month) {
+    final n = _adFreezeRewards
+        .where((d) => d.year == year && d.month == month)
+        .length;
+    return n > maxAdFreezesPerMonth ? maxAdFreezesPerMonth : n;
+  }
+
+  /// Freezes allowed in a month: the plan's allowance plus any earned by ads.
+  int _allowanceFor(int year, int month) =>
+      _monthlyFreezeAllowance + _adFreezesIn(year, month);
+
   /// Freezes still available this calendar month.
   int get freezesLeftThisMonth {
     final now = _referenceNow ?? DateTime.now();
     final usedThisMonth = _frozenDates
         .where((d) => d.year == now.year && d.month == now.month)
         .length;
-    final left = _monthlyFreezeAllowance - usedThisMonth;
+    final left = _allowanceFor(now.year, now.month) - usedThisMonth;
     return left < 0 ? 0 : left;
   }
+
+  /// True when a free user may watch a rewarded ad for an extra freeze now.
+  bool get canEarnFreezeFromAd {
+    // Pro already has 3 a month and sees no ads.
+    if (_monthlyFreezeAllowance > 1) return false;
+    final now = _referenceNow ?? DateTime.now();
+    if (_adFreezesIn(now.year, now.month) >= maxAdFreezesPerMonth) return false;
+    if (_adFreezeRewards.isEmpty) return true;
+    final last = _adFreezeRewards.reduce((a, b) => a.isAfter(b) ? a : b);
+    return now.difference(last) >= freezeAdCooldown;
+  }
+
+  /// Adds one freeze for this month after a rewarded ad was watched.
+  Future<bool> grantFreezeFromAd() async {
+    if (!canEarnFreezeFromAd) return false;
+    _adFreezeRewards = [..._adFreezeRewards, _referenceNow ?? DateTime.now()];
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setStringList(_adFreezePrefsKey,
+          _adFreezeRewards.map((d) => d.toIso8601String()).toList());
+    } catch (_) {}
+    notifyListeners();
+    return true;
+  }
+
+  @visibleForTesting
+  void setReferenceNowForTesting(DateTime? now) => _referenceNow = now;
+
+  @visibleForTesting
+  Future<void> loadFreezeStateForTesting() => _loadFrozenDates();
 
   int get monthlyFreezeAllowance => _monthlyFreezeAllowance;
 
@@ -59,6 +108,10 @@ class StatisticsProvider with ChangeNotifier {
           .whereType<DateTime>()
           .map(normalizeLocalDate)
           .toSet();
+      _adFreezeRewards = (prefs.getStringList(_adFreezePrefsKey) ?? [])
+          .map(DateTime.tryParse)
+          .whereType<DateTime>()
+          .toList();
     } catch (_) {}
   }
 
@@ -104,7 +157,7 @@ class StatisticsProvider with ChangeNotifier {
       final y = int.parse(parts[0]);
       final mo = int.parse(parts[1]);
       final used = _frozenDates.where((d) => d.year == y && d.month == mo).length;
-      if (used + entry.value > _monthlyFreezeAllowance) return false;
+      if (used + entry.value > _allowanceFor(y, mo)) return false;
     }
     _frozenDates = {..._frozenDates, ...missed};
     _freezeNoticeDate = missed.last;

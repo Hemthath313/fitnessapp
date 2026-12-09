@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:fitness_app/utils/ad_config.dart';
 import 'package:fitness_app/services/ad_consent_service.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_unlocks.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class InterstitialAdService {
@@ -21,6 +22,8 @@ class InterstitialAdService {
     }
 
     final String unitId = adUnitId ?? AdConfig.interstitialAdUnitId;
+    // No ad unit for this platform yet (see AdConfig).
+    if (unitId.isEmpty) return;
 
     // If already loading, wait for it to complete
     if (_loadCompleter != null && !_loadCompleter!.isCompleted) {
@@ -107,53 +110,6 @@ class InterstitialAdService {
     }
   }
 
-  static Future<void> showInterstitialAd({bool forceShow = false}) async {
-    // If ad is not loaded, try to load and wait for it
-    if (!_isAdLoaded) {
-      debugPrint('Interstitial ad not loaded, loading now...');
-      await loadInterstitialAd();
-    }
-
-    // Wait a bit for the ad to be ready (if it just finished loading)
-    if (!_isAdLoaded) {
-      debugPrint('Interstitial ad still not loaded after loading attempt');
-      return;
-    }
-
-    if (_interstitialAd != null) {
-      try {
-        await _interstitialAd!.show();
-        debugPrint('Interstitial ad shown successfully');
-      } catch (e) {
-        debugPrint('Error showing interstitial ad: $e');
-        _isAdLoaded = false;
-        _interstitialAd = null;
-      }
-    } else {
-      debugPrint('Interstitial ad is null');
-    }
-  }
-
-  // Specific method for strength workout access
-  static Future<void> showStrengthWorkoutAd() async {
-    debugPrint('Attempting to show strength workout ad...');
-    // Wait for ad to load
-    await loadInterstitialAd(
-        adUnitId: AdConfig.getInterstitialAdUnitIdForContext('strength'));
-    // Then show it
-    await showInterstitialAd();
-  }
-
-  // Specific method for workout completion
-  static Future<void> showWorkoutCompletionAd() async {
-    debugPrint('Attempting to show workout completion ad...');
-    // Wait for ad to load
-    await loadInterstitialAd(
-        adUnitId: AdConfig.getInterstitialAdUnitIdForContext('workout'));
-    // Then show it
-    await showInterstitialAd();
-  }
-
   // ---- After-workout placement (free users only) -------------------------
   //
   // Never during a workout and never over the celebration screen: the ad
@@ -168,6 +124,9 @@ class InterstitialAdService {
   static Future<void> onWorkoutFinished({required bool isPremium}) async {
     if (isPremium || !AdConsentService.adsReady.value) return;
     try {
+      // Workouts during a 24-hour ad-free pass don't count toward an ad.
+      await AdFreePass.ensureLoaded();
+      if (AdFreePass.isActive) return;
       final prefs = await SharedPreferences.getInstance();
       final count = (prefs.getInt(_counterKey) ?? 0) + 1;
       await prefs.setInt(_counterKey, count);
@@ -183,6 +142,8 @@ class InterstitialAdService {
   static Future<void> showIfDueAfterWorkout({required bool isPremium}) async {
     if (isPremium || !AdConsentService.adsReady.value) return;
     try {
+      await AdFreePass.ensureLoaded();
+      if (AdFreePass.isActive) return;
       final prefs = await SharedPreferences.getInstance();
       final count = prefs.getInt(_counterKey) ?? 0;
       if (count < workoutsPerAd || !_isAdLoaded || _interstitialAd == null) {

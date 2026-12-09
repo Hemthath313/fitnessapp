@@ -18,6 +18,7 @@ class DataBase {
     'mealRecords',
     'dailyReset',
     'challengeFeedback',
+    // Retired feature; kept so account deletion still removes old photos.
     'progress_photos',
   ];
 

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:fitness_app/presentation/challenges/challenge_progress.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_prompt.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_service.dart';
+import 'package:fitness_app/services/ad_consent_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
@@ -43,6 +46,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
       widget.store ?? const FirestoreSixPackProgressStore();
   ChallengeProgress? _progress;
   bool _isSaving = false;
+  bool _adUnlocked = false;
   final TextEditingController _feedbackController = TextEditingController();
 
   @override
@@ -53,10 +57,26 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
 
   bool get _isRepeat => _progress?.isCompleted(widget.day) ?? false;
 
+  /// True when this day isn't open yet (a future day, or tomorrow's day after
+  /// finishing today's). Such a day must never be unlocked by an ad.
+  bool get _aheadOfSchedule {
+    final progress = _progress;
+    return progress != null && !progress.canStart(widget.day, DateTime.now());
+  }
+
   @override
   void initState() {
     super.initState();
     _loadInitialProgress();
+    if (widget.day > 3) {
+      SixPackAdUnlocks.isUnlockedToday(widget.day).then((unlocked) {
+        if (mounted && unlocked) {
+          setState(() => _adUnlocked = true);
+        } else if (mounted && !unlocked) {
+          RewardedAdService.load();
+        }
+      });
+    }
   }
 
   Future<void> _loadInitialProgress() async {
@@ -150,7 +170,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
     final exercises = ChallengeData.sixPackCurriculum[widget.day] ?? [];
     final sub = Provider.of<SubscriptionProvider?>(context);
     final isPremium = sub?.isPremium ?? false;
-    final needsPro = widget.day > 3 && !isPremium;
+    final needsPro = widget.day > 3 && !isPremium && !_adUnlocked;
     // Membership is still loading: don't flash the paywall at a Pro user.
     final checkingAccess = needsPro && (sub?.isLoading ?? false);
     final accessAllowed = !needsPro;
@@ -355,6 +375,15 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
         }
       }
 
+      // Never record a day ahead of schedule (deep link, stale screen...).
+      if (known != null && !known.canStart(day, DateTime.now())) {
+        if (mounted) setState(() => _isSaving = false);
+        messenger.showSnackBar(
+          SnackBar(content: Text(known.lockedMessage(day, DateTime.now()))),
+        );
+        return;
+      }
+
       // Re-doing an earlier day must not rewind progress or re-lock tomorrow.
       if (known == null || known.advancesProgress(day)) {
         try {
@@ -539,13 +568,33 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
   }
 
   Widget _buildPremiumLockOverlay(BuildContext context) {
+    return ValueListenableBuilder<bool>(
+      valueListenable: AdConsentService.adsReady,
+      builder: (context, _, __) => _buildPremiumLockContent(context),
+    );
+  }
+
+  Widget _buildPremiumLockContent(BuildContext context) {
+    final ahead = _aheadOfSchedule;
+    final offerAd = RewardedAdService.isOfferable && !ahead;
+    final String message;
+    if (ahead) {
+      message = _progress!.lockedMessage(widget.day, DateTime.now());
+    } else if (offerAd) {
+      message =
+          'Days 4 and beyond are reserved for Pro members. Upgrade for unlimited access, or watch a short video ad to unlock Day ${widget.day} today.';
+    } else {
+      message =
+          'Days 4 and beyond are reserved for Pro members. Upgrade for unlimited access.';
+    }
     return Container(
       color: ColorManager.background.withValues(alpha: 0.8),
       child: Center(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: EdgeInsets.all(SizeManager.s24.w),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Container(
                 padding: EdgeInsets.all(SizeManager.s20.w),
@@ -571,7 +620,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
               ),
               SizedBox(height: SizeManager.s12.h),
               Text(
-                'Days 4 and beyond are reserved for Pro members. Upgrade now to continue your 30-day transformation!',
+                message,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 16.sp,
@@ -594,6 +643,40 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                   style: TextStyle(fontSize: 18.sp, fontWeight: FontWeight.bold),
                 ),
               ),
+              if (offerAd) ...[
+                SizedBox(height: 12.h),
+                OutlinedButton.icon(
+                  key: const Key('daily_challenge_watch_ad_button'),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(this.context);
+                    final rewarded = await runRewardedAdFlow(
+                      context,
+                      earlyDismissMessage:
+                          'Watch the full video ad to unlock Day ${widget.day}.',
+                    );
+                    if (!rewarded) return;
+                    await SixPackAdUnlocks.unlockDayForToday(widget.day);
+                    if (!mounted) return;
+                    setState(() => _adUnlocked = true);
+                    messenger.showSnackBar(
+                      SnackBar(
+                        content: Text('Day ${widget.day} unlocked for today!'),
+                        backgroundColor: ColorManager.success,
+                      ),
+                    );
+                  },
+                  icon: Icon(Icons.play_circle_outline_rounded, size: 18.sp),
+                  label: Text('Watch ad to unlock Day ${widget.day}'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ColorManager.primaryText,
+                    side: BorderSide(color: ColorManager.primary),
+                    padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(30.r),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
