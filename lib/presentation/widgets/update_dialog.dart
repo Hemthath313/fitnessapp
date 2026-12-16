@@ -37,7 +37,7 @@ class UpdateDialog extends StatelessWidget {
         }
       } catch (e) {
         if (kDebugMode) {
-          print('Play Store native immediate update skipped or failed: $e');
+          debugPrint('Play Store native immediate update skipped or failed: $e');
         }
       }
     }
@@ -52,7 +52,7 @@ class UpdateDialog extends StatelessWidget {
         }
       } catch (e) {
         if (kDebugMode) {
-          print('Play Store native flexible update skipped or failed: $e');
+          debugPrint('Play Store native flexible update skipped or failed: $e');
         }
       }
     }

@@ -1,4 +1,3 @@
-import 'package:fitness_app/services/starter_plan.dart';
 import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/utils/managers/card_size_manager.dart';
@@ -8,14 +7,12 @@ import 'package:fitness_app/presentation/home/widgets/gradient_hero_card.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
-import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:fitness_app/utils/widgets/loading_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
-import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/services/notification_service.dart';
 import 'package:fitness_app/services/plan_today.dart';
 import 'package:fitness_app/services/progression_service.dart';
@@ -396,12 +393,6 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
   }
 
   Widget _buildEmptyState(BuildContext context) {
-    final isPremium =
-        Provider.of<SubscriptionProvider?>(context)?.isPremium ?? false;
-    final workoutProvider =
-        Provider.of<WorkoutProvider>(context, listen: false);
-    final statsProvider =
-        Provider.of<StatisticsProvider>(context, listen: false);
 
     return GradientHeroCard(
       key: const Key('no_plan_active_hero'),
@@ -431,9 +422,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
                 ),
                 SizedBox(height: 8.h),
                 Text(
-                  isPremium
-                      ? 'Use AI to generate a full weekly schedule instantly.'
-                      : 'Activate your free 3-day starter routine (Mon, Wed, Fri) or upgrade to Pro for custom splits.',
+                  'Start free with 3 full-body days a week, or build your own.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.92),
                     fontSize: 14.sp,
@@ -448,10 +437,12 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
             width: double.infinity,
             height: 48.h,
             child: ElevatedButton.icon(
-              onPressed: () => context.push(Routes.workoutGeneratorRoute),
+              key: const Key('weekly_choose_plan_button'),
+              // One button: every way to get a plan lives on "Choose your plan".
+              onPressed: () => context.push(Routes.choosePlanRoute),
               icon: Icon(Icons.auto_awesome, size: 18.sp, color: ColorManager.inkOnLight),
               label: Text(
-                'Build a plan',
+                'Choose a plan',
                 style: TextStyle(
                   color: ColorManager.inkOnLight,
                   fontWeight: FontWeight.bold,
@@ -467,19 +458,6 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
               ),
             ),
           ),
-          if (!isPremium) ...[
-            SizedBox(height: 6.h),
-            Center(
-              child: TextButton.icon(
-                onPressed: () => activateFreeStarterPlan(context),
-                icon: const Icon(Icons.fitness_center_rounded, color: Colors.white, size: 16),
-                label: const Text(
-                  'Or Activate Free 3-Day Starter Routine',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
-                ),
-              ),
-            ),
-          ],
         ],
       ),
     );

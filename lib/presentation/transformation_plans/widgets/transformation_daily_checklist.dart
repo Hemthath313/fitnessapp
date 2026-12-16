@@ -570,7 +570,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                 key: const Key('checklist_view_meals_button'),
                 onTap: () => context.push(Routes.transformationNutritionRoute),
                 child: Text(
-                  'View Meals 🥗',
+                  'View meals',
                   style: TextStyle(
                     color: primaryColor,
                     fontSize: 12.sp,
@@ -797,7 +797,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Text(
-                      '+250 ml 💧',
+                      '+250 ml',
                       style: TextStyle(
                         color: ColorManager.infoText,
                         fontSize: 12.sp,

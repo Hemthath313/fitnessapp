@@ -393,10 +393,10 @@ void main() {
 
       // Check quick logging buttons in nutrition targets bar
       await tester.scrollUntilVisible(
-        find.byKey(const Key('nutrition_bar_log_meal_btn')),
+        find.byKey(const Key('nutrition_bar_meals_today_btn')),
         300,
       );
-      expect(find.byKey(const Key('nutrition_bar_log_meal_btn')), findsOneWidget);
+      expect(find.byKey(const Key('nutrition_bar_meals_today_btn')), findsOneWidget);
       expect(find.byKey(const Key('nutrition_bar_log_water_btn')), findsOneWidget);
 
       // Check Six-Pack educational companion card
@@ -435,7 +435,7 @@ void main() {
       expect(find.text('1950 kcal'), findsOneWidget);
       expect(find.text('160g'), findsOneWidget);
       expect(find.text('2.5L'), findsOneWidget);
-      expect(find.byKey(const Key('progress_log_meal_btn')), findsOneWidget);
+      expect(find.byKey(const Key('progress_meals_today_btn')), findsOneWidget);
       expect(find.byKey(const Key('progress_log_water_btn')), findsOneWidget);
       expect(find.byKey(const Key('progress_view_meal_plan_btn')), findsOneWidget);
       expect(find.byKey(const Key('progress_six_pack_challenge_btn')), findsOneWidget);

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Electric Blue + Charcoal palette (matches the blue launcher icon).
-/// Dark mode is the default (see ThemeProvider); light mode is a toggle.
+/// Theme follows the phone by default; users can fix Light or Dark (see ThemeProvider).
 ///
 /// Rules of thumb:
 ///  * [primary] (blue) is a FILL colour. Text/icons on it use [onMint] (white).
@@ -36,17 +36,17 @@ class ColorManager {
   /// Accent – Neon Volt (legacy, barely used)
   static const Color neonVolt = Color(0xFFD4FF2A);
 
-  /// Reference-design tokens (Daily Companion look)
+  /// Reference-design tokens (Unified Cool Slate + Electric Blue)
   static const Color ringAmber = Color(0xFFF4B03E);
   static const Color premium = Color(0xFFF4B03E);
-  static const Color iconChip = Color(0xFF2A2C30);
+  static const Color iconChip = Color(0xFF1E293B);
   static const Color barDim = Color(0xFF2D4F9E);
-  static const Color barMuted = Color(0xFF3A3D42);
+  static const Color barMuted = Color(0xFF293548);
   // Hero gradients are dark enough for white text (>= 4.5:1 contrast).
   static const Color heroTealStart = Color(0xFF1D4ED8);
   static const Color heroTealMid = Color(0xFF1E3A8A);
-  static const Color coralStart = Color(0xFFA85A3C);
-  static const Color coralEnd = Color(0xFFA35A63);
+  static const Color coralStart = Color(0xFF27364F);
+  static const Color coralEnd = Color(0xFF162033);
 
   /// Text/icons placed ON the blue primary colour (white, 5.2:1).
   /// Name kept for compatibility.
@@ -110,20 +110,20 @@ class ColorManager {
   // ═══════════════════════════════════════
   // LIGHT THEME (default)
   // ═══════════════════════════════════════
-  static const Color lightBackground = Color(0xFFF5F7FA);
-  static const Color lightBackgroundDark = Color(0xFFE8ECF2);
+  static const Color lightBackground = Color(0xFFF4F7FB);
+  static const Color lightBackgroundDark = Color(0xFFE6ECF4);
   static const Color lightBackgroundLight = Color(0xFFFFFFFF);
 
   static const Color lightSurface = Color(0xFFFFFFFF);
-  static const Color lightSurfaceDark = Color(0xFFEEF1F6);
+  static const Color lightSurfaceDark = Color(0xFFEAF0F7);
   static const Color lightSurfaceLight = Color(0xFFF8FAFC);
 
-  static const Color lightTextPrimary = Color(0xFF18181B);
-  static const Color lightTextSecondary = Color(0xFF52525B);
-  static const Color lightTextTertiary = Color(0xFF66666E);
-  static const Color lightTextDisabled = Color(0xFFD4D4D8);
+  static const Color lightTextPrimary = Color(0xFF0F172A);
+  static const Color lightTextSecondary = Color(0xFF475569);
+  static const Color lightTextTertiary = Color(0xFF5B677A);
+  static const Color lightTextDisabled = Color(0xFFCBD5E1);
 
-  static const Color lightDivider = Color(0xFFE3E7EE);
+  static const Color lightDivider = Color(0xFFDCE4EF);
 
   /// Deeper blue that stays readable as TEXT/ICON on white or the page (6.2:1+).
   static const Color lightPrimaryText = Color(0xFF1D4ED8);
@@ -144,20 +144,20 @@ class ColorManager {
   // ═══════════════════════════════════════
   // DARK THEME (toggle)
   // ═══════════════════════════════════════
-  static const Color darkBackground = Color(0xFF121314);
-  static const Color darkBackgroundDark = Color(0xFF0B0C0D);
-  static const Color darkBackgroundLight = Color(0xFF191A1C);
+  static const Color darkBackground = Color(0xFF0B1120);
+  static const Color darkBackgroundDark = Color(0xFF070B14);
+  static const Color darkBackgroundLight = Color(0xFF111827);
 
-  static const Color darkSurface = Color(0xFF1C1D1F);
-  static const Color darkSurfaceDark = Color(0xFF161719);
-  static const Color darkSurfaceLight = Color(0xFF26282B);
+  static const Color darkSurface = Color(0xFF151E32);
+  static const Color darkSurfaceDark = Color(0xFF101727);
+  static const Color darkSurfaceLight = Color(0xFF1E293B);
 
-  static const Color darkTextPrimary = Color(0xFFFFFFFF);
-  static const Color darkTextSecondary = Color(0xFFA1A1AA);
-  static const Color darkTextTertiary = Color(0xFF8E8E96);
-  static const Color darkTextDisabled = Color(0xFF3F3F46);
+  static const Color darkTextPrimary = Color(0xFFF8FAFC);
+  static const Color darkTextSecondary = Color(0xFFAAB6C8);
+  static const Color darkTextTertiary = Color(0xFF8C9AB0);
+  static const Color darkTextDisabled = Color(0xFF475569);
 
-  static const Color darkDivider = Color(0xFF2E3034);
+  static const Color darkDivider = Color(0xFF293548);
 
   // ═══════════════════════════════════════
   // DYNAMIC THEME COLORS (updated at runtime)

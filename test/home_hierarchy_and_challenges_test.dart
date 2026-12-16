@@ -6,8 +6,12 @@ import 'package:fitness_app/presentation/home/widgets/carousel_slider_home_widge
 import 'package:fitness_app/presentation/home/widgets/fitness_data_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/home_ai_routine_card.dart';
 import 'package:fitness_app/presentation/home/widgets/quick_actions_widget.dart';
+import 'package:fitness_app/presentation/home/widgets/today_health_snapshot_widget.dart';
+import 'package:fitness_app/presentation/home/widgets/weekly_activity_bars.dart';
+import 'package:fitness_app/presentation/home/widgets/weekly_recap_card.dart';
+import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
+import 'package:fitness_app/presentation/transformation_plans/widgets/dashboard_challenge_section.dart';
 import 'package:fitness_app/presentation/home/widgets/recent_prs_widget.dart';
-import 'package:fitness_app/presentation/home/widgets/streak_calendar_widget.dart';
 import 'package:fitness_app/presentation/consumption/providers/consumption_provider.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
@@ -171,7 +175,7 @@ void main() {
       );
     });
 
-    testWidgets('4. HomePage layout strictly follows the prioritized hierarchy', (tester) async {
+    testWidgets('4. HomePage keeps the streamlined four-section hierarchy', (tester) async {
       _configureTestViewport(tester);
 
       await tester.pumpWidget(
@@ -179,32 +183,24 @@ void main() {
       );
       await tester.pump();
 
-      // Verify all components exist in the tree
-      expect(find.byType(HomeAiRoutineCard), findsOneWidget);
-      expect(find.byType(StreakCalendarWidget), findsOneWidget);
+      // Home: compact quick actions at top, workout plan, today, programmes.
       expect(find.byType(QuickActionsWidget), findsOneWidget);
-      expect(find.byType(RecentPRsWidget), findsOneWidget);
-      expect(find.byType(CarouselSliderHomeWidget), findsOneWidget);
-      expect(find.byType(FitnessDataWidget), findsOneWidget);
+      expect(find.byType(HomeAiRoutineCard), findsOneWidget);
+      expect(find.byType(TodayHealthSnapshotWidget), findsOneWidget);
+      expect(find.byType(DashboardChallengeSection), findsOneWidget);
 
-      // Verify the vertical ordering (top-to-bottom hierarchy)
-      final nextWorkoutY = tester.getTopLeft(find.byType(HomeAiRoutineCard)).dy;
-      final streakY = tester.getTopLeft(find.byType(StreakCalendarWidget)).dy;
-      final quickActionsY = tester.getTopLeft(find.byType(QuickActionsWidget)).dy;
-      final fitnessDataY = tester.getTopLeft(find.byType(FitnessDataWidget)).dy;
-      final recentPRsY = tester.getTopLeft(find.byType(RecentPRsWidget)).dy;
-      final challengesY = tester.getTopLeft(find.byType(CarouselSliderHomeWidget)).dy;
+      // Weekly activity bars, recap, and next badge live on the Progress tab.
+      expect(find.byType(WeeklyActivityBars), findsNothing);
+      expect(find.byType(WeeklyRecapCard), findsNothing);
+      expect(find.byType(NextBadgeCard), findsNothing);
 
-      // 1. Next Workout is at the top
-      expect(nextWorkoutY < streakY, isTrue, reason: 'Next workout must precede consistency streak');
-      // 2. Weekly Consistency is below Next Workout
-      expect(streakY < quickActionsY, isTrue, reason: 'Consistency streak must precede quick actions');
-      // 3. Quick Actions is below Consistency
-      expect(quickActionsY < fitnessDataY, isTrue, reason: 'Quick actions must precede fitness data');
-      // 4. Fitness Data is above Recent PRs
-      expect(fitnessDataY < recentPRsY, isTrue, reason: 'Fitness data must precede recent PRs');
-      // 5. Recent PRs is above Challenges
-      expect(recentPRsY < challengesY, isTrue, reason: 'Recent PRs must precede challenges');
+      double y(Type t) => tester.getTopLeft(find.byType(t)).dy;
+      expect(y(QuickActionsWidget) < y(HomeAiRoutineCard), isTrue,
+          reason: 'Compact quick actions sit at the top');
+      expect(y(HomeAiRoutineCard) < y(TodayHealthSnapshotWidget), isTrue,
+          reason: 'The workout plan comes above today snapshot');
+      expect(y(TodayHealthSnapshotWidget) < y(DashboardChallengeSection), isTrue,
+          reason: 'Programmes come last');
     });
 
     testWidgets('5. FitnessDataWidget does not render SpinKitSpinningLines loader', (tester) async {

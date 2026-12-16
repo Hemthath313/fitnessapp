@@ -9,7 +9,10 @@ import 'package:provider/provider.dart';
 /// Sunday/Monday "your week in review" card. Renders nothing on other days or
 /// when the recapped week was empty, so it never shows as a scolding.
 class WeeklyRecapCard extends StatelessWidget {
-  const WeeklyRecapCard({super.key, this.now});
+  const WeeklyRecapCard({super.key, this.now, this.padded = true});
+
+  /// Adds the dashboard's horizontal page padding (off on padded pages).
+  final bool padded;
 
   /// Overrides the clock (tests).
   final DateTime? now;
@@ -36,7 +39,7 @@ class WeeklyRecapCard extends StatelessWidget {
           recap = null;
         }
         if (recap == null) return const SizedBox.shrink();
-        return WeeklyRecapView(recap: recap);
+        return WeeklyRecapView(recap: recap, padded: padded);
       },
     );
   }
@@ -44,9 +47,12 @@ class WeeklyRecapCard extends StatelessWidget {
 
 /// Visual for a [WeeklyRecap].
 class WeeklyRecapView extends StatelessWidget {
-  const WeeklyRecapView({super.key, required this.recap});
+  const WeeklyRecapView({super.key, required this.recap, this.padded = true});
 
   final WeeklyRecap recap;
+
+  /// Adds the dashboard's horizontal page padding.
+  final bool padded;
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +63,7 @@ class WeeklyRecapView extends StatelessWidget {
     ];
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: padded ? 20.w : 0, vertical: 4.h),
       child: Container(
         key: const Key('weekly_recap_card'),
         padding: EdgeInsets.all(16.w),

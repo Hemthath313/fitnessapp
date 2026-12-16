@@ -152,7 +152,7 @@ void main() {
 
       // Completed Card
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
-      expect(find.text('PROGRAMME COMPLETED 🏆'), findsOneWidget);
+      expect(find.text('PROGRAMME COMPLETED'), findsOneWidget);
       expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
       expect(find.byKey(const Key('explore_another_challenge_cta')), findsOneWidget);
     });

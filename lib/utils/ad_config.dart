@@ -134,10 +134,10 @@ class AdConfig {
 
   // Debug helper method to print current configuration
   static void printAdConfig() {
-    print('=== AD CONFIGURATION ===');
-    print('Debug Mode: $isDebugMode');
-    print('Banner Ad ID: $bannerAdUnitId');
-    print('Interstitial Ad ID: $interstitialAdUnitId');
-    print('========================');
+    debugPrint('=== AD CONFIGURATION ===');
+    debugPrint('Debug Mode: $isDebugMode');
+    debugPrint('Banner Ad ID: $bannerAdUnitId');
+    debugPrint('Interstitial Ad ID: $interstitialAdUnitId');
+    debugPrint('========================');
   }
 }

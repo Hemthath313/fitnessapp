@@ -218,10 +218,15 @@ class ProPlansTrial {
 }
 
 /// Offer on the workout finish screen: watch one video, no banners or
-/// after-workout ad breaks for 24 hours. Free users only; renders nothing
-/// for Pro, when no ad can play, or while a pass is already running.
+/// after-workout ad breaks for 4 hours (once every 3 days). Free users only;
+/// renders nothing for Pro, when no ad can play, while a pass is already
+/// running, or during cooldown.
 class AdFreePassCard extends StatefulWidget {
-  const AdFreePassCard({super.key});
+  const AdFreePassCard({super.key, this.hideWhile});
+
+  /// When this resolves to true the card stays hidden, so a screen shows at
+  /// most one extra card (e.g. the reminder opt-in takes priority).
+  final Future<bool> Function()? hideWhile;
 
   @override
   State<AdFreePassCard> createState() => _AdFreePassCardState();
@@ -229,11 +234,26 @@ class AdFreePassCard extends StatefulWidget {
 
 class _AdFreePassCardState extends State<AdFreePassCard> {
   bool _watching = false;
+  bool _hidden = false;
+  bool _cooledDown = true;
 
   @override
   void initState() {
     super.initState();
+    final hideWhile = widget.hideWhile;
+    if (hideWhile != null) {
+      // Hidden until we know another card isn't taking this spot.
+      _hidden = true;
+      hideWhile().then((hide) {
+        if (mounted && !hide) setState(() => _hidden = false);
+      }).catchError((_) {
+        if (mounted) setState(() => _hidden = false);
+      });
+    }
     unawaited(AdFreePass.ensureLoaded());
+    AdFreePass.canOffer().then((ok) {
+      if (mounted && !ok) setState(() => _cooledDown = false);
+    });
     final sub = maybeSubscription(context, listen: false);
     if (sub != null && !sub.isPremium && RewardedAdService.isOfferable) {
       RewardedAdService.load();
@@ -246,14 +266,16 @@ class _AdFreePassCardState extends State<AdFreePassCard> {
     final messenger = ScaffoldMessenger.of(context);
     final rewarded = await runRewardedAdFlow(
       context,
-      earlyDismissMessage: 'Watch the full video ad to go ad-free for 24 hours.',
+      earlyDismissMessage:
+          'Watch the full video ad to go ad-free for 4 hours.',
     );
     if (rewarded) {
       await AdFreePass.grant();
+      if (mounted) setState(() => _cooledDown = false);
       messenger.showSnackBar(
         SnackBar(
           key: const Key('ad_free_pass_granted_snackbar'),
-          content: const Text('Ad-free for the next 24 hours. Enjoy!'),
+          content: const Text('Ad-free for the next 4 hours. Enjoy!'),
           backgroundColor: ColorManager.success,
         ),
       );
@@ -264,7 +286,9 @@ class _AdFreePassCardState extends State<AdFreePassCard> {
   @override
   Widget build(BuildContext context) {
     final sub = maybeSubscription(context);
-    if (sub == null || sub.isPremium) return const SizedBox.shrink();
+    if (_hidden || !_cooledDown || sub == null || sub.isPremium) {
+      return const SizedBox.shrink();
+    }
     return ValueListenableBuilder<DateTime?>(
       valueListenable: AdFreePass.activeUntil,
       builder: (context, _, __) {
@@ -289,7 +313,7 @@ class _AdFreePassCardState extends State<AdFreePassCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Go ad-free for 24 hours',
+                      'Go ad-free for 4 hours',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 14.sp,
@@ -298,7 +322,7 @@ class _AdFreePassCardState extends State<AdFreePassCard> {
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'Watch one short video: no banners or ad breaks until this time tomorrow.',
+                      'Watch one short video: no banners or ad breaks for 4 hours.',
                       style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
                     ),
                   ],

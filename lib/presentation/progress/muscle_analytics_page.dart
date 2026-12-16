@@ -1,6 +1,5 @@
 import 'package:fitness_app/presentation/profile/widgets/muscle_activation_chart.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
-import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 

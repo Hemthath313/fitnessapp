@@ -8,7 +8,6 @@ import 'package:fitness_app/utils/router/router.dart';
 
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
-import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
 
 class QuickActionsWidget extends StatelessWidget {
@@ -35,6 +34,7 @@ class QuickActionsWidget extends StatelessWidget {
           {
             'icon': Icons.play_arrow_rounded,
             'label': 'Start workout',
+            'isPrimary': true,
             'isCompleted': false,
             // Live, from scratch: rest timer, tick sets, add exercises.
             'onTap': () => DayWorkoutSessionPage.startQuickWorkout(context),
@@ -44,16 +44,10 @@ class QuickActionsWidget extends StatelessWidget {
             'label': canLogMeals ? 'Log Meal' : 'Nutrition',
             'alias': 'Diet Plans',
             'isCompleted': false,
-            'onTap': () {
-              final transformationProvider =
-                  Provider.of<TransformationProvider?>(context, listen: false);
-              if (transformationProvider != null &&
-                  transformationProvider.hasActiveTransformation) {
-                context.push(Routes.transformationNutritionRoute);
-              } else {
-                context.push(Routes.dietRoute);
-              }
-            },
+            // Pro: one place for food ("Meals today" shows the programme
+            // or goal plan itself). Free: the Nutrition Hub.
+            'onTap': () => context.push(
+                canLogMeals ? Routes.mealsTodayRoute : Routes.dietRoute),
           },
           {
             'icon': Icons.fitness_center_rounded,
@@ -64,40 +58,26 @@ class QuickActionsWidget extends StatelessWidget {
           },
           {
             'icon': Icons.auto_awesome_rounded,
-            'label': 'Plan Builder',
+            'label': 'Workout plans',
             'alias': 'Routine Builder',
             'isCompleted': false,
-            'onTap': () {
-              context.push(Routes.workoutGeneratorRoute);
-            },
+            // Starter, builder, splits and programmes in one place.
+            'onTap': () => context.push(Routes.choosePlanRoute),
           },
         ];
 
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 10.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(left: 4.w, bottom: 12.h),
-                child: Text(
-                  'Quick Actions',
-                  style: TextStyle(
-                    color: ColorManager.textPrimary,
-                    fontSize: 18.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              Row(
-                children: [
-                  for (var i = 0; i < actions.length; i++) ...[
-                    if (i > 0) SizedBox(width: 8.w),
-                    Expanded(child: _buildActionTile(actions[i])),
-                  ],
+          padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 6.h),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < actions.length; i++) ...[
+                  if (i > 0) SizedBox(width: 8.w),
+                  Expanded(child: _buildActionTile(actions[i])),
                 ],
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -106,98 +86,116 @@ class QuickActionsWidget extends StatelessWidget {
 
   /// One quick-action tile: its own surface card with a ringed icon chip.
   Widget _buildActionTile(Map<String, dynamic> act) {
+    final bool isPrimary = act['isPrimary'] as bool? ?? false;
     final bool isCompleted = act['isCompleted'] as bool? ?? false;
     final String? alias = act['alias'] as String?;
     final String label = act['label'] as String;
+    final radius = BorderRadius.circular(AppRadius.tile.r);
 
     return Semantics(
       button: true,
       label: label,
-      child: GestureDetector(
-        onTap: act['onTap'] as VoidCallback,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          constraints: BoxConstraints(minHeight: 96.h),
-          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 6.w),
-          decoration: BoxDecoration(
-            color: ColorManager.surface,
-            borderRadius: BorderRadius.circular(AppRadius.card.r),
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        width: 48.w,
-                        height: 48.w,
-                        decoration: BoxDecoration(
-                          color: ColorManager.chipBackground,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: isCompleted
-                                ? ColorManager.primary
-                                : Colors.transparent,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Icon(
-                          act['icon'] as IconData,
-                          color: ColorManager.primaryText,
-                          size: 22.sp,
-                        ),
-                      ),
-                      if (isCompleted)
-                        Positioned(
-                          top: -2,
-                          right: -2,
-                          child: Container(
-                            padding: const EdgeInsets.all(3),
-                            decoration: BoxDecoration(
-                              color: ColorManager.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.check,
-                              color: ColorManager.onMint,
-                              size: 10.sp,
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  SizedBox(height: 10.h),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: ColorManager.textPrimary,
-                      fontSize: 12.sp,
-                      height: 1.2,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
+      child: Material(
+        color: isPrimary
+            ? ColorManager.primary.withValues(alpha: 0.12)
+            : ColorManager.surface,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: act['onTap'] as VoidCallback,
+          borderRadius: radius,
+          child: Container(
+            constraints: BoxConstraints(minHeight: 68.h),
+            padding: EdgeInsets.symmetric(vertical: 8.h, horizontal: 4.w),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: isPrimary
+                    ? ColorManager.primary.withValues(alpha: 0.45)
+                    : ColorManager.divider,
               ),
-              if (alias != null)
-                Positioned.fill(
-                  child: Opacity(
-                    opacity: 0.0,
-                    child: Center(
-                      child: Text(
-                        alias,
-                        style: TextStyle(fontSize: 12.sp),
+            ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          width: 34.w,
+                          height: 34.w,
+                          decoration: BoxDecoration(
+                            color: isPrimary
+                                ? ColorManager.primary
+                                : ColorManager.chipBackground,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: isCompleted
+                                  ? ColorManager.primary
+                                  : Colors.transparent,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Icon(
+                            act['icon'] as IconData,
+                            color: isPrimary
+                                ? ColorManager.onMint
+                                : ColorManager.primaryText,
+                            size: isPrimary ? 20.sp : 18.sp,
+                          ),
+                        ),
+                        if (isCompleted)
+                          Positioned(
+                            top: -2,
+                            right: -2,
+                            child: Container(
+                              padding: const EdgeInsets.all(2),
+                              decoration: BoxDecoration(
+                                color: ColorManager.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.check,
+                                color: ColorManager.onMint,
+                                size: 9.sp,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isPrimary
+                            ? ColorManager.primaryText
+                            : ColorManager.textPrimary,
+                        fontSize: 11.sp,
+                        height: 1.15,
+                        fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+                if (alias != null)
+                  Positioned.fill(
+                    child: Opacity(
+                      opacity: 0.0,
+                      child: Center(
+                        child: Text(
+                          alias,
+                          style: TextStyle(fontSize: 12.sp),
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

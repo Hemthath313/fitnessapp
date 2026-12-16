@@ -175,6 +175,12 @@ Widget _buildDashboardHarness({
         ),
       ),
       GoRoute(
+        path: Routes.choosePlanRoute,
+        builder: (context, state) => const Scaffold(
+          body: Text('Choose Plan Screen Destination'),
+        ),
+      ),
+      GoRoute(
         path: Routes.dayWorkoutSessionRoute,
         builder: (context, state) => const Scaffold(
           body: Text('Day Workout Session Screen Destination'),
@@ -251,15 +257,15 @@ void main() {
 
       // Top hero displays AI onboarding builder
       expect(find.text('Build Your Workout Plan'), findsOneWidget);
-      expect(find.text('Build My Plan'), findsOneWidget);
+      expect(find.text('Choose a plan'), findsOneWidget);
 
       // Companion card is hidden because top card is already the AI builder
       expect(find.text('Build Your Workout Routine'), findsNothing);
 
-      // Tapping "Build My Plan" navigates to WorkoutGeneratorScreen
-      await tester.tap(find.text('Build My Plan'));
+      // Tapping "Choose a plan" opens the plan chooser (Plan Builder is there)
+      await tester.tap(find.text('Choose a plan'));
       await tester.pumpAndSettle();
-      expect(find.text('Workout Generator Screen Destination'), findsOneWidget);
+      expect(find.text('Choose Plan Screen Destination'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -293,10 +299,10 @@ void main() {
       expect(find.text('Workout Schedule'), findsOneWidget);
       expect(find.text('Re-plan'), findsOneWidget);
 
-      // Tapping Re-plan navigates to WorkoutGeneratorScreen
+      // Tapping Re-plan opens the plan chooser
       await tester.tap(find.text('Re-plan'));
       await tester.pumpAndSettle();
-      expect(find.text('Workout Generator Screen Destination'), findsOneWidget);
+      expect(find.text('Choose Plan Screen Destination'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -390,12 +396,12 @@ void main() {
       expect(find.text('PLAN BUILDER'), findsOneWidget);
       expect(find.text('Build Your Workout Routine'), findsOneWidget);
 
-      // 3. Tapping AI Routine in QuickActions also routes to generator
+      // 3. The "Workout plans" quick action opens the plan chooser
       final aiRoutineQuickAction = find.text('Routine Builder');
       expect(aiRoutineQuickAction, findsOneWidget);
       await tester.tap(aiRoutineQuickAction);
       await tester.pumpAndSettle();
-      expect(find.text('Workout Generator Screen Destination'), findsOneWidget);
+      expect(find.text('Choose Plan Screen Destination'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------

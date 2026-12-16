@@ -137,9 +137,9 @@ class GradientHeroCard extends StatelessWidget {
       case HeroTone.coral:
         return [ColorManager.coralStart, ColorManager.coralEnd];
       case HeroTone.green:
-        return const [Color(0xFF2F7A5C), Color(0xFF1E4331)];
+        return const [Color(0xFF0F5C4D), Color(0xFF0A3B32)];
       case HeroTone.purple:
-        return const [Color(0xFF6A3FA0), Color(0xFF3F2766)];
+        return const [Color(0xFF3730A3), Color(0xFF1E1B4B)];
       case HeroTone.teal:
         return [ColorManager.heroTealStart, ColorManager.heroTealMid];
     }

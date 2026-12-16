@@ -1,10 +1,8 @@
-import 'package:fitness_app/services/starter_plan.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/utils/managers/card_size_manager.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/widgets/gradient_hero_card.dart';
-import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +19,6 @@ class NoPlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final homeProvider = Provider.of<HomeProvider?>(context);
     final stats = Provider.of<StatisticsProvider?>(context);
-    final subscriptionProvider = Provider.of<SubscriptionProvider?>(context);
-    final isPremium = subscriptionProvider?.isPremium ?? false;
     final userGoal = homeProvider?.userData['goal']?.toString();
     final bool hasOnboardingGoal = userGoal != null && userGoal.isNotEmpty;
     final bool hasExistingSchedule = stats != null && stats.hasActiveSchedule;
@@ -31,11 +27,10 @@ class NoPlanCard extends StatelessWidget {
         ? 'Activate 3-Day $userGoal Plan'
         : 'Build Your Workout Plan';
     final String subtitle = hasOnboardingGoal
-        ? 'We prepared an adaptive starter split tailored to your goal ($userGoal). Review your schedule and tap to customize.'
-        : 'Choose 3 to 6 days per week with smart exercises, rest timers, and video guides.';
-    final String buttonLabel = hasOnboardingGoal
-        ? 'Review & Customize Plan'
-        : 'Build My Plan';
+        ? 'Start with a free 3-day plan for your goal ($userGoal), or build your own.'
+        : 'Start free with 3 full-body days a week, or build your own with 3 to 6 days.';
+    // One button: every way to get a plan lives on "Choose your plan".
+    const String buttonLabel = 'Choose a plan';
     const Color onLight = ColorManager.inkOnLight;
 
     return Padding(
@@ -103,7 +98,8 @@ class NoPlanCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
-                onPressed: () => context.push(Routes.workoutGeneratorRoute),
+                key: const Key('no_plan_choose_plan_button'),
+                onPressed: () => context.push(Routes.choosePlanRoute),
                 icon: const Icon(Icons.auto_awesome, size: 18, color: onLight),
                 label: Text(
                   buttonLabel,
@@ -122,30 +118,9 @@ class NoPlanCard extends StatelessWidget {
                 ),
               ),
             ),
-            if (!isPremium) ...[
-              SizedBox(height: 6.h),
-              Center(
-                child: TextButton.icon(
-                  onPressed: () => _activateFreeStarterPlan(context),
-                  icon: const Icon(Icons.bolt_rounded,
-                      color: Colors.white, size: 16),
-                  label:  Text(
-                    'Or tap to activate Free 3-Day Starter Plan',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),
     );
   }
-
-  Future<void> _activateFreeStarterPlan(BuildContext context) =>
-      activateFreeStarterPlan(context);
 }

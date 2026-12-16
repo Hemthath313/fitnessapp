@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/presentation/auth/pages/plan_ready_screen.dart';
 import 'package:fitness_app/presentation/auth/widgets/add_data_widgets.dart';
@@ -148,13 +149,19 @@ class _AddDataPageState extends State<AddDataPage> {
       _showSnackBar('Height is required');
       return;
     }
-    final height = double.tryParse(heightText);
+    // Typed in the user's units (cm, or feet and inches); stored in cm.
+    final height = Units.parseHeightToCm(heightText);
     if (height == null) {
-      _showSnackBar('Please enter a valid height');
+      _showSnackBar(Units.imperial
+          ? "Please enter your height like 5'9"
+          : 'Please enter a valid height');
       return;
     }
-    if (height < 50 || height > 260) {
-      _showSnackBar('Height must be between 50 and 260 cm');
+    final heightSlack = Units.imperial ? 1.3 : 0;
+    if (height < 50 - heightSlack || height > 260 + heightSlack) {
+      _showSnackBar(Units.imperial
+          ? 'Height must be between ${Units.heightText(50)} and ${Units.heightText(260)}'
+          : 'Height must be between 50 and 260 cm');
       return;
     }
 
@@ -163,13 +170,17 @@ class _AddDataPageState extends State<AddDataPage> {
       _showSnackBar('Weight is required');
       return;
     }
-    final weight = double.tryParse(weightText);
+    // Typed in kg or lb; stored in kg.
+    final weight = Units.parseToKg(weightText);
     if (weight == null) {
       _showSnackBar('Please enter a valid weight');
       return;
     }
-    if (weight < 20 || weight > 400) {
-      _showSnackBar('Weight must be between 20 and 400 kg');
+    final weightSlack = Units.imperial ? 0.3 : 0;
+    if (weight < 20 - weightSlack || weight > 400 + weightSlack) {
+      _showSnackBar(Units.imperial
+          ? 'Weight must be between 45 and 881 lb'
+          : 'Weight must be between 20 and 400 kg');
       return;
     }
 

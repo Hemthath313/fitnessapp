@@ -6,13 +6,10 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:fitness_app/app/app.dart';
 import 'package:fitness_app/services/ad_consent_service.dart';
-import 'package:fitness_app/services/ai_availability.dart';
 import 'package:fitness_app/services/notification_service.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/foundation.dart'; // For kDebugMode
-import 'package:flutter_gemini/flutter_gemini.dart';
 import 'firebase_options.dart';
 
 void main() {
@@ -21,26 +18,6 @@ void main() {
     () async {
       // FIRST: Ensure Flutter framework is initialized INSIDE the zone
       WidgetsFlutterBinding.ensureInitialized();
-
-      // THEN: Load environment variables (with error handling)
-      try {
-        await dotenv.load(fileName: "lib/.env", isOptional: true);
-      } catch (e) {
-        if (kDebugMode) {
-          debugPrint('Warning: .env file not found.');
-        }
-      }
-
-      // Initialize Gemini (AI features hide themselves when this fails).
-      try {
-        final key = dotenv.env['GEMINI_API_KEY'];
-        if (key != null && key.isNotEmpty) {
-          Gemini.init(apiKey: key);
-          AiAvailability.geminiReady = true;
-        }
-      } catch (e) {
-        debugPrint('Gemini not available: $e');
-      }
 
       // Initialize Firebase
       try {

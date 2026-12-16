@@ -289,7 +289,8 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       final prefs = await SharedPreferences.getInstance();
       final last = DateTime.tryParse(prefs.getString(_proBannerLastShownKey) ?? '');
       final now = DateTime.now();
-      if (last != null && now.difference(last) < const Duration(days: 3)) return;
+      // At most once a week: one gentle reminder, not a nag.
+      if (last != null && now.difference(last) < const Duration(days: 7)) return;
       if (!mounted) return;
       setState(() => _showPaywallBanner = true);
       await prefs.setString(_proBannerLastShownKey, now.toIso8601String());

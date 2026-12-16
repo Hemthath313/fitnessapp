@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:fitness_app/presentation/challenges/challenge_progress.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/interstitial_ads/interstitial_ad_service.dart';
 import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_prompt.dart';
 import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_service.dart';
 import 'package:fitness_app/services/ad_consent_service.dart';
@@ -424,10 +425,23 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
       );
     }
 
+    unawaited(InterstitialAdService.onWorkoutFinished(
+        isPremium: _isPremiumUser()));
+
     if (day == 30) {
       _showCompletionFeedback(context);
     } else {
       _showDayCompletionDialog(context);
+    }
+  }
+
+  bool _isPremiumUser() {
+    try {
+      return Provider.of<SubscriptionProvider?>(context, listen: false)
+              ?.isPremium ??
+          true;
+    } catch (_) {
+      return true;
     }
   }
 
@@ -483,8 +497,11 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                     borderRadius: BorderRadius.circular(AppRadius.button.r)),
               ),
               onPressed: () {
+                final isPremium = _isPremiumUser();
                 Navigator.of(context).pop(); // close dialog
                 Navigator.of(context).pop(); // go back
+                unawaited(InterstitialAdService.showIfDueAfterWorkout(
+                    isPremium: isPremium));
               },
               child: const Text('Great!', style: TextStyle(color: ColorManager.onMint)),
             ),
@@ -548,6 +565,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                 if (text.isNotEmpty) {
                   unawaited(_saveFeedbackQuietly(text));
                 }
+                final isPremium = _isPremiumUser();
                 Navigator.of(context).pop(); // close dialog
                 Navigator.of(context).pop(); // go back
                 messenger.showSnackBar(
@@ -557,6 +575,8 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                         : 'Thank you for your feedback!'),
                   ),
                 );
+                unawaited(InterstitialAdService.showIfDueAfterWorkout(
+                    isPremium: isPremium));
               },
               child: const Text('Submit & Finish',
                   style: TextStyle(color: Colors.black)),

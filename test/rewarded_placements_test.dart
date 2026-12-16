@@ -89,13 +89,32 @@ void main() {
   });
 
   group('AdFreePass', () {
-    test('grant makes it active and survives a reload', () async {
+    test('grant makes it active for 4h and enforces 3-day cooldown', () async {
+      final now = DateTime(2026, 12, 15, 10);
       expect(AdFreePass.isActive, isFalse);
-      await AdFreePass.grant();
+      expect(await AdFreePass.canOffer(now: now), isTrue);
+
+      await AdFreePass.grant(now: now);
       expect(AdFreePass.isActive, isTrue);
+      expect(await AdFreePass.canOffer(now: now.add(const Duration(days: 2))),
+          isFalse);
+      expect(await AdFreePass.canOffer(now: now.add(const Duration(days: 3))),
+          isTrue);
+      expect(
+        await RewardedUnlocks.hasPass(
+          AdFreePass.feature,
+          now: now.add(const Duration(hours: 5)),
+        ),
+        isFalse,
+      );
 
       AdFreePass.resetForTesting();
       expect(AdFreePass.isActive, isFalse);
+      await AdFreePass.ensureLoaded();
+      // Granted with fixed test clock in the future/past vs real DateTime.now()
+      final realGrant = DateTime.now();
+      await AdFreePass.grant(now: realGrant);
+      AdFreePass.resetForTesting();
       await AdFreePass.ensureLoaded();
       expect(AdFreePass.isActive, isTrue);
     });
@@ -169,7 +188,7 @@ void main() {
       expect(find.byKey(const Key('rewarded_pass_button_demo_preview')), findsNothing);
     });
 
-    testWidgets('AdFreePassCard grants 24h ad-free only on a full watch',
+    testWidgets('AdFreePassCard grants 4h ad-free only on a full watch',
         (tester) async {
       RewardedAdService.setReadyForTesting(true);
       RewardedAdService.testShowOverride = () async => RewardedAdOutcome.dismissedEarly;

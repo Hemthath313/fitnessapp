@@ -2,6 +2,7 @@ import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'dart:async';
 import 'package:fitness_app/data/pain_relief_data.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
+import 'package:fitness_app/presentation/interstitial_ads/exercise_browse_ads.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:vibration/vibration.dart';
@@ -11,8 +12,10 @@ class PostWorkoutRecoveryPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ColorManager.background,
+    return ExerciseBrowseExit(
+      child: Scaffold(
+        backgroundColor: ColorManager.background,
+        bottomNavigationBar: const ExerciseBrowseBanner(),
       appBar: AppBar(
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
         title: Text('Pain Relief & Mobility',
@@ -56,6 +59,7 @@ class PostWorkoutRecoveryPage extends StatelessWidget {
           SliverToBoxAdapter(child: SizedBox(height: 20.h)),
         ],
       ),
+      ),
     );
   }
 }
@@ -92,6 +96,9 @@ class _PainZoneCard extends StatelessWidget {
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           tilePadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+          onExpansionChanged: (expanded) {
+            if (expanded) noteExerciseViewed(context);
+          },
           leading: Container(
             padding: EdgeInsets.all(10.w),
             decoration: BoxDecoration(

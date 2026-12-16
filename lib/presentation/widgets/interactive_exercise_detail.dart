@@ -594,15 +594,8 @@ class _InteractiveExerciseDetailWidgetState
               Navigator.pop(ctx);
               try {
                 await _logService.deleteLog(log.id);
+                // The list refreshes; no extra snackbar.
                 await _loadPreviousLogAndMax();
-                if (mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: const Text('Log deleted successfully', style: TextStyle(color: Colors.white)),
-                      backgroundColor: ColorManager.successDark,
-                    ),
-                  );
-                }
               } catch (e) {
                 reportError(e);
                 if (mounted) {

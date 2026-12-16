@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
@@ -113,18 +114,23 @@ class _TransformationOnboardingScreenState
 
     setState(() {
       _ageController.text = age.toString();
-      _heightController.text = height.toStringAsFixed(0);
-      _weightController.text = weight.toStringAsFixed(1);
+      // Shown and typed in the user's units; stored in cm / kg.
+      String w(double kg) =>
+          Units.imperial ? Units.inputText(kg) : kg.toStringAsFixed(1);
+      _heightController.text = Units.imperial
+          ? Units.heightInputText(height)
+          : height.toStringAsFixed(0);
+      _weightController.text = w(weight);
       _selectedGender = gender.isNotEmpty ? gender : 'Male';
       _activityLevel = activity.isNotEmpty ? activity : 'MODERATE';
 
       // Default target weight based on plan
       if (_plan.goal == 'LOSE') {
-        _targetWeightController.text = (weight * 0.92).toStringAsFixed(1);
+        _targetWeightController.text = w(weight * 0.92);
       } else if (_plan.goal == 'GAIN') {
-        _targetWeightController.text = (weight * 1.06).toStringAsFixed(1);
+        _targetWeightController.text = w(weight * 1.06);
       } else {
-        _targetWeightController.text = weight.toStringAsFixed(1);
+        _targetWeightController.text = w(weight);
       }
 
       if (_plan.id == 'beginner_fitness_30') {
@@ -139,8 +145,8 @@ class _TransformationOnboardingScreenState
 
   void _recalculateNutrition() {
     final age = int.tryParse(_ageController.text) ?? 25;
-    final height = double.tryParse(_heightController.text) ?? 175.0;
-    final weight = double.tryParse(_weightController.text) ?? 75.0;
+    final height = Units.parseHeightToCm(_heightController.text) ?? 175.0;
+    final weight = Units.parseToKg(_weightController.text) ?? 75.0;
 
     final tdee = TDEECalculator.calculateTDEE(
       gender: _selectedGender,
@@ -348,7 +354,8 @@ class _TransformationOnboardingScreenState
               child: _buildInputField(
                 label: 'Height',
                 controller: _heightController,
-                suffix: 'cm',
+                suffix: Units.heightLabel,
+                keyboardType: Units.imperial ? TextInputType.text : null,
                 onChanged: (_) => _recalculateNutrition(),
               ),
             ),
@@ -357,7 +364,7 @@ class _TransformationOnboardingScreenState
               child: _buildInputField(
                 label: 'Weight',
                 controller: _weightController,
-                suffix: 'kg',
+                suffix: Units.label,
                 onChanged: (_) => _recalculateNutrition(),
               ),
             ),
@@ -369,7 +376,7 @@ class _TransformationOnboardingScreenState
         _buildInputField(
           label: 'Target Weight (Goal for ${_plan.durationDays} Days)',
           controller: _targetWeightController,
-          suffix: 'kg',
+          suffix: Units.label,
         ),
         SizedBox(height: 8.h),
         Text(
@@ -831,6 +838,7 @@ class _TransformationOnboardingScreenState
     required TextEditingController controller,
     String? suffix,
     ValueChanged<String>? onChanged,
+    TextInputType? keyboardType,
   }) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -839,7 +847,7 @@ class _TransformationOnboardingScreenState
         SizedBox(height: 6.h),
         TextField(
           controller: controller,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          keyboardType: keyboardType ?? const TextInputType.numberWithOptions(decimal: true),
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp),
           onChanged: onChanged,
           decoration: InputDecoration(
@@ -982,9 +990,9 @@ class _TransformationOnboardingScreenState
     final homeProvider = Provider.of<HomeProvider?>(context, listen: false);
     final userData = homeProvider?.userData ?? {};
 
-    final startingWeight = double.tryParse(_weightController.text) ??
+    final startingWeight = Units.parseToKg(_weightController.text) ??
         (userData['weight'] as num?)?.toDouble();
-    final targetWeight = double.tryParse(_targetWeightController.text);
+    final targetWeight = Units.parseToKg(_targetWeightController.text);
 
     final startingMeasurements = <String, double>{};
     for (final key in ['waist', 'chest', 'biceps', 'hips', 'thigh']) {
@@ -1014,14 +1022,7 @@ class _TransformationOnboardingScreenState
     );
 
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Personalized Roadmap generated for ${_plan.title}!', style: const TextStyle(color: Colors.white)),
-          backgroundColor: ColorManager.successDark,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-      // Navigate to Roadmap
+      // The roadmap itself is the confirmation; no extra snackbar.
       context.pushReplacement(Routes.transformationRoadmapRoute);
     }
   }

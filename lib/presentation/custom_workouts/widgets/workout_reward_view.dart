@@ -133,7 +133,8 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
                     // Free users: opt-in "ad-free for 24h" (skips the ad
                     // break this Done button may trigger). Renders nothing
                     // for Pro or when no ad can play.
-                    const AdFreePassCard(),
+                    // Only one extra card: the reminder opt-in wins.
+                    const AdFreePassCard(hideWhile: ReminderOptIn.shouldPrompt),
                   ],
                 ),
               ),

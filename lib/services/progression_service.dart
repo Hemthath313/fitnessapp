@@ -341,7 +341,7 @@ class ProgressionService {
     final u = Units.label;
     switch (rec.type) {
       case ProgressionType.increaseWeight:
-        return '🔺 Try $weight $u today';
+        return 'Try $weight $u today';
       case ProgressionType.increaseReps:
         return hasWeight
             ? 'Same $weight $u, aim for +1 rep per set'
@@ -431,7 +431,7 @@ class ProgressionService {
         reason: allHitMinReps
             ? 'Solid bodyweight session last time. Aim for +1 rep per set with strict form.'
             : 'Focus on controlled bodyweight reps to hit at least $minReps clean reps.',
-        badgeLabel: allHitMinReps ? '+1 REP TARGET 🔥' : 'BODYWEIGHT BASE 🛡️',
+        badgeLabel: allHitMinReps ? '+1 REP TARGET' : 'BODYWEIGHT BASE',
         type: allHitMinReps ? ProgressionType.increaseReps : ProgressionType.maintain,
       );
     }
@@ -454,7 +454,7 @@ class ProgressionService {
         targetMaxReps: maxReps,
         reason:
             'Crushed $maxReps reps across all sets last time! Add +${Units.fmtSmart(increment)} ${Units.label} and reset to $minReps reps.',
-        badgeLabel: '+${Units.fmt(increment, 1)} ${Units.label} STEP UP ⚡',
+        badgeLabel: '+${Units.fmt(increment, 1)} ${Units.label} STEP UP',
         type: ProgressionType.increaseWeight,
       );
     } else if (allHitMinReps) {
@@ -465,7 +465,7 @@ class ProgressionService {
         targetMaxReps: maxReps,
         reason:
             'Solid base last time. Keep ${Units.fmtSmart(lastHeaviestWeight)} ${Units.label} and aim for +1 rep on your final sets.',
-        badgeLabel: '+1 REP TARGET 🔥',
+        badgeLabel: '+1 REP TARGET',
         type: ProgressionType.increaseReps,
       );
     } else {
@@ -476,7 +476,7 @@ class ProgressionService {
         targetMaxReps: maxReps,
         reason:
             'Hold at ${Units.fmtSmart(lastHeaviestWeight)} ${Units.label}. Focus on strict form to hit at least $minReps clean reps.',
-        badgeLabel: 'HOLD WEIGHT 🛡️',
+        badgeLabel: 'HOLD WEIGHT',
         type: ProgressionType.maintain,
       );
     }

@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/profile/providers/profile_provider.dart';
@@ -6,6 +7,7 @@ import 'package:fitness_app/presentation/settings/widgets/change_password_app_ba
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
+import 'package:fitness_app/presentation/widgets/activity_level_options.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/string_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
@@ -40,14 +42,14 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
   void initState() {
     super.initState();
     final homeProvider = Provider.of<HomeProvider>(context, listen: false);
-    _chestController.text = ProgressData.prefill(homeProvider.userData['chest']);
-    _shoulderController.text = ProgressData.prefill(homeProvider.userData['shoulders']);
-    _bicepsController.text = ProgressData.prefill(homeProvider.userData['biceps']);
-    _foreArmController.text = ProgressData.prefill(homeProvider.userData['foreArm']);
-    _waistController.text = ProgressData.prefill(homeProvider.userData['waist']);
-    _hipsController.text = ProgressData.prefill(homeProvider.userData['hips']);
-    _thighCotroller.text = ProgressData.prefill(homeProvider.userData['thigh']);
-    _calfController.text = ProgressData.prefill(homeProvider.userData['calf']);
+    _chestController.text = ProgressData.prefillMeasurement(homeProvider.userData['chest']);
+    _shoulderController.text = ProgressData.prefillMeasurement(homeProvider.userData['shoulders']);
+    _bicepsController.text = ProgressData.prefillMeasurement(homeProvider.userData['biceps']);
+    _foreArmController.text = ProgressData.prefillMeasurement(homeProvider.userData['foreArm']);
+    _waistController.text = ProgressData.prefillMeasurement(homeProvider.userData['waist']);
+    _hipsController.text = ProgressData.prefillMeasurement(homeProvider.userData['hips']);
+    _thighCotroller.text = ProgressData.prefillMeasurement(homeProvider.userData['thigh']);
+    _calfController.text = ProgressData.prefillMeasurement(homeProvider.userData['calf']);
     _valueActivity = homeProvider.userData['activity'];
     _valueGoals = homeProvider.userData['goal'];
   }
@@ -86,7 +88,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
   /// Reads one field. A blank field keeps the previously saved value, so
   /// users can update just one measurement.
   double? _readField(TextEditingController c, String key) {
-    final typed = ProgressData.parseNumber(c.text);
+    final typed = ProgressData.parseMeasurementCm(c.text);
     if (typed != null) return typed;
     final previous = Provider.of<HomeProvider>(context, listen: false)
         .userData[key];
@@ -256,7 +258,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _chestController,
-                                    labelHint: StringsManager.chest,
+                                    labelHint: '${StringsManager.chest} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -270,7 +272,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _shoulderController,
-                                    labelHint: StringsManager.shoulders,
+                                    labelHint: '${StringsManager.shoulders} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -293,7 +295,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _bicepsController,
-                                    labelHint: StringsManager.biceps,
+                                    labelHint: '${StringsManager.biceps} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -307,7 +309,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _foreArmController,
-                                    labelHint: StringsManager.foreArm,
+                                    labelHint: '${StringsManager.foreArm} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -330,7 +332,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _waistController,
-                                    labelHint: StringsManager.waist,
+                                    labelHint: '${StringsManager.waist} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -344,7 +346,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _hipsController,
-                                    labelHint: StringsManager.hips,
+                                    labelHint: '${StringsManager.hips} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -367,7 +369,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _thighCotroller,
-                                    labelHint: StringsManager.thigh,
+                                    labelHint: '${StringsManager.thigh} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -381,7 +383,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                       FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
                                     ],
                                     controller: _calfController,
-                                    labelHint: StringsManager.calf,
+                                    labelHint: '${StringsManager.calf} (${Units.lengthLabel})',
                                     obscureText: false,
                                     keyboardType: TextInputType.numberWithOptions(decimal: true),
                                   ),
@@ -405,7 +407,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                               ),
                             ),
                             child: DropdownButtonHideUnderline(
-                              child: DropdownButton2(
+                              child: DropdownButton2<Object?>(
                                 // dropdownDecoration: BoxDecoration(
                                 //   color: ColorManager.darkGrey,
                                 //   borderRadius: BorderRadius.circular(
@@ -420,48 +422,9 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                                   style:
                                       StyleManager.registerTextfieldTextStyle,
                                 ),
-                                items: [
-                                  DropdownMenuItem(
-                                    value: StringsManager.activityLowHint,
-                                    child: Text(
-                                      StringsManager.activityLowHint,
-                                      style: StyleManager
-                                          .registerTextfieldTextStyle,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: StringsManager.activityLightHint,
-                                    child: Text(
-                                      StringsManager.activityLightHint,
-                                      style: StyleManager
-                                          .registerTextfieldTextStyle,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: StringsManager.activityModerateHint,
-                                    child: Text(
-                                      StringsManager.activityModerateHint,
-                                      style: StyleManager
-                                          .registerTextfieldTextStyle,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: StringsManager.activityHighHint,
-                                    child: Text(
-                                      StringsManager.activityHighHint,
-                                      style: StyleManager
-                                          .registerTextfieldTextStyle,
-                                    ),
-                                  ),
-                                  DropdownMenuItem(
-                                    value: StringsManager.activityVeryHighHint,
-                                    child: Text(
-                                      StringsManager.activityVeryHighHint,
-                                      style: StyleManager
-                                          .registerTextfieldTextStyle,
-                                    ),
-                                  ),
-                                ],
+                                selectedItemBuilder: activitySelectedItems,
+              menuItemStyleData: activityMenuItemStyle,
+              items: activityMenuItems(),
                               ),
                             ),
                           ),
@@ -481,7 +444,7 @@ class _ChangeMeasurementsPageState extends State<ChangeMeasurementsPage> {
                               ),
                             ),
                             child: DropdownButtonHideUnderline(
-                              child: DropdownButton2(
+                              child: DropdownButton2<Object?>(
                                 // dropdownDecoration: BoxDecoration(
                                 //   color: ColorManager.darkGrey,
                                 //   borderRadius: BorderRadius.circular(

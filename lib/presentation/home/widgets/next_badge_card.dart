@@ -79,7 +79,10 @@ BadgeProgress? nextBadgeProgress({
 /// Compact dashboard card: "3 more workouts to unlock Strong Start" with a
 /// progress bar. Near goals pull harder than locked grey icons.
 class NextBadgeCard extends StatelessWidget {
-  const NextBadgeCard({super.key});
+  const NextBadgeCard({super.key, this.padded = true});
+
+  /// Adds the dashboard's horizontal page padding (off on padded pages).
+  final bool padded;
 
   @override
   Widget build(BuildContext context) {
@@ -91,7 +94,7 @@ class NextBadgeCard extends StatelessWidget {
           currentStreak: stats.currentStreak,
         );
         if (progress == null) return const SizedBox.shrink();
-        return NextBadgeBar(progress: progress);
+        return NextBadgeBar(progress: progress, padded: padded);
       },
     );
   }

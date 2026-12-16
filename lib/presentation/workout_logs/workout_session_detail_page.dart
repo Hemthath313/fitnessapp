@@ -457,7 +457,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
                 Expanded(child: Text('TYPE', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
                 SizedBox(width: 70.w, child: Text('WEIGHT', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
                 SizedBox(width: 50.w, child: Text('REPS', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
-                SizedBox(width: 65.w, child: Text('EST. 1RM', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
+                SizedBox(width: 65.w, child: Text('EST. MAX', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
                 SizedBox(width: 30.w, child: const SizedBox.shrink()),
               ],
             ),

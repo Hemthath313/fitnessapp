@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -381,21 +382,21 @@ class TransformationProgressScreen extends StatelessWidget {
               Expanded(
                 child: _buildWeightBox(
                   label: 'Starting',
-                  value: startingWeight != null ? '${startingWeight.toStringAsFixed(1)} kg' : '—',
+                  value: startingWeight != null ? Units.weightText(startingWeight) : '—',
                   color: ColorManager.textPrimary,
                 ),
               ),
               Expanded(
                 child: _buildWeightBox(
                   label: 'Current',
-                  value: currentWeight != null ? '${currentWeight.toStringAsFixed(1)} kg' : '—',
+                  value: currentWeight != null ? Units.weightText(currentWeight) : '—',
                   color: ColorManager.primary,
                 ),
               ),
               Expanded(
                 child: _buildWeightBox(
                   label: 'Target',
-                  value: targetWeight != null ? '${targetWeight.toStringAsFixed(1)} kg' : '—',
+                  value: targetWeight != null ? Units.weightText(targetWeight) : '—',
                   color: ColorManager.accent,
                 ),
               ),
@@ -403,7 +404,7 @@ class TransformationProgressScreen extends StatelessWidget {
                 Expanded(
                   child: _buildWeightBox(
                     label: 'Net Change',
-                    value: '${delta > 0 ? '+' : ''}${delta.toStringAsFixed(1)} kg',
+                    value: Units.deltaText(delta),
                     color: delta <= 0 ? ColorManager.success : ColorManager.warning,
                   ),
                 ),
@@ -585,11 +586,11 @@ class TransformationProgressScreen extends StatelessWidget {
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
-                      child: Text(startVal != null ? '$startVal cm' : '—', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
+                      child: Text(startVal != null ? Units.lengthText(startVal) : '—', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
-                      child: Text(currentVal != null ? '$currentVal cm' : '—', style: TextStyle(color: ColorManager.textPrimary, fontSize: 12.sp, fontWeight: FontWeight.w600)),
+                      child: Text(currentVal != null ? Units.lengthText(currentVal) : '—', style: TextStyle(color: ColorManager.textPrimary, fontSize: 12.sp, fontWeight: FontWeight.w600)),
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
@@ -714,7 +715,7 @@ class TransformationProgressScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 2.h),
                             Text(
-                              '${c.weight != null ? '${c.weight!.toStringAsFixed(1)} kg • ' : ''}$adherencePct% Adherence • ${c.fatigueLevel ?? 'Normal'}',
+                              '${c.weight != null ? '${Units.weightText(c.weight!)} • ' : ''}$adherencePct% Adherence • ${c.fatigueLevel ?? 'Normal'}',
                               style: TextStyle(
                                 color: ColorManager.textSecondary,
                                 fontSize: 12.sp,
@@ -1086,10 +1087,10 @@ class TransformationProgressScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  key: const Key('progress_log_meal_btn'),
-                  onPressed: () => context.push(Routes.newMealRoute),
-                  icon: Icon(Icons.add_circle_outline_rounded, size: 14.sp, color: ColorManager.primaryText),
-                  label: Text('Log Meal', style: TextStyle(fontSize: 12.sp, color: ColorManager.primaryText, fontWeight: FontWeight.bold)),
+                  key: const Key('progress_meals_today_btn'),
+                  onPressed: () => context.push(Routes.mealsTodayRoute),
+                  icon: Icon(Icons.restaurant_rounded, size: 14.sp, color: ColorManager.primaryText),
+                  label: Text('Meals today', style: TextStyle(fontSize: 12.sp, color: ColorManager.primaryText, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: ColorManager.primary.withValues(alpha: 0.4)),
                     padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -1124,7 +1125,7 @@ class TransformationProgressScreen extends StatelessWidget {
               ),
               icon: const Icon(Icons.menu_book_rounded, size: 15, color: ColorManager.onMint),
               label: Text(
-                'View Daily Meal Plan & Recipes 🥗',
+                'View daily meal plan',
                 style: TextStyle(color: ColorManager.onMint, fontSize: 12.sp, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
@@ -1229,13 +1230,14 @@ class TransformationProgressScreen extends StatelessWidget {
                     ),
                   ),
                   TextButton(
-                    key: const Key('progress_bulking_diet_btn'),
-                    onPressed: () => context.push(Routes.bulkingDietRoute),
+                    key: const Key('progress_muscle_fuel_btn'),
+                    // The programme's own meals live in "Meals today".
+                    onPressed: () => context.push(Routes.mealsTodayRoute),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                       foregroundColor: ColorManager.accent,
                     ),
-                    child: const Text('View Diet', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Meals today', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -1280,12 +1282,12 @@ class TransformationProgressScreen extends StatelessWidget {
                   ),
                   TextButton(
                     key: const Key('progress_strength_nutrition_btn'),
-                    onPressed: () => context.push(Routes.dietRoute),
+                    onPressed: () => context.push(Routes.mealsTodayRoute),
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                       foregroundColor: ColorManager.primary,
                     ),
-                    child: const Text('View Plans', style: TextStyle(fontWeight: FontWeight.bold)),
+                    child: const Text('Meals today', style: TextStyle(fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),

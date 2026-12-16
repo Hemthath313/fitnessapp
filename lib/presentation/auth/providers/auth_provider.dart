@@ -380,13 +380,13 @@ class AuthProvider with ChangeNotifier {
     LoadingOverlay.show(context, message: 'Creating account...');
 
     try {
-      print("registerAndVerifyEmail");
+      debugPrint("registerAndVerifyEmail");
       UserCredential credential =
           await FirebaseAuth.instance.createUserWithEmailAndPassword(
         email: email,
         password: password,
       );
-      print('credential: $credential');
+      debugPrint('credential: $credential');
 
       User? user = credential.user;
       await user?.sendEmailVerification();

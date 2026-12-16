@@ -12,9 +12,22 @@ service cloud.firestore {
       return request.auth.uid == userId;
     }
     
+    // Pro status fields. Only the server (purchase verification, e.g. a
+    // Cloud Function with the Admin SDK) may set these; the app can't, so
+    // editing your own user document can never unlock Pro. Android reads
+    // Pro from Google Play; iOS must not rely on these until the server
+    // writes them.
+    function proFields() {
+      return ['isPremium', 'isLifetime', 'premiumExpiresAt', 'expiresAt'];
+    }
+
     // Users collection and subcollections
     match /users/{userId} {
-      allow read, write: if isAuthenticated() && isOwner(userId);
+      allow read, delete: if isAuthenticated() && isOwner(userId);
+      allow create: if isAuthenticated() && isOwner(userId)
+        && !request.resource.data.keys().hasAny(proFields());
+      allow update: if isAuthenticated() && isOwner(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(proFields());
       
       match /{allSubcollections=**} {
         allow read, write: if isAuthenticated() && isOwner(userId);

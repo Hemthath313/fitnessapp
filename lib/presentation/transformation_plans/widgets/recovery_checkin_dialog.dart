@@ -201,16 +201,8 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
                           consumptionProvider: widget.consumptionProvider,
                         );
 
-                        if (mounted) {
-                          nav.pop();
-                          messenger.showSnackBar(
-                            SnackBar(
-                              content: const Text('✓ Daily recovery check-in recorded!', style: TextStyle(color: Colors.white)),
-                              backgroundColor: ColorManager.successDark,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        }
+                        // The checklist shows it as done; no extra snackbar.
+                        if (mounted) nav.pop();
                       } catch (e) {
                         reportError(e);
                         if (mounted) {

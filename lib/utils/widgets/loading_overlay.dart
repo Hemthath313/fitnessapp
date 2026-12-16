@@ -14,8 +14,8 @@ class LoadingOverlay {
       useRootNavigator: true,
       builder: (dialogContext) {
         _overlayContext = dialogContext;
-        return WillPopScope(
-          onWillPop: () async => false,
+        return PopScope(
+          canPop: false,
           child: Dialog(
             backgroundColor: Colors.transparent,
             elevation: 0,

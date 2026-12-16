@@ -1,4 +1,3 @@
-import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/style_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:flutter/material.dart';

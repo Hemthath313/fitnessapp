@@ -2,6 +2,8 @@
 /// personal details a user can edit, and display helpers.
 library;
 
+import 'package:fitness_app/utils/units.dart';
+
 class ProfileData {
   ProfileData._();
 
@@ -42,21 +44,24 @@ class ProfileData {
     return null;
   }
 
-  /// Height in cm; accepts a decimal comma.
-  static double? parseHeight(String? raw) {
-    final text = (raw ?? '').trim().replaceAll(',', '.');
-    if (text.isEmpty) return null;
-    final v = double.tryParse(text);
-    if (v == null || v.isNaN || v.isInfinite) return null;
-    return v;
-  }
+  /// Height in cm from what the user typed in their units (cm, or feet and
+  /// inches such as 5'9 in Imperial); accepts a decimal comma.
+  static double? parseHeight(String? raw) => Units.parseHeightToCm(raw);
 
   static String? validateHeight(String? raw) {
     final h = parseHeight(raw);
-    if (h == null) return 'Enter your height in cm, e.g. 175';
-    if (h < minHeightCm || h > maxHeightCm) {
-      return 'Height must be between ${minHeightCm.toInt()} and '
-          '${maxHeightCm.toInt()} cm';
+    if (h == null) {
+      return Units.imperial
+          ? "Enter your height in feet and inches, e.g. 5'9"
+          : 'Enter your height in cm, e.g. 175';
+    }
+    final slack = Units.imperial ? 1.3 : 0; // half an inch, for rounding
+    if (h < minHeightCm - slack || h > maxHeightCm + slack) {
+      return Units.imperial
+          ? 'Height must be between ${Units.heightText(minHeightCm)} and '
+              '${Units.heightText(maxHeightCm)}'
+          : 'Height must be between ${minHeightCm.toInt()} and '
+              '${maxHeightCm.toInt()} cm';
     }
     return null;
   }

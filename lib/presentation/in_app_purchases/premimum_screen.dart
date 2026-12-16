@@ -4,10 +4,39 @@ import 'package:fitness_app/presentation/in_app_purchases/providers/subscription
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/config/legal_links.dart';
+import 'package:fitness_app/services/iap_service.dart' show StoreProblem;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+
+/// Plain reason for the empty paywall, by what the store said.
+({String title, String body}) plansUnavailableText(StoreProblem problem,
+    {bool iOS = false}) {
+  final store = iOS ? 'the App Store' : 'Google Play';
+  switch (problem) {
+    case StoreProblem.storeUnavailable:
+      return (
+        title: '$store isn\'t available',
+        body: 'Purchases need $store on this phone. Open $store, sign in, '
+            'then try again.',
+      );
+    case StoreProblem.productsNotFound:
+      return (
+        title: 'Plans aren\'t available yet',
+        body: 'We couldn\'t find Pro plans for this app in $store. '
+            'Please try again later.',
+      );
+    case StoreProblem.queryFailed:
+    case StoreProblem.none:
+      return (
+        title: "Couldn't load plans",
+        body: "Couldn't reach $store. Check your internet connection, "
+            'then try again.',
+      );
+  }
+}
 
 /// Pro screen (paywall).
 ///
@@ -573,6 +602,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
   }
 
   Widget _buildPlansUnavailable(SubscriptionProvider sub) {
+    final text = plansUnavailableText(sub.plansProblem,
+        iOS: defaultTargetPlatform == TargetPlatform.iOS);
     return Container(
       key: const Key('premium_plans_unavailable'),
       padding: EdgeInsets.all(16.w),
@@ -586,7 +617,8 @@ class _PremiumScreenState extends State<PremiumScreen> {
           Icon(Icons.cloud_off_rounded, color: ColorManager.textTertiary, size: 28.sp),
           SizedBox(height: 8.h),
           Text(
-            "Couldn't load plans",
+            text.title,
+            textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 16.sp,
               fontWeight: FontWeight.bold,
@@ -595,10 +627,24 @@ class _PremiumScreenState extends State<PremiumScreen> {
           ),
           SizedBox(height: 4.h),
           Text(
-            'Check your connection and that you are signed in to the store, then try again.',
+            text.body,
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 13.sp, color: ColorManager.textSecondary),
           ),
+          // Developer builds only: exactly what the store returned.
+          if (kDebugMode && sub.plansDebugDetail != null) ...[
+            SizedBox(height: 8.h),
+            SelectableText(
+              sub.plansDebugDetail!,
+              key: const Key('premium_plans_debug_detail'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11.sp,
+                color: ColorManager.textTertiary,
+                fontFamily: 'monospace',
+              ),
+            ),
+          ],
           SizedBox(height: 12.h),
           OutlinedButton(
             key: const Key('premium_retry_button'),

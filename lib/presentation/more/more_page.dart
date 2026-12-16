@@ -165,7 +165,7 @@ class _MorePageState extends State<MorePage> {
                 SizedBox(height: SizeManager.s24.h),
 
                 // Premium Section
-                _buildSectionTitle('Premium'),
+                _buildSectionTitle('Subscription'),
                 SizedBox(height: SizeManager.s12.h),
                 _buildMenuCard(
                   context,
@@ -195,94 +195,12 @@ class _MorePageState extends State<MorePage> {
                 ],
                 SizedBox(height: SizeManager.s24.h),
 
-                // Body & Goals
-                _buildSectionTitle('Body & Goals'),
+                // Preferences
+                _buildSectionTitle('Preferences'),
                 SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
-                  context,
-                  icon: Icons.monitor_weight_outlined,
-                  title: 'Log Weight',
-                  subtitle: 'Weigh-ins and your goal weight',
-                  color: ColorManager.waterText,
-                  onTap: () => context.push(Routes.changeWeightRoute),
-                ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
-                  context,
-                  icon: Icons.straighten,
-                  title: 'Body Measurements',
-                  subtitle: 'Update body measurements',
-                  color: ColorManager.violetText,
-                  onTap: () => context.push(Routes.changeMeasurementsRoute),
-                ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
-                  context,
-                  icon: Icons.person_outline_rounded,
-                  title: 'Edit Profile',
-                  subtitle: 'Name, age, height and gender',
-                  color: ColorManager.info,
-                  onTap: () => context.push(Routes.editProfileRoute),
-                ),
-                SizedBox(height: SizeManager.s24.h),
-
-                // Account Settings Section
-                _buildSectionTitle('Account Settings'),
-                SizedBox(height: SizeManager.s12.h),
-
-                // Theme
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: SizeManager.s16.w,
-                    vertical: SizeManager.s8.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ColorManager.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.tile.r),
-                    border: Border.all(color: ColorManager.divider),
-                    boxShadow: ColorManager.cardShadow,
-                  ),
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: EdgeInsets.all(SizeManager.s12.w),
-                        decoration: BoxDecoration(
-                          color: ColorManager.primary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(SizeManager.s12.r),
-                        ),
-                        child: Icon(
-                          themeProvider.isDarkMode
-                              ? Icons.dark_mode_rounded
-                              : Icons.light_mode_rounded,
-                          color: ColorManager.primaryText,
-                          size: SizeManager.s24.sp,
-                        ),
-                      ),
-                      SizedBox(width: SizeManager.s16.w),
-                      Expanded(
-                        child: Text(
-                          'Dark mode',
-                          style: TextStyle(
-                            color: ColorManager.textPrimary,
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
-                      Switch(
-                        value: themeProvider.isDarkMode,
-                        onChanged: (_) => themeProvider.toggleTheme(),
-                        activeColor: ColorManager.primary,
-                        activeTrackColor:
-                            ColorManager.primary.withValues(alpha: 0.5),
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: SizeManager.s12.h),
-
-                // Weight unit (lifting weights)
+                // Units: one kg·cm / lb·ft setting for lifts, body weight,
+                // height and measurements (values are stored in kg / cm).
+                // First launch picks it from the phone's region.
                 ValueListenableBuilder<bool>(
                   valueListenable: Units.useLbNotifier,
                   builder: (context, useLb, _) => Container(
@@ -305,7 +223,7 @@ class _MorePageState extends State<MorePage> {
                             color: ColorManager.primary.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(SizeManager.s12.r),
                           ),
-                          child: Icon(Icons.fitness_center_rounded,
+                          child: Icon(Icons.straighten_rounded,
                               color: ColorManager.primaryText, size: SizeManager.s24.sp),
                         ),
                         SizedBox(width: SizeManager.s16.w),
@@ -314,7 +232,7 @@ class _MorePageState extends State<MorePage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Weight unit',
+                                'Units',
                                 style: TextStyle(
                                   color: ColorManager.textPrimary,
                                   fontSize: 16.sp,
@@ -322,7 +240,7 @@ class _MorePageState extends State<MorePage> {
                                 ),
                               ),
                               Text(
-                                'For lifts, sets and plates',
+                                'kg & cm (most countries) or lb & ft (US)',
                                 style: TextStyle(
                                     color: ColorManager.textSecondary, fontSize: 12.sp),
                               ),
@@ -333,11 +251,11 @@ class _MorePageState extends State<MorePage> {
                           key: const Key('settings_weight_unit_toggle'),
                           showSelectedIcon: false,
                           segments: const [
-                            ButtonSegment(value: false, label: Text('kg')),
-                            ButtonSegment(value: true, label: Text('lb')),
+                            ButtonSegment(value: false, label: Text('kg · cm')),
+                            ButtonSegment(value: true, label: Text('lb · ft')),
                           ],
                           selected: {useLb},
-                          onSelectionChanged: (s) => Units.setUseLb(s.first),
+                          onSelectionChanged: (s) => Units.setImperial(s.first),
                           style: ButtonStyle(
                             visualDensity: VisualDensity.compact,
                             backgroundColor: WidgetStateProperty.resolveWith((st) =>
@@ -356,6 +274,103 @@ class _MorePageState extends State<MorePage> {
                 ),
 
                 SizedBox(height: SizeManager.s12.h),
+
+                // Theme: System (follows the phone) / Light / Dark.
+                Container(
+                  key: const Key('settings_theme_row'),
+                  padding: EdgeInsets.all(SizeManager.s16.w),
+                  decoration: BoxDecoration(
+                    color: ColorManager.surface,
+                    borderRadius: BorderRadius.circular(AppRadius.tile.r),
+                    border: Border.all(color: ColorManager.divider),
+                    boxShadow: ColorManager.cardShadow,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(SizeManager.s12.w),
+                            decoration: BoxDecoration(
+                              color: ColorManager.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(SizeManager.s12.r),
+                            ),
+                            child: Icon(
+                              themeProvider.isDarkMode
+                                  ? Icons.dark_mode_rounded
+                                  : Icons.light_mode_rounded,
+                              color: ColorManager.primaryText,
+                              size: SizeManager.s24.sp,
+                            ),
+                          ),
+                          SizedBox(width: SizeManager.s16.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Theme',
+                                  style: TextStyle(
+                                    color: ColorManager.textPrimary,
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  themeProvider.choice == ThemeChoice.system
+                                      ? 'Matches your phone (now ${themeProvider.isDarkMode ? 'dark' : 'light'})'
+                                      : 'Always ${themeProvider.isDarkMode ? 'dark' : 'light'}',
+                                  style: TextStyle(
+                                      color: ColorManager.textSecondary, fontSize: 12.sp),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: SizeManager.s12.h),
+                      SegmentedButton<ThemeChoice>(
+                        key: const Key('settings_theme_toggle'),
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment(
+                            value: ThemeChoice.system,
+                            icon: Icon(Icons.phone_android_rounded),
+                            label: Text('System'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeChoice.light,
+                            icon: Icon(Icons.light_mode_rounded),
+                            label: Text('Light'),
+                          ),
+                          ButtonSegment(
+                            value: ThemeChoice.dark,
+                            icon: Icon(Icons.dark_mode_rounded),
+                            label: Text('Dark'),
+                          ),
+                        ],
+                        selected: {themeProvider.choice},
+                        onSelectionChanged: themeProvider.isProcessing
+                            ? null
+                            : (s) => themeProvider.setChoice(s.first),
+                        style: ButtonStyle(
+                          visualDensity: VisualDensity.compact,
+                          backgroundColor: WidgetStateProperty.resolveWith((st) =>
+                              st.contains(WidgetState.selected)
+                                  ? ColorManager.primary
+                                  : Colors.transparent),
+                          foregroundColor: WidgetStateProperty.resolveWith((st) =>
+                              st.contains(WidgetState.selected)
+                                  ? ColorManager.onMint
+                                  : ColorManager.textSecondary),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: SizeManager.s12.h),
                 _buildMenuCard(
                   context,
                   icon: Icons.notifications_active_rounded,
@@ -369,14 +384,18 @@ class _MorePageState extends State<MorePage> {
                     _loadReminderCount();
                   },
                 ),
+                SizedBox(height: SizeManager.s24.h),
+
+                // Account
+                _buildSectionTitle('Account'),
                 SizedBox(height: SizeManager.s12.h),
                 _buildMenuCard(
                   context,
-                  icon: Icons.lock_outline,
-                  title: 'Change Password',
-                  subtitle: 'Update your account password',
-                  color: ColorManager.warning,
-                  onTap: () => context.push(Routes.changePasswordRoute),
+                  icon: Icons.person_outline_rounded,
+                  title: 'Edit Profile',
+                  subtitle: 'Name, age, height and gender',
+                  color: ColorManager.info,
+                  onTap: () => context.push(Routes.editProfileRoute),
                 ),
                 SizedBox(height: SizeManager.s12.h),
                 _buildMenuCard(
@@ -387,6 +406,20 @@ class _MorePageState extends State<MorePage> {
                   color: ColorManager.waterText,
                   onTap: () => context.push(Routes.changeEmailRoute),
                 ),
+                SizedBox(height: SizeManager.s12.h),
+                _buildMenuCard(
+                  context,
+                  icon: Icons.lock_outline,
+                  title: 'Change Password',
+                  subtitle: 'Update your account password',
+                  color: ColorManager.warning,
+                  onTap: () => context.push(Routes.changePasswordRoute),
+                ),
+                SizedBox(height: SizeManager.s24.h),
+
+                // Help & legal (privacy and terms are required by Play / App Store).
+                // Weigh-ins and body measurements live on the Progress tab.
+                _buildSectionTitle('Help & legal'),
                 SizedBox(height: SizeManager.s12.h),
                 _buildMenuCard(
                   context,
@@ -431,10 +464,6 @@ class _MorePageState extends State<MorePage> {
                     }
                   },
                 ),
-                SizedBox(height: SizeManager.s24.h),
-
-                // Legal & privacy (required by Play / App Store)
-                _buildSectionTitle('Legal & Privacy'),
                 SizedBox(height: SizeManager.s12.h),
                 _buildMenuCard(
                   context,

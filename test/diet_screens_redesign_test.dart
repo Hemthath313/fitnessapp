@@ -150,8 +150,9 @@ void main() {
       await tester.pump();
 
       expect(find.text('Give the meal a name'), findsOneWidget);
-      expect(find.text('Enter the amount'), findsOneWidget);
-      expect(find.text('Enter calories'), findsOneWidget);
+      // Amount is optional now; calories are required.
+      expect(find.text('Enter the amount'), findsNothing);
+      expect(find.text('Enter the calories'), findsOneWidget);
     });
   });
 }

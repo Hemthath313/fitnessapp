@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import 'package:fitness_app/presentation/home/widgets/mini_challenge_cards.dart';
 import 'package:fitness_app/data/exercise_data.dart';
 import 'package:fitness_app/data/transformation_plans_data.dart';
 import 'package:fitness_app/model/transformation_plan_model.dart';
@@ -763,7 +764,7 @@ void main() {
     // -------------------------------------------------------------------------
     // Test 15: Six-Pack challenge compatibility and independence
     // -------------------------------------------------------------------------
-    testWidgets('15. Six-Pack challenge is accessible and independent from active transformation', (tester) async {
+    testWidgets('15. Active transformation stays intact; shelf offers the other programmes', (tester) async {
       _configureTestViewport(tester);
 
       final provider = TransformationProvider(autoLoad: false);
@@ -782,20 +783,18 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Both the active transformation card and the Six-Pack challenge card render
+      // The active transformation card renders
       expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
 
       await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
-      final carouselWidget = find.byType(CarouselSliderHomeWidget);
-      expect(carouselWidget, findsOneWidget);
+      // The shelf lists the goal programmes (a specialised plan is running, so
+      // all three are offered); the unstarted Six-Pack is not on Home.
+      expect(find.byType(CarouselSliderHomeWidget), findsOneWidget);
+      expect(find.byType(CarouselHomeBox), findsWidgets);
+      expect(find.byType(SixPackChallengeCard), findsNothing);
 
-      // Tap Six-Pack challenge box within the carousel
-      await tester.tap(find.byType(CarouselHomeBox).first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Six Pack Challenge Screen'), findsOneWidget);
       // Active transformation in provider is completely intact
       expect(provider.activeTransformation?.planId, equals('strength_12_week'));
     });

@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/model/transformation_plan_model.dart';
 
 /// Recommendation data model for intelligent programme insights
@@ -74,10 +75,10 @@ class TransformationRecommendations {
         if (avgWeeklyChange < -1.2) {
           // Weight dropping too fast (> 1.2 kg / week)
           insights.add(
-            const TransformationInsight(
+            TransformationInsight(
               title: 'Rapid Weight Drop Detected',
               message:
-                  'Your weight is decreasing at over 1.2 kg per week. To prevent muscle loss and metabolic fatigue, consider adding 150–200 kcal of complex carbohydrates or healthy fats to your daily targets.',
+                  'Your weight is decreasing at over ${Units.weightText(1.2)} per week. To prevent muscle loss and metabolic fatigue, consider adding 150–200 kcal of complex carbohydrates or healthy fats to your daily targets.',
               type: 'nutrition',
               iconEmoji: '⚠️',
             ),
@@ -88,7 +89,7 @@ class TransformationRecommendations {
             const TransformationInsight(
               title: 'Weight Plateau Observation',
               message:
-                  'Weight has remained flat over the last several weeks. Verify that portion sizes and cooking oils are accurately logged in Diet Plans, and ensure your daily step goal is met.',
+                  'Weight has remained flat over the last several weeks. Verify that portion sizes and cooking oils are accurately logged in Meals today, and ensure your daily step goal is met.',
               type: 'nutrition',
               iconEmoji: '⚖️',
             ),
@@ -97,10 +98,10 @@ class TransformationRecommendations {
       } else if (planGoal == 'GAIN') {
         if (avgWeeklyChange > 0.6) {
           insights.add(
-            const TransformationInsight(
+            TransformationInsight(
               title: 'Surplus Calorie Pace',
               message:
-                  'You are gaining weight faster than 0.6 kg per week. Consider moderating your surplus slightly to minimize fat accumulation while maximizing lean muscle synthesis.',
+                  'You are gaining weight faster than ${Units.weightText(0.6)} per week. Consider moderating your surplus slightly to minimize fat accumulation while maximizing lean muscle synthesis.',
               type: 'nutrition',
               iconEmoji: '💪',
             ),

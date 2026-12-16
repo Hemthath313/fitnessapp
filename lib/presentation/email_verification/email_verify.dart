@@ -27,7 +27,8 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
       await FirebaseFirestore.instance
           .collection('users')
           .doc(user.uid)
-          .set({'email': user.email});
+          // Merge: never wipe an existing profile (or its Pro record).
+          .set({'email': user.email}, SetOptions(merge: true));
       context.push(Routes.addDataRoute);
     } else {
       ScaffoldMessenger.of(context).showSnackBar(

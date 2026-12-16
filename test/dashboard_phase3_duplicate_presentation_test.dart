@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fitness_app/presentation/home/widgets/mini_challenge_cards.dart';
 import 'package:fitness_app/data/transformation_plans_data.dart';
 import 'package:fitness_app/model/transformation_plan_model.dart';
 import 'package:fitness_app/model/workout_model.dart';
@@ -496,7 +497,7 @@ void main() {
 
       // 2. Challenge section shows completed challenge card
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
-      expect(find.text('PROGRAMME COMPLETED 🏆'), findsOneWidget);
+      expect(find.text('PROGRAMME COMPLETED'), findsOneWidget);
       expect(find.byKey(const Key('view_results_cta')), findsOneWidget);
       expect(find.byKey(const Key('explore_another_challenge_cta')),
           findsOneWidget);
@@ -613,7 +614,7 @@ void main() {
     // Scenario 8: User with legacy Six-Pack and Exercise of the Week challenges
     // -------------------------------------------------------------------------
     testWidgets(
-        '8. User with legacy Six-Pack and Exercise of the Week: Carousel is fully accessible & navigates cleanly',
+        '8. With a programme running, the shelf offers the other goal programmes only',
         (tester) async {
       _configureTestViewport(tester);
 
@@ -639,22 +640,17 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Scroll down to make the Carousel fully visible and tappable
+      // Scroll down to make the Carousel fully visible
       await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
       await tester.pumpAndSettle();
 
-      // 1. Carousel widget is present and visible
+      // The shelf is there and has cards (the other goal programmes)...
       expect(find.byType(CarouselSliderHomeWidget), findsOneWidget);
+      expect(find.byType(CarouselHomeBox), findsWidgets);
 
-      // 2. CarouselHomeBox card is present in carousel
-      final carouselBoxes = find.byType(CarouselHomeBox);
-      expect(carouselBoxes, findsWidgets);
-
-      // 3. Six-Pack challenge card is accessible and tapping it navigates to SixPackChallengeRoute
-      await tester.tap(carouselBoxes.first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Six Pack Challenge Screen'), findsOneWidget);
+      // ...but the Six-Pack (not started) and Weekly Technique are not on Home.
+      expect(find.byType(SixPackChallengeCard), findsNothing);
+      expect(find.byType(ExerciseOfWeekCard), findsNothing);
     });
 
     // -------------------------------------------------------------------------
@@ -907,7 +903,7 @@ void main() {
       // Completed card is rendered
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
       expect(find.text('30-Day Beginner Fitness Challenge'), findsOneWidget);
-      expect(find.text('PROGRAMME COMPLETED 🏆'), findsOneWidget);
+      expect(find.text('PROGRAMME COMPLETED'), findsOneWidget);
 
       // View Results CTA is tappable and navigates to completion screen
       expect(find.byKey(const Key('view_results_cta')), findsOneWidget);
@@ -921,7 +917,7 @@ void main() {
     // Scenario 15: Six-Pack Challenge explicit navigation assertion
     // -------------------------------------------------------------------------
     testWidgets(
-        '15. Six-Pack Challenge: Carousel card routes to Six Pack Challenge Screen',
+        '15. Six-Pack Challenge is not on the Home shelf until it is started',
         (tester) async {
       _configureTestViewport(tester);
 
@@ -942,34 +938,21 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Scroll down so carousel is fully in viewport
       await tester.drag(
           find.byType(SingleChildScrollView), const Offset(0, -400));
       await tester.pumpAndSettle();
 
-      // Carousel widget is rendered
       expect(find.byType(CarouselSliderHomeWidget), findsOneWidget);
-
-      // The Six-Pack card is the first (default visible) carousel card
-      final carouselBoxes = find.byType(CarouselHomeBox);
-      expect(carouselBoxes, findsWidgets);
-      expect(find.text('30 day Six Pack Challenge'), findsOneWidget);
-
-      // The Six-Pack is the second shelf card (recommended programme leads):
-      // bring it fully into view, then tap it.
-      await tester.ensureVisible(carouselBoxes.first);
-      await tester.pumpAndSettle();
-      await tester.tap(carouselBoxes.first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Six Pack Challenge Screen'), findsOneWidget);
+      expect(find.byType(CarouselHomeBox), findsWidgets);
+      expect(find.text('30 day Six Pack Challenge'), findsNothing);
+      expect(find.byType(SixPackChallengeCard), findsNothing);
     });
 
     // -------------------------------------------------------------------------
     // Scenario 16: Exercise of the Week explicit navigation assertion
     // -------------------------------------------------------------------------
     testWidgets(
-        '16. Exercise of the Week: Swiping carousel to second card routes to Exercise Detail Screen',
+        '16. Exercise of the Week is not on the Home shelf (it lives in Workouts)',
         (tester) async {
       _configureTestViewport(tester);
 
@@ -990,31 +973,19 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      // Scroll down so carousel is in viewport
       await tester.drag(
           find.byType(SingleChildScrollView), const Offset(0, -400));
       await tester.pumpAndSettle();
-
       expect(find.byType(CarouselSliderHomeWidget), findsOneWidget);
 
-      // Swipe the shelf left until the Exercise of the Week card (last) shows
-      for (var i = 0;
-          i < 6 && find.text('Exercise of the week').evaluate().isEmpty;
-          i++) {
+      // Swipe through the whole shelf: the technique card never shows up.
+      for (var i = 0; i < 4; i++) {
         await tester.drag(
             find.byType(CarouselSliderHomeWidget), const Offset(-400, 0));
         await tester.pumpAndSettle();
       }
-
-      // Exercise of the Week card is now visible
-      expect(find.text('Exercise of the week'), findsOneWidget);
-
-      // Tap the now-visible CarouselHomeBox
-      final carouselBoxes = find.byType(CarouselHomeBox);
-      await tester.tap(carouselBoxes.first);
-      await tester.pumpAndSettle();
-
-      expect(find.text('Exercise Detail Screen'), findsOneWidget);
+      expect(find.text('Exercise of the week'), findsNothing);
+      expect(find.byType(ExerciseOfWeekCard), findsNothing);
     });
   });
 }

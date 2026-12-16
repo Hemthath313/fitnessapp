@@ -276,20 +276,49 @@ class _DietPlanScreenState extends State<DietPlanScreen>
     super.dispose();
   }
 
+  /// Today's totals: plan meals ticked off here PLUS food logged by hand,
+  /// the same total Home and "Meals today" show. (Only the plan part is
+  /// saved in the day's meal record, so nothing is counted twice.)
   Widget _buildSummaryCard() {
-    return SummaryCard(
-      totalCalories: _goal('calories'),
-      totalProtein: _goal('protein'),
-      totalCarbs: _goal('carbs'),
-      totalFats: _goal('fats'),
-      remainingCalories: remainingCalories,
-      remainingProtein: remainingProtein,
-      remainingCarbs: remainingCarbs,
-      remainingFats: remainingFats,
-      consumedCalories: consumedCalories,
-      consumedProtein: consumedProtein,
-      consumedCarbs: consumedCarbs,
-      consumedFats: consumedFats,
+    ConsumptionProvider? consumption;
+    try {
+      consumption = Provider.of<ConsumptionProvider?>(context);
+    } on ProviderNotFoundException {
+      consumption = null;
+    }
+    final loggedKcal = consumption?.manualCaloriesToday.round() ?? 0;
+    final kcal = consumedCalories + loggedKcal;
+    final protein = consumedProtein + (consumption?.manualProteinToday.round() ?? 0);
+    final carbs = consumedCarbs + (consumption?.manualCarbsToday.round() ?? 0);
+    final fats = consumedFats + (consumption?.manualFatsToday.round() ?? 0);
+    int left(int goal, int used) => goal - used < 0 ? 0 : goal - used;
+
+    return Column(
+      children: [
+        SummaryCard(
+          totalCalories: _goal('calories'),
+          totalProtein: _goal('protein'),
+          totalCarbs: _goal('carbs'),
+          totalFats: _goal('fats'),
+          remainingCalories: left(_goal('calories'), kcal),
+          remainingProtein: left(_goal('protein'), protein),
+          remainingCarbs: left(_goal('carbs'), carbs),
+          remainingFats: left(_goal('fats'), fats),
+          consumedCalories: kcal,
+          consumedProtein: protein,
+          consumedCarbs: carbs,
+          consumedFats: fats,
+        ),
+        if (loggedKcal > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Text(
+              'Includes $loggedKcal kcal you logged in Meals today.',
+              key: const Key('diet_plan_logged_note'),
+              style: TextStyle(color: ColorManager.textSecondary, fontSize: 12),
+            ),
+          ),
+      ],
     );
   }
 

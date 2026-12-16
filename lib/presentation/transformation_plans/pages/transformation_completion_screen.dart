@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -191,7 +192,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                         Expanded(
                           child: _buildMetricTile(
                             label: 'Start Weight',
-                            value: '${startingWeight.toStringAsFixed(1)} kg',
+                            value: Units.weightText(startingWeight),
                             subtext: 'Day 1',
                             icon: Icons.monitor_weight_outlined,
                           ),
@@ -201,7 +202,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                         Expanded(
                           child: _buildMetricTile(
                             label: 'Final Weight',
-                            value: '${finalWeight.toStringAsFixed(1)} kg',
+                            value: Units.weightText(finalWeight),
                             subtext: 'Completed',
                             icon: Icons.check_circle_outline_rounded,
                           ),
@@ -211,8 +212,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                         Expanded(
                           child: _buildMetricTile(
                             label: 'Net Change',
-                            value:
-                                '${weightChange > 0 ? '+' : ''}${weightChange.toStringAsFixed(1)} kg',
+                            value: Units.deltaText(weightChange),
                             subtext: weightChange <= 0 ? 'Lost' : 'Gained',
                             icon: Icons.trending_down_rounded,
                             color: weightChange <= 0
@@ -503,14 +503,14 @@ class TransformationCompletionScreen extends StatelessWidget {
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
-                      child: Text(startVal != null ? '$startVal cm' : '—',
+                      child: Text(startVal != null ? Units.lengthText(startVal) : '—',
                           style: TextStyle(
                               color: ColorManager.textSecondary,
                               fontSize: 12.sp)),
                     ),
                     Padding(
                       padding: EdgeInsets.symmetric(vertical: 4.h),
-                      child: Text(currentVal != null ? '$currentVal cm' : '—',
+                      child: Text(currentVal != null ? Units.lengthText(currentVal) : '—',
                           style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 12.sp,
@@ -1167,7 +1167,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   Expanded(
                     child: _buildMetricTile(
                       label: '1RM Gain',
-                      value: '+${summary.totalEstimated1RMGain.toStringAsFixed(1)} kg',
+                      value: '+${Units.weightText(summary.totalEstimated1RMGain)}',
                       subtext: 'Estimated',
                       icon: Icons.trending_up_rounded,
                       color: ColorManager.success,
@@ -1213,7 +1213,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                'Baseline: ${p.startingWeight.toStringAsFixed(1)} kg → Final: ${p.latestWeight.toStringAsFixed(1)} kg',
+                                'Baseline: ${Units.weightText(p.startingWeight)} → Final: ${Units.weightText(p.latestWeight)}',
                                 style: TextStyle(
                                   color: ColorManager.textSecondary,
                                   fontSize: 12.sp,
@@ -1231,7 +1231,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                             borderRadius: BorderRadius.circular(6.r),
                           ),
                           child: Text(
-                            '${isPositive ? '+' : ''}${p.weightDifference.toStringAsFixed(1)} kg (${isPositive ? '+' : ''}${p.percentageImprovement.toStringAsFixed(1)}%)',
+                            '${isPositive ? '+' : ''}${Units.weightText(p.weightDifference)} (${isPositive ? '+' : ''}${p.percentageImprovement.toStringAsFixed(1)}%)',
                             style: TextStyle(
                               color: isPositive ? ColorManager.successText : ColorManager.textSecondary,
                               fontSize: 12.sp,

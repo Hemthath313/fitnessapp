@@ -5,11 +5,8 @@ import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/home/widgets/achievements_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/home_ai_routine_card.dart';
-import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
 import 'package:fitness_app/presentation/home/widgets/quick_actions_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/today_health_snapshot_widget.dart';
-import 'package:fitness_app/presentation/home/widgets/weekly_activity_bars.dart';
-import 'package:fitness_app/presentation/home/widgets/weekly_recap_card.dart';
 import 'package:fitness_app/presentation/transformation_plans/widgets/dashboard_challenge_section.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
@@ -150,50 +147,37 @@ class _HomePageState extends State<HomePage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              SizedBox(height: SizeManager.s4.h),
+
+              // 1. Compact Quick Actions bar at top for instant 1-tap shortcuts
+              const QuickActionsWidget(),
               SizedBox(height: SizeManager.s8.h),
 
-              // 1. Workout plan — the single hero answering "what do I do today?"
+              // 2. Workout plan — the single hero answering "what do I do today?"
               _sectionHeader('Workout Plan'),
               const HomeAiRoutineCard(),
-              SizedBox(height: SizeManager.s16.h),
+              SizedBox(height: SizeManager.s12.h),
 
-              // 2. Today's goals + snapshot (calories & water)
-              const TodayHealthSnapshotWidget(),
-              SizedBox(height: SizeManager.s8.h),
-
-              // 2a. Sunday/Monday week in review (renders nothing other days)
-              const WeeklyRecapCard(),
-
-              // 2b. Next badge — a near goal to pull the user back tomorrow.
-              // (The streak itself stays in the app-bar chip: one indicator.)
-              const NextBadgeCard(),
-              SizedBox(height: SizeManager.s8.h),
-
-              // 2c. Free users: opt-in rewarded ad for an extra streak freeze
-              // (once a week; renders nothing when not offered).
-              const StreakFreezeRewardCard(),
-
-              // 3. Weekly activity bars — progress at a glance
-              const WeeklyActivityBars(),
-              SizedBox(height: SizeManager.s8.h),
-
-              // 4. Compact Quick Actions — Log Meal, Log Lift, AI Plan
-              const QuickActionsWidget(),
-              SizedBox(height: SizeManager.s16.h),
-
-              // Ad (free users only): mid-dashboard where people actually
-              // look, in an "Ad" card. Takes no space until an ad loads.
+              // 3. Home Banner Ad (free users only): placed directly beneath
+              // the hero card for strong viewability without blocking actions.
               PremiumAwareBannerAd(
                 pageName: 'home',
                 framed: true,
-                margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, SizeManager.s16.h),
+                margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, SizeManager.s12.h),
               ),
 
-              // 5. Discovery Shelf — Transformation Challenges & Technique Hub
-              const DashboardChallengeSection(),
-              SizedBox(height: SizeManager.s16.h),
+              // 4. Today's goals + snapshot (calories & water)
+              const TodayHealthSnapshotWidget(),
+              SizedBox(height: SizeManager.s8.h),
 
-              SizedBox(height: SizeManager.s16.h),
+              // Free users: opt-in rewarded ad for an extra streak freeze
+              // (once a week; renders nothing when not offered).
+              const StreakFreezeRewardCard(),
+
+              // 5. Discovery Shelf — Transformation Challenges & Programmes
+              // (Weekly activity bars moved to the Progress tab to keep Home calm.)
+              const DashboardChallengeSection(),
+              SizedBox(height: SizeManager.s24.h),
             ],
           ),
         ),

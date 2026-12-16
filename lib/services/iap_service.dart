@@ -4,6 +4,21 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:flutter/services.dart';
 
+/// Why the store returned no products (shown on the paywall, logged).
+enum StoreProblem {
+  none,
+
+  /// No billing on this device (no Play Store / not signed in to it).
+  storeUnavailable,
+
+  /// The store answered with an error (offline, billing service down).
+  queryFailed,
+
+  /// The store answered, but none of our product ids exist / are active for
+  /// this app + account (Play Console setup, or a build not from Play).
+  productsNotFound,
+}
+
 class IAPService {
   final InAppPurchase _iap = InAppPurchase.instance;
   late StreamSubscription<List<PurchaseDetails>> _subscription;
@@ -30,20 +45,40 @@ class IAPService {
     );
   }
 
+  StoreProblem _problem = StoreProblem.none;
+  StoreProblem get problem => _problem;
+
+  /// Technical detail for logs / debug builds (never shown in release).
+  String? _problemDetail;
+  String? get problemDetail => _problemDetail;
+
   Future<void> initialize() async {
+    _problem = StoreProblem.none;
+    _problemDetail = null;
     _isAvailable = await _iap.isAvailable();
     if (_isAvailable) {
       await _loadProducts();
+    } else {
+      _problem = StoreProblem.storeUnavailable;
+      _problemDetail = 'isAvailable() == false (no Play Store / billing on this device)';
     }
   }
 
   Future<void> _loadProducts() async {
     final response = await _iap.queryProductDetails(_productIds.toSet());
-    if (response.error == null) {
-      _products = response.productDetails;
-    } else {
-      debugPrint('Error loading products: ${response.error}');
+    if (response.error != null) {
+      _problem = StoreProblem.queryFailed;
+      _problemDetail =
+          '${response.error!.code}: ${response.error!.message} ${response.error!.details ?? ''}'.trim();
+      debugPrint('Error loading products: $_problemDetail');
+      return;
     }
+    _products = response.productDetails;
+    if (response.notFoundIDs.isNotEmpty) {
+      _problemDetail = 'Not found in store: ${response.notFoundIDs.join(', ')}';
+      debugPrint('IAPService: $_problemDetail');
+    }
+    if (_products.isEmpty) _problem = StoreProblem.productsNotFound;
   }
 
   Future<void> buyProduct(ProductDetails product) async {

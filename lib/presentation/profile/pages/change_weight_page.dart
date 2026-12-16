@@ -1,15 +1,12 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/profile/providers/profile_provider.dart';
 import 'package:fitness_app/presentation/progress/progress_data.dart';
-import 'package:fitness_app/presentation/settings/widgets/change_password_app_bar.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/string_manager.dart';
-import 'package:fitness_app/utils/managers/style_manager.dart';
-import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/widgets/lime_green_rounded_button.dart';
-import 'package:fitness_app/utils/widgets/text_field_widget.dart';
 import 'package:fitness_app/utils/widgets/loading_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -43,7 +40,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
   void initState() {
     super.initState();
     final homeProvider = Provider.of<HomeProvider>(context, listen: false);
-    _weightController.text = ProgressData.prefill(homeProvider.userData['weight']);
+    _weightController.text = ProgressData.prefillWeight(homeProvider.userData['weight']);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       try {
         await Provider.of<ProfileProvider>(context, listen: false)
@@ -78,7 +75,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
     // Logging a day that already has a reading edits it - show its value.
     final existing = _entryOn(picked);
     if (existing != null) {
-      _weightController.text = ProgressData.prefill(existing.value);
+      _weightController.text = ProgressData.prefillWeight(existing.value);
     }
   }
 
@@ -94,7 +91,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
       _toast(error);
       return;
     }
-    final weight = ProgressData.parseNumber(_weightController.text)!;
+    final weight = ProgressData.parseWeightKg(_weightController.text)!;
     final existing = _entryOn(_date);
     await _persist(
       weight,
@@ -152,7 +149,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
       messenger
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          SnackBar(content: Text('Weight logged: ${weight.toStringAsFixed(1)} kg')),
+          SnackBar(content: Text('Weight logged: ${Units.weightText(weight)}')),
         );
     } catch (e) {
       debugPrint('Error saving weight: $e');
@@ -176,7 +173,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
       context: context,
       builder: (_) => _NumberDialog(
         title: 'Edit weigh-in · ${ProgressData.formatDay(entry.date)}',
-        initialText: ProgressData.prefill(entry.value),
+        initialText: ProgressData.prefillWeight(entry.value),
         validate: ProgressData.validateWeight,
       ),
     );
@@ -191,7 +188,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete this weigh-in?'),
         content: Text(
-          '${entry.value.toStringAsFixed(1)} kg on ${ProgressData.formatDay(entry.date)} '
+          '${Units.weightText(entry.value)} on ${ProgressData.formatDay(entry.date)} '
           'will be removed from your progress.',
         ),
         actions: [
@@ -264,7 +261,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
       context: context,
       builder: (_) => _NumberDialog(
         title: 'Goal weight',
-        initialText: ProgressData.prefill(current),
+        initialText: ProgressData.prefillWeight(current),
         validate: ProgressData.validateGoalWeight,
         allowRemove: current != null,
       ),
@@ -307,7 +304,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
             Text(
               goal == null
                   ? 'Set a goal weight'
-                  : 'Goal · ${goal.toStringAsFixed(1)} kg',
+                  : 'Goal · ${Units.weightText(goal)}',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 14.sp,
@@ -392,7 +389,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
               onTap: () => _editEntry(e),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.r)),
               title: Text(
-                '${e.value.toStringAsFixed(1)} kg',
+                Units.weightText(e.value),
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontSize: AppText.body,
@@ -507,7 +504,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
                       ),
                       SizedBox(width: 6.w),
                       Text(
-                        'kg',
+                        Units.label,
                         style: TextStyle(
                           color: ColorManager.textSecondary,
                           fontSize: 16.sp,
@@ -600,7 +597,7 @@ class _NumberDialogState extends State<_NumberDialog> {
       setState(() => _errorText = error);
       return;
     }
-    Navigator.of(context).pop((false, ProgressData.parseNumber(_controller.text)));
+    Navigator.of(context).pop((false, ProgressData.parseWeightKg(_controller.text)));
   }
 
   @override
@@ -614,7 +611,7 @@ class _NumberDialogState extends State<_NumberDialog> {
         inputFormatters: [
           FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
         ],
-        decoration: InputDecoration(suffixText: 'kg', errorText: _errorText),
+        decoration: InputDecoration(suffixText: Units.label, errorText: _errorText),
         onSubmitted: (_) => _save(),
       ),
       actions: [

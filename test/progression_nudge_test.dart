@@ -18,7 +18,7 @@ void main() {
     test('suggests a heavier weight only when every set hit the top reps', () {
       expect(
         ProgressionService.nudgeFor('Bench Press', _log([8, 8, 8])),
-        '🔺 Try 62.5 kg today',
+        'Try 62.5 kg today',
       );
     });
 

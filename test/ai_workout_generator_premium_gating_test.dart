@@ -5,7 +5,6 @@ import 'package:fitness_app/presentation/consumption/providers/consumption_provi
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/home/widgets/home_ai_routine_card.dart';
-import 'package:fitness_app/presentation/home/widgets/quick_actions_widget.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/journal/widgets/weekly_schedule_widget.dart';
 import 'package:fitness_app/presentation/main/pages/main_page.dart';
@@ -13,6 +12,7 @@ import 'package:fitness_app/presentation/widgets/premium_upsell_banner.dart';
 import 'package:fitness_app/presentation/workout_tools/plate_calculator_sheet.dart';
 import 'package:fitness_app/presentation/workouts/pages/workout_tab_page.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
+import 'package:fitness_app/presentation/workouts/pages/choose_plan_screen.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -67,6 +67,10 @@ Widget _wrapWithHarness({
           GoRoute(
             path: Routes.workoutGeneratorRoute,
             builder: (_, __) => const WorkoutGeneratorScreen(),
+          ),
+          GoRoute(
+            path: Routes.choosePlanRoute,
+            builder: (_, __) => const ChoosePlanScreen(),
           ),
           GoRoute(
             path: Routes.premiumScreen,
@@ -179,11 +183,14 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Displays starter activation option
-        expect(find.text('Or tap to activate Free 3-Day Starter Plan'), findsOneWidget);
+        // One button on Home opens "Choose your plan"
+        expect(find.text('Or tap to activate Free 3-Day Starter Plan'), findsNothing);
+        await tester.tap(find.text('Choose a plan'));
+        await tester.pumpAndSettle();
 
-        // Tap to activate
-        await tester.tap(find.text('Or tap to activate Free 3-Day Starter Plan'));
+        // The free starter plan is the first option there
+        expect(find.text('Choose your plan'), findsOneWidget);
+        await tester.tap(find.text('Start free plan'));
         await tester.pumpAndSettle();
 
         // Verify Monday, Wednesday, Friday were seeded
@@ -284,9 +291,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Empty state shows Generate Plan with AI and free starter routine option
-        expect(find.text('Build a plan'), findsOneWidget);
-        expect(find.text('Or Activate Free 3-Day Starter Routine'), findsOneWidget);
+        // Empty state shows one "Choose a plan" button (starter, builder,
+        // splits and programmes all live on that screen)
+        expect(find.text('Choose a plan'), findsOneWidget);
+        expect(find.text('Or Activate Free 3-Day Starter Routine'), findsNothing);
       },
     );
 
@@ -327,6 +335,12 @@ void main() {
 
         final sparkleIcon = find.byIcon(Icons.auto_awesome_rounded);
         expect(sparkleIcon, findsOneWidget);
+
+        // No hidden sub-tabs: what used to be "Explore" is in the same scroll.
+        expect(find.text('Explore'), findsNothing);
+        expect(find.text('More ways to train'), findsOneWidget);
+        expect(find.byKey(const Key('workouts_more_recovery')), findsOneWidget);
+        expect(find.byKey(const Key('workouts_more_splits')), findsOneWidget);
 
         // 5C: Home card "Re-plan"
         await tester.pumpWidget(

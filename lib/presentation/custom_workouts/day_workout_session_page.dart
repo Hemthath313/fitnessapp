@@ -11,6 +11,7 @@ import 'package:fitness_app/presentation/custom_workouts/widgets/workout_reward_
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/home/widgets/achievements_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
+import 'package:fitness_app/presentation/widgets/gym_glossary.dart';
 import 'package:fitness_app/presentation/widgets/interactive_exercise_detail.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/interstitial_ads/interstitial_ad_service.dart';
@@ -99,6 +100,10 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
   static const String _draftKey = 'active_workout_draft_v1';
   static const String _warmupOpenKey = 'session_warmup_expanded';
   static const String _cooldownOpenKey = 'session_cooldown_expanded';
+  static const String _howToSeenKey = 'session_howto_seen';
+
+  /// One-time "how logging works" card for people new to the app.
+  bool _showHowTo = false;
 
   // Non-blocking Persistent Rest Timer
   Timer? _restTimer;
@@ -524,7 +529,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                     child: Text(
                       'Substitute Exercise',
                       style: TextStyle(
-                        color: ColorManager.white,
+                        color: ColorManager.textPrimary,
                         fontSize: 18.sp,
                         fontWeight: FontWeight.bold,
                       ),
@@ -555,7 +560,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                       leading: Icon(Icons.swap_horiz_rounded, color: ColorManager.primaryText),
                       title: Text(
                         altName,
-                        style: TextStyle(color: ColorManager.white, fontWeight: FontWeight.bold, fontSize: 14.sp),
+                        style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold, fontSize: 14.sp),
                       ),
                       trailing: Icon(Icons.arrow_forward_ios_rounded, size: 14.sp, color: ColorManager.textTertiary),
                       onTap: () async {
@@ -1040,7 +1045,9 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       final prefs = await SharedPreferences.getInstance();
       final warm = prefs.getBool(_warmupOpenKey);
       final cool = prefs.getBool(_cooldownOpenKey);
+      final howToSeen = prefs.getBool(_howToSeenKey) ?? false;
       if (!mounted) return;
+      if (!howToSeen) setState(() => _showHowTo = true);
       if (warm != null || cool != null) {
         setState(() {
           _isWarmupExpanded = warm ?? _isWarmupExpanded;
@@ -1176,8 +1183,14 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
   /// (free users, every few workouts). Never shown mid-workout.
   void _closeAfterSummary() {
     final isPremium = _isPremiumUser();
+    // Don't spoil a celebration: on a PR or new-badge day the due ad moves
+    // to the next workout instead.
+    final celebrated =
+        _reward.newPRs.isNotEmpty || _reward.unlockedBadges.isNotEmpty;
     _closeSession();
-    unawaited(InterstitialAdService.showIfDueAfterWorkout(isPremium: isPremium));
+    if (!celebrated) {
+      unawaited(InterstitialAdService.showIfDueAfterWorkout(isPremium: isPremium));
+    }
   }
 
   void _closeSession() {
@@ -1198,8 +1211,14 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       return _buildCompletionView();
     }
 
-    return WillPopScope(
-      onWillPop: _onWillPop,
+    // Back asks before leaving a workout in progress (same as the close button).
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final leave = await _onWillPop();
+        if (leave && mounted) _closeSession();
+      },
       child: Scaffold(
         backgroundColor: ColorManager.background,
         appBar: AppBar(
@@ -1216,9 +1235,11 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           title: Column(
             children: [
               Text(
-                '${widget.dayName} Routine',
+                widget.dayName == DayWorkoutSessionPage.quickWorkoutName
+                    ? DayWorkoutSessionPage.quickWorkoutName
+                    : '${widget.dayName} Routine',
                 style: TextStyle(
-                  color: ColorManager.white,
+                  color: ColorManager.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 16.sp,
                 ),
@@ -1280,8 +1301,10 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 top: 14.h,
                 bottom: (_isRestTimerActive || _allSetsDone) ? 90.h : 30.h,
               ),
-              itemCount: _exercises.length + 3,
-              itemBuilder: (context, index) {
+              itemCount: _exercises.length + 3 + (_showHowTo ? 1 : 0),
+              itemBuilder: (context, rawIndex) {
+                if (_showHowTo && rawIndex == 0) return _buildHowToCard();
+                final index = _showHowTo ? rawIndex - 1 : rawIndex;
                 if (index == 0) {
                   return _buildWarmupCard();
                 } else if (index <= _exercises.length) {
@@ -1314,6 +1337,79 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
               ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _dismissHowTo() async {
+    setState(() => _showHowTo = false);
+    await _rememberSection(_howToSeenKey, true);
+  }
+
+  /// Shown once, above the first exercise: the three things a beginner
+  /// needs to know to log a set.
+  Widget _buildHowToCard() {
+    Widget line(String text) => Padding(
+          padding: EdgeInsets.only(top: 3.h),
+          child: Text(
+            text,
+            style: TextStyle(
+              color: ColorManager.textSecondary,
+              fontSize: 12.sp,
+              height: 1.3,
+            ),
+          ),
+        );
+    return Container(
+      key: const Key('session_howto_card'),
+      margin: EdgeInsets.only(bottom: 12.h),
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 6.h),
+      decoration: BoxDecoration(
+        color: ColorManager.primary.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12.r),
+        border: Border.all(color: ColorManager.primary.withValues(alpha: 0.25)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.lightbulb_outline_rounded,
+                  size: 18.sp, color: ColorManager.primaryText),
+              SizedBox(width: 6.w),
+              Expanded(
+                child: Text(
+                  'First time? Here is how it works',
+                  style: TextStyle(
+                    color: ColorManager.textPrimary,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          line('1. Type the weight and reps you did.'),
+          line('2. Tap the ✓ to finish the set. Your rest timer starts.'),
+          line('Not sure what weight? Start light: the last 2 reps should '
+              'feel hard, not impossible. For push-ups and other bodyweight '
+              'moves, leave the weight empty.'),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                key: const Key('session_howto_terms'),
+                onPressed: () => showGymGlossary(context),
+                child: const Text('What do the words mean?'),
+              ),
+              TextButton(
+                key: const Key('session_howto_dismiss'),
+                onPressed: _dismissHowTo,
+                child: const Text('Got it'),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -1357,7 +1453,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                               child: Text(
                                 '${exerciseIndex + 1}. ${ex.exerciseName}',
                                 style: TextStyle(
-                                  color: ColorManager.white,
+                                  color: ColorManager.textPrimary,
                                   fontSize: 16.sp,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -1381,7 +1477,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                                 borderRadius: BorderRadius.circular(4.r),
                               ),
                               child: Text(
-                                isCompound ? 'COMPOUND' : 'ACCESSORY',
+                                isCompound ? 'MAIN LIFT' : 'EXTRA',
                                 style: TextStyle(
                                   color: isCompound ? ColorManager.primaryText : ColorManager.textTertiary,
                                   fontSize: 12.sp,
@@ -1491,7 +1587,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 textAlign: TextAlign.end,
-                                style: TextStyle(color: ColorManager.white, fontSize: 12.sp, fontWeight: FontWeight.bold),
+                                style: TextStyle(color: ColorManager.textPrimary, fontSize: 12.sp, fontWeight: FontWeight.bold),
                               ),
                             ),
                           ],
@@ -1514,8 +1610,8 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
             child: Row(
               children: [
                 SizedBox(width: 28.w, child: Center(child: Text('SET', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
-                SizedBox(width: 56.w, child: Center(child: Text('PREV', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
-                Expanded(flex: 6, child: Center(child: Text('KG', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
+                SizedBox(width: 56.w, child: Center(child: Text('LAST', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
+                Expanded(flex: 6, child: Center(child: Text(Units.label.toUpperCase(), style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
                 Expanded(flex: 5, child: Center(child: Text('REPS', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
                 SizedBox(width: 48.w, child: Center(child: Text('DONE', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
               ],
@@ -1543,15 +1639,21 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 icon: Icon(Icons.add_rounded, size: 14.sp, color: ColorManager.primaryText),
                 label: Text('Add Set', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
               ),
-              TextButton(
-                key: Key('session_weight_step_${ex.order}'),
-                onPressed: () => _cycleWeightStep(ex, isCompound),
-                child: Text(
-                  'Step ${_fmtKg(_stepFor(ex, isCompound))} ${Units.label}',
-                  style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+              Expanded(
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    key: Key('session_weight_step_${ex.order}'),
+                    onPressed: () => _cycleWeightStep(ex, isCompound),
+                    child: Text(
+                      '± ${_fmtKg(_stepFor(ex, isCompound))} ${Units.label} per tap',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+                    ),
+                  ),
                 ),
               ),
-              const Spacer(),
               if (ex.isCompleted.length > 1)
                 TextButton(
                   key: Key('session_remove_set_${ex.order}'),
@@ -1561,7 +1663,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                     });
                     _saveDraft();
                   },
-                  child: Text('Remove Set', style: TextStyle(color: Colors.redAccent.shade100, fontSize: 12.sp)),
+                  child: Text('Remove Set', style: TextStyle(color: ColorManager.errorText, fontSize: 12.sp)),
                 ),
             ],
           ),
@@ -1599,10 +1701,10 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
             width: 28.w,
             child: Center(
               child: Tooltip(
-                message: 'Tap to change set type',
+                message: 'Tap to mark as warm-up, drop set or to failure',
                 child: InkWell(
                   key: Key('session_set_type_${ex.order}_$setIdx'),
-                  onTap: () => _cycleSetType(ex, setIdx),
+                  onTap: () => _showSetTypeSheet(ex, setIdx),
                   borderRadius: BorderRadius.circular(10.r),
                   child: SizedBox(
                     width: 28.w,
@@ -1674,14 +1776,14 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: isBarbell ? 38.w : 46.w),
                     child: SizedBox(
-                      height: 32.h,
+                      height: 36.h,
                       child: TextField(
                         key: Key('session_weight_input_${ex.order}_$setIdx'),
                         controller: ex.weightControllers[setIdx],
                         enabled: !isDone,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: ColorManager.white, fontSize: 13.sp, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
                         decoration: InputDecoration(
                           hintText: '—',
                           hintStyle: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
@@ -1732,14 +1834,14 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                   child: ConstrainedBox(
                     constraints: BoxConstraints(maxWidth: 38.w),
                     child: SizedBox(
-                      height: 32.h,
+                      height: 36.h,
                       child: TextField(
                         key: Key('session_reps_input_${ex.order}_$setIdx'),
                         controller: ex.repControllers[setIdx],
                         enabled: !isDone,
                         keyboardType: TextInputType.number,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: ColorManager.white, fontSize: 13.sp, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
                         decoration: InputDecoration(
                           contentPadding: EdgeInsets.zero,
                           filled: true,
@@ -1844,23 +1946,29 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
   }
 
   Widget _buildStepperButton({required IconData icon, VoidCallback? onTap}) {
-    // Same 18 x 24 look; the tappable box is 44 tall (the width is capped by
-    // the row, so it grows only as far as the layout allows).
+    // 22 x 28 button inside a 28 x 44 tap box (the width is capped by the
+    // row, so it grows only as far as the layout allows).
     // Tap to step once; press and hold to keep stepping (dumbbell jumps, reps).
     return _HoldRepeat(
       onStep: onTap,
       child: SizedBox(
-        width: 24.w,
+        width: 28.w,
         height: 44.h,
         child: Center(
           child: Container(
-            width: 18.w,
-            height: 24.h,
+            width: 22.w,
+            height: 28.h,
             decoration: BoxDecoration(
               color: ColorManager.surfaceDark,
               borderRadius: BorderRadius.circular(4.r),
             ),
-            child: Icon(icon, size: 11.sp, color: onTap != null ? ColorManager.textSecondary : Colors.white24),
+            child: Icon(
+              icon,
+              size: 14.sp,
+              color: onTap != null
+                  ? ColorManager.textSecondary
+                  : ColorManager.textTertiary.withValues(alpha: 0.4),
+            ),
           ),
         ),
       ),
@@ -1888,7 +1996,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 borderRadius: BorderRadius.circular(4.r),
                 border: Border.all(
                   color: isDone
-                      ? Colors.white12
+                      ? ColorManager.divider
                       : ColorManager.primary.withValues(alpha: 0.4),
                   width: 1,
                 ),
@@ -1897,7 +2005,9 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 child: Icon(
                   Icons.calculate_outlined,
                   size: 13.sp,
-                  color: isDone ? Colors.white24 : ColorManager.primaryText,
+                  color: isDone
+                      ? ColorManager.textTertiary.withValues(alpha: 0.4)
+                      : ColorManager.primaryText,
                 ),
               ),
             ),
@@ -1981,13 +2091,81 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
     }
   }
 
-  /// Normal -> warm-up -> drop -> failure -> normal.
-  void _cycleSetType(_SessionExerciseState ex, int setIdx) {
+  static const Map<SetType, (String, String)> _setTypeInfo = {
+    SetType.normal: (
+      'Normal set',
+      'A regular set. Counts toward your totals and personal bests.'
+    ),
+    SetType.warmup: (
+      'Warm-up',
+      'A light set to get ready. Not counted in your totals or personal bests.'
+    ),
+    SetType.drop: (
+      'Drop set',
+      'Lower the weight right after a hard set and keep going.'
+    ),
+    SetType.failure: (
+      'To failure',
+      'You could not do another rep with good form.'
+    ),
+  };
+
+  /// Pick what kind of set this is, with a plain-words explanation, instead
+  /// of silently cycling through types on every tap.
+  Future<void> _showSetTypeSheet(_SessionExerciseState ex, int setIdx) async {
     Haptics.light();
-    setState(() {
-      final next = (ex.setTypes[setIdx].index + 1) % SetType.values.length;
-      ex.setTypes[setIdx] = SetType.values[next];
-    });
+    final picked = await showModalBottomSheet<SetType>(
+      context: context,
+      backgroundColor: ColorManager.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(8.w, 12.h, 8.w, 12.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(12.w, 0, 12.w, 8.h),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'What kind of set is this?',
+                    style: TextStyle(
+                      color: ColorManager.textPrimary,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              for (final t in SetType.values)
+                ListTile(
+                  key: Key('session_set_type_option_${t.name}'),
+                  onTap: () => Navigator.pop(sheetContext, t),
+                  title: Text(
+                    _setTypeInfo[t]!.$1,
+                    style: TextStyle(
+                      color: ColorManager.textPrimary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    _setTypeInfo[t]!.$2,
+                    style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+                  ),
+                  trailing: ex.setTypes[setIdx] == t
+                      ? Icon(Icons.check_rounded, color: ColorManager.primaryText)
+                      : null,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (picked == null || !mounted || picked == ex.setTypes[setIdx]) return;
+    setState(() => ex.setTypes[setIdx] = picked);
     _saveDraft();
   }
 
@@ -2039,13 +2217,41 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       ),
       builder: (ctx) {
         var query = '';
+        var group = 'All';
+        // Easiest first, so a beginner sees the approachable moves on top.
+        int level(Exercise e) {
+          switch (e.difficulty.toLowerCase()) {
+            case 'beginner':
+              return 0;
+            case 'intermediate':
+              return 1;
+            default:
+              return 2;
+          }
+        }
+
+        final groups = <String, List<Exercise>>{
+          'All': ExerciseData.all,
+          'Chest': ExerciseData.chest,
+          'Back': ExerciseData.back,
+          'Legs': ExerciseData.legs,
+          'Shoulders': ExerciseData.shoulders,
+          'Arms': ExerciseData.arms,
+          'Abs': ExerciseData.abs,
+          'Cardio': ExerciseData.cardio,
+        };
         return StatefulBuilder(builder: (ctx, setSheetState) {
-          final all = ExerciseData.all;
-          final matches = (query.trim().isEmpty
-                  ? all
-                  : all.where((e) => ExerciseData.matchesSearchQuery(e, query)))
-              .take(60)
-              .toList();
+          final source = groups[group] ?? ExerciseData.all;
+          final filtered = query.trim().isEmpty
+              ? source
+              : source.where((e) => ExerciseData.matchesSearchQuery(e, query));
+          // Stable: same level keeps the catalogue order.
+          final ranked = filtered.toList().asMap().entries.toList()
+            ..sort((a, b) {
+              final byLevel = level(a.value).compareTo(level(b.value));
+              return byLevel != 0 ? byLevel : a.key.compareTo(b.key);
+            });
+          final matches = ranked.map((e) => e.value).take(60).toList();
           return Padding(
             padding: EdgeInsets.only(
               left: 16.w,
@@ -2058,31 +2264,114 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Add exercise',
-                      style: TextStyle(
-                          color: ColorManager.white,
-                          fontSize: 18.sp,
-                          fontWeight: FontWeight.bold)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text('Add exercise',
+                            style: TextStyle(
+                                color: ColorManager.textPrimary,
+                                fontSize: 18.sp,
+                                fontWeight: FontWeight.bold)),
+                      ),
+                      if (GoRouter.maybeOf(context) != null)
+                        TextButton.icon(
+                          key: const Key('session_browse_muscles_button'),
+                          onPressed: () {
+                            final go = GoRouter.maybeOf(context);
+                            final emptyStart = _exercises.isEmpty;
+                            Navigator.pop(ctx);
+                            if (emptyStart && Navigator.of(context).canPop()) {
+                              Navigator.of(context).pop();
+                            }
+                            go?.push(Routes.bodypartsPage);
+                          },
+                          icon: Icon(Icons.grid_view_rounded,
+                              size: 16.sp, color: ColorManager.primaryText),
+                          label: Text(
+                            'Browse muscles',
+                            style: TextStyle(
+                              color: ColorManager.primaryText,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      IconButton(
+                        key: const Key('session_add_exercise_close'),
+                        tooltip: 'Close',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(Icons.close_rounded,
+                            color: ColorManager.textSecondary),
+                        onPressed: () => Navigator.pop(ctx),
+                      ),
+                    ],
+                  ),
+                  Text(
+                    'Search or pick a muscle group, then tap + to add it to your workout.',
+                    style: TextStyle(
+                      color: ColorManager.textSecondary,
+                      fontSize: 12.sp,
+                    ),
+                  ),
                   SizedBox(height: 10.h),
                   TextField(
                     key: const Key('session_add_exercise_search'),
                     autofocus: false,
                     onChanged: (v) => setSheetState(() => query = v),
-                    style: TextStyle(color: ColorManager.white, fontSize: 14.sp),
+                    style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp),
                     decoration: InputDecoration(
                       hintText: 'Search exercises',
                       hintStyle: TextStyle(color: ColorManager.textTertiary),
                       prefixIcon: Icon(Icons.search_rounded,
                           color: ColorManager.textTertiary),
                       filled: true,
-                      fillColor: ColorManager.surfaceDark,
+                      fillColor: ColorManager.background,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
-                        borderSide: BorderSide.none,
+                        borderSide: BorderSide(color: ColorManager.divider),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12.r),
+                        borderSide: BorderSide(color: ColorManager.divider),
                       ),
                     ),
                   ),
                   SizedBox(height: 8.h),
+                  SizedBox(
+                    height: 36.h,
+                    child: ListView(
+                      key: const Key('session_add_exercise_groups'),
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        for (final g in groups.keys)
+                          Padding(
+                            padding: EdgeInsets.only(right: 8.w),
+                            child: ChoiceChip(
+                              key: Key('session_add_exercise_group_$g'),
+                              label: Text(g),
+                              selected: group == g,
+                              showCheckmark: false,
+                              selectedColor: ColorManager.primary,
+                              backgroundColor: ColorManager.background,
+                              side: BorderSide(
+                                color: group == g
+                                    ? ColorManager.primary
+                                    : ColorManager.divider,
+                              ),
+                              labelStyle: TextStyle(
+                                color: group == g
+                                    ? ColorManager.onMint
+                                    : ColorManager.textSecondary,
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                              onSelected: (_) => setSheetState(() => group = g),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
                   Expanded(
                     child: matches.isEmpty
                         ? Center(
@@ -2098,10 +2387,10 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                                 contentPadding: EdgeInsets.zero,
                                 title: Text(e.name,
                                     style: TextStyle(
-                                        color: ColorManager.white,
+                                        color: ColorManager.textPrimary,
                                         fontWeight: FontWeight.w600,
                                         fontSize: 14.sp)),
-                                subtitle: Text(e.target,
+                                subtitle: Text('${e.target} · ${e.difficulty}',
                                     style: TextStyle(
                                         color: ColorManager.textTertiary,
                                         fontSize: 12.sp)),
@@ -2126,22 +2415,91 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
   }
 
   Widget _buildAddExerciseButton() {
+    final bool isEmptyQuickStart = _exercises.isEmpty;
     return Padding(
       padding: EdgeInsets.only(bottom: 16.h),
-      child: OutlinedButton.icon(
-        key: const Key('session_add_exercise_button'),
-        onPressed: _showAddExerciseSheet,
-        icon: Icon(Icons.add_rounded, color: ColorManager.primaryText, size: 18.sp),
-        label: Text('Add exercise',
-            style: TextStyle(
-                color: ColorManager.primaryText,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.bold)),
-        style: OutlinedButton.styleFrom(
-          minimumSize: Size.fromHeight(48.h),
-          side: BorderSide(color: ColorManager.primary.withValues(alpha: 0.5)),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
-        ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (isEmptyQuickStart)
+            Container(
+              key: const Key('session_empty_quick_hint'),
+              margin: EdgeInsets.only(bottom: 12.h),
+              padding: EdgeInsets.all(14.w),
+              decoration: BoxDecoration(
+                color: ColorManager.surface,
+                borderRadius: BorderRadius.circular(AppRadius.tile.r),
+                border: Border.all(color: ColorManager.divider),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Build your session as you go',
+                    style: TextStyle(
+                      color: ColorManager.textPrimary,
+                      fontSize: 15.sp,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Add an exercise below to start logging sets and rest timers, or browse exercises by muscle group.',
+                    style: TextStyle(
+                      color: ColorManager.textSecondary,
+                      fontSize: 12.sp,
+                      height: 1.35,
+                    ),
+                  ),
+                  if (GoRouter.maybeOf(context) != null) ...[
+                    SizedBox(height: 10.h),
+                    TextButton.icon(
+                      key: const Key('session_empty_browse_muscles_button'),
+                      onPressed: () {
+                        final go = GoRouter.maybeOf(context);
+                        if (Navigator.of(context).canPop()) {
+                          Navigator.of(context).pop();
+                        }
+                        go?.push(Routes.bodypartsPage);
+                      },
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        minimumSize: Size.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      icon: Icon(Icons.grid_view_rounded,
+                          size: 16.sp, color: ColorManager.primaryText),
+                      label: Text(
+                        'Browse by muscle group',
+                        style: TextStyle(
+                          color: ColorManager.primaryText,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          OutlinedButton.icon(
+            key: const Key('session_add_exercise_button'),
+            onPressed: _showAddExerciseSheet,
+            icon: Icon(Icons.add_rounded,
+                color: ColorManager.primaryText, size: 18.sp),
+            label: Text('Add exercise',
+                style: TextStyle(
+                    color: ColorManager.primaryText,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.bold)),
+            style: OutlinedButton.styleFrom(
+              minimumSize: Size.fromHeight(48.h),
+              side: BorderSide(color: ColorManager.primary.withValues(alpha: 0.5)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.button.r)),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2228,7 +2586,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 ),
                 Text(
                   _formatTimer(_restSecondsRemaining),
-                  style: TextStyle(color: ColorManager.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
+                  style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold),
                 ),
               ],
             ),

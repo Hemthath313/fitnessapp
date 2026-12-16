@@ -56,7 +56,7 @@ class _SixPackChallengeCardState extends State<SixPackChallengeCard>
             : '30-Day progressive core curriculum';
         final double fraction = (lastDay / 30.0).clamp(0.0, 1.0);
         final String action = lastDay > 0
-            ? (lastDay >= 30 ? 'Completed 🏆' : 'Continue Day ${lastDay + 1}')
+            ? (lastDay >= 30 ? 'Completed' : 'Continue Day ${lastDay + 1}')
             : 'Start Day 1';
 
         final String badge;

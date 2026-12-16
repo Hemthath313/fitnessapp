@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_app/data/exercise_data.dart';
@@ -138,7 +139,7 @@ class WorkoutLogService {
         return log;
       }
     } catch (e) {
-      print('Error querying last exercise log for $cleanName: $e');
+      debugPrint('Error querying last exercise log for $cleanName: $e');
     }
     return null;
   }
@@ -233,7 +234,7 @@ class WorkoutLogService {
         return WorkoutSession.fromMap(doc.data() as Map<String, dynamic>, doc.id);
       }
     } catch (e) {
-      print('Error fetching session $id: $e');
+      debugPrint('Error fetching session $id: $e');
     }
     return null;
   }
@@ -251,7 +252,7 @@ class WorkoutLogService {
           .map((doc) => WorkoutSession.fromMap(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
     } catch (e) {
-      print('Error fetching sessions future: $e');
+      debugPrint('Error fetching sessions future: $e');
       return [];
     }
   }

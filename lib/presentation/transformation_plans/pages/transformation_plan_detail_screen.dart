@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -735,7 +736,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
       },
       {
         'title': 'Progressive Overload Principle',
-        'desc': 'Add 1–2 reps within your target bracket (6–12 reps) before increasing load (+1.25–2.5 kg). The app logs your previous weights.',
+        'desc': 'Add 1–2 reps within your target bracket (6–12 reps) before increasing load (+${Units.loadStepText(1.25, 2.5)}). The app logs your previous weights.',
         'icon': Icons.trending_up_rounded,
       },
       {
@@ -974,7 +975,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
       },
       {
         'title': 'Technique Before Load Overload',
-        'desc': 'Add 1.25–2.5 kg only when you complete all target reps with crisp bar velocity and zero breakdown in form. Never sacrifice posture for bar weight.',
+        'desc': 'Add ${Units.loadStepText(1.25, 2.5)} only when you complete all target reps with crisp bar velocity and zero breakdown in form. Never sacrifice posture for bar weight.',
         'icon': Icons.trending_up_rounded,
       },
       {

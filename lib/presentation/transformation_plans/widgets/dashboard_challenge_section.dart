@@ -194,30 +194,39 @@ class DashboardChallengeSection extends StatelessWidget {
                   ctaLabel: 'Explore Challenge',
                 );
 
-            // Other primary programmes, shown after the Six-Pack.
-            List<Widget> otherProgrammes() => TransformationPlansData
-                .primaryPlans
-                .where((p) => p.id != featured.id)
-                .take(2)
-                .map((p) => _buildProgrammeCard(
+            // The shelf is three programme cards: the recommended one first,
+            // then the others (Beginner, Weight loss, Muscle building). While
+            // a programme is running it is left out (the hero card shows it)
+            // and nothing is labelled "recommended".
+            List<Widget> programmeCards({String? activePlanId}) {
+              final ordered = <TransformationPlanBlueprint>[
+                featured,
+                ...TransformationPlansData.primaryPlans
+                    .where((p) => p.id != featured.id),
+              ].where((p) => p.id != activePlanId).take(3);
+              return [
+                for (final p in ordered)
+                  if (activePlanId == null && p.id == featured.id)
+                    featuredCard()
+                  else
+                    _buildProgrammeCard(
                       context,
                       p,
                       badge: _categoryFor(p).$1.toUpperCase(),
                       cardKey: Key('shelf_programme_${p.id}'),
                       ctaLabel: 'Explore Programme',
-                    ))
-                .toList();
+                    ),
+              ];
+            }
 
             // A finished / running programme is shown above the shelf.
             Widget? above;
-            List<Widget> leading = const [];
             List<Widget> middle = const [];
 
             if (provider == null) {
-              leading = [featuredCard()];
-              middle = otherProgrammes();
+              middle = programmeCards();
             } else if (provider.isLoading) {
-              leading = [_buildLoadingPlaceholder(context)];
+              middle = [_buildLoadingPlaceholder(context)];
             } else if (provider.hasActiveTransformation) {
               // Phase 3 Deduplication: the active transformation is already shown
               // in HomeAiRoutineCard (the primary workout hero).
@@ -227,6 +236,8 @@ class DashboardChallengeSection extends StatelessWidget {
                   provider.activeTransformation!,
                 );
               }
+              middle = programmeCards(
+                  activePlanId: provider.activeTransformation?.planId);
             } else {
               final hasCompleted = provider.history.isNotEmpty &&
                   provider.history.first.status == 'completed';
@@ -236,8 +247,7 @@ class DashboardChallengeSection extends StatelessWidget {
                   provider.history.first,
                 );
               }
-              leading = [featuredCard()];
-              middle = otherProgrammes();
+              middle = programmeCards();
             }
 
             return Column(
@@ -248,7 +258,11 @@ class DashboardChallengeSection extends StatelessWidget {
                     padding: EdgeInsets.only(bottom: 14.h),
                     child: above,
                   ),
-                CarouselSliderHomeWidget(leading: leading, middle: middle),
+                CarouselSliderHomeWidget(
+                  middle: middle,
+                  showTechnique: false,
+                  sixPackOnlyWhenStarted: true,
+                ),
               ],
             );
           },
@@ -663,7 +677,7 @@ class DashboardChallengeSection extends StatelessWidget {
                       Icon(Icons.emoji_events_rounded, color: ColorManager.successText, size: 13),
                       SizedBox(width: 5.w),
                       Text(
-                        'PROGRAMME COMPLETED 🏆',
+                        'PROGRAMME COMPLETED',
                         style: TextStyle(
                           color: ColorManager.successText,
                           fontSize: 12.sp,

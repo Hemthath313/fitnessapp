@@ -1,9 +1,11 @@
 import 'package:dropdown_button2/dropdown_button2.dart';
+import 'package:fitness_app/presentation/widgets/activity_level_options.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/string_manager.dart';
 import 'package:fitness_app/utils/managers/style_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/widgets/text_field_widget.dart';
+import 'package:fitness_app/utils/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -89,40 +91,76 @@ class AddDataWidgets extends StatelessWidget {
           keyboardType: TextInputType.number,
         ),
       ),
-      Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 8.h),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(right: 8.w),
-                child: TextFieldWidget(
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  controller: heightController,
-                  labelHint: StringsManager.heightHint,
-                  obscureText: false,
-                  keyboardType: TextInputType.number,
-                ),
+      // Units first, so height and weight are typed the way people know them.
+      // The app-wide units setting (Settings → Units); first launch picks it
+      // from the phone's region.
+      ValueListenableBuilder<bool>(
+        valueListenable: Units.useLbNotifier,
+        builder: (context, imperial, _) => Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 8.h),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SegmentedButton<bool>(
+                key: const Key('onboarding_units_toggle'),
+                segments: const [
+                  ButtonSegment(value: false, label: Text('kg · cm')),
+                  ButtonSegment(value: true, label: Text('lb · ft')),
+                ],
+                selected: {imperial},
+                showSelectedIcon: false,
+                onSelectionChanged: (s) {
+                  if (s.first == imperial) return;
+                  // Numbers typed in the old unit would be misread: clear them.
+                  heightController.clear();
+                  weightController.clear();
+                  Units.setImperial(s.first);
+                },
               ),
-            ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(left: 8.w),
-                child: TextFieldWidget(
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                  ],
-                  controller: weightController,
-                  labelHint: StringsManager.weightHint,
-                  obscureText: false,
-                  keyboardType: TextInputType.number,
-                ),
+              SizedBox(height: 12.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 8.w),
+                      child: TextFieldWidget(
+                        key: ValueKey('height_$imperial'),
+                        inputFormatters: [
+                          imperial
+                              ? FilteringTextInputFormatter.allow(RegExp(r"[0-9'\s.]"))
+                              : FilteringTextInputFormatter.digitsOnly,
+                          LengthLimitingTextInputFormatter(6),
+                        ],
+                        controller: heightController,
+                        labelHint: imperial
+                            ? "${StringsManager.heightHint} (ft'in, e.g. 5'9)"
+                            : '${StringsManager.heightHint} (cm)',
+                        obscureText: false,
+                        keyboardType: imperial ? TextInputType.text : TextInputType.number,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(left: 8.w),
+                      child: TextFieldWidget(
+                        key: ValueKey('weight_$imperial'),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                        ],
+                        controller: weightController,
+                        labelHint: '${StringsManager.weightHint} (${Units.label})',
+                        obscureText: false,
+                        keyboardType:
+                            const TextInputType.numberWithOptions(decimal: true),
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       Padding(
@@ -143,7 +181,7 @@ class AddDataWidgets extends StatelessWidget {
             ),
           ),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton2(
+            child: DropdownButton2<Object?>(
               dropdownStyleData: DropdownStyleData(
                 decoration: BoxDecoration(
                   color: ColorManager.darkGrey,
@@ -195,7 +233,7 @@ class AddDataWidgets extends StatelessWidget {
             ),
           ),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton2(
+            child: DropdownButton2<Object?>(
               dropdownStyleData: DropdownStyleData(
                 decoration: BoxDecoration(
                   color: ColorManager.darkGrey,
@@ -209,43 +247,9 @@ class AddDataWidgets extends StatelessWidget {
                 StringsManager.activityHint,
                 style: StyleManager.registerTextfieldTextStyle,
               ),
-              items: [
-                DropdownMenuItem(
-                  value: StringsManager.activityLowHint,
-                  child: Text(
-                    StringsManager.activityLowHint,
-                    style: StyleManager.registerTextfieldTextStyle,
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: StringsManager.activityLightHint,
-                  child: Text(
-                    StringsManager.activityLightHint,
-                    style: StyleManager.registerTextfieldTextStyle,
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: StringsManager.activityModerateHint,
-                  child: Text(
-                    StringsManager.activityModerateHint,
-                    style: StyleManager.registerTextfieldTextStyle,
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: StringsManager.activityHighHint,
-                  child: Text(
-                    StringsManager.activityHighHint,
-                    style: StyleManager.registerTextfieldTextStyle,
-                  ),
-                ),
-                DropdownMenuItem(
-                  value: StringsManager.activityVeryHighHint,
-                  child: Text(
-                    StringsManager.activityVeryHighHint,
-                    style: StyleManager.registerTextfieldTextStyle,
-                  ),
-                ),
-              ],
+              selectedItemBuilder: activitySelectedItems,
+              menuItemStyleData: activityMenuItemStyle,
+              items: activityMenuItems(),
             ),
           ),
         ),
@@ -268,7 +272,7 @@ class AddDataWidgets extends StatelessWidget {
             ),
           ),
           child: DropdownButtonHideUnderline(
-            child: DropdownButton2(
+            child: DropdownButton2<Object?>(
               dropdownStyleData: DropdownStyleData(
                 decoration: BoxDecoration(
                   color: ColorManager.darkGrey,

@@ -14,7 +14,9 @@ import 'package:fitness_app/utils/router/router.dart';
 /// are dim teal, everything else is muted grey. Data comes only from
 /// [StatisticsProvider].
 class WeeklyActivityBars extends StatelessWidget {
-  const WeeklyActivityBars({super.key});
+  const WeeklyActivityBars({super.key, this.padded = true});
+
+  final bool padded;
 
   static const List<String> _labels = [
     'Mon',
@@ -48,7 +50,10 @@ class WeeklyActivityBars extends StatelessWidget {
         final double barMax = isEmptyWeek ? 46.h : 80.h;
 
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: padded ? 20.w : 0,
+            vertical: 4.h,
+          ),
           child: Container(
             key: const Key('weekly_activity_bars'),
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 14.h),

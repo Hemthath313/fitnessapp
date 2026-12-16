@@ -126,7 +126,7 @@ class ConsumptionProvider with ChangeNotifier {
     User? user = _currentUser;
 
     if (user == null) {
-      print('No user found for fetching meals');
+      debugPrint('No user found for fetching meals');
       return;
     }
 
@@ -164,7 +164,7 @@ class ConsumptionProvider with ChangeNotifier {
       await getConsumedCalories();
       notifyListeners();
     } catch (e) {
-      print('Error fetching meals: $e');
+      debugPrint('Error fetching meals: $e');
       // Don't rethrow, just log the error
     }
   }
@@ -340,7 +340,7 @@ class ConsumptionProvider with ChangeNotifier {
     User? user = _currentUser;
 
     if (user == null) {
-      print('No user found for fetching water data');
+      debugPrint('No user found for fetching water data');
       return;
     }
 
@@ -368,7 +368,7 @@ class ConsumptionProvider with ChangeNotifier {
       await getWater();
       notifyListeners();
     } catch (e) {
-      print('Error fetching water data: $e');
+      debugPrint('Error fetching water data: $e');
       // Don't rethrow, just log the error
     }
   }

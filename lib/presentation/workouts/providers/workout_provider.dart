@@ -1,4 +1,3 @@
-import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -938,7 +937,7 @@ class WorkoutProvider with ChangeNotifier {
           );
         }
       } catch (e) {
-        print('Error incrementing workouts count for review: $e');
+        debugPrint('Error incrementing workouts count for review: $e');
       }
 
       // Update streak and statistics
@@ -956,23 +955,11 @@ class WorkoutProvider with ChangeNotifier {
       final statisticsProvider =
           Provider.of<StatisticsProvider>(context, listen: false);
       await statisticsProvider.updateStreak();
-
-      // Check for new achievements and show notification
-      final newAchievements = statisticsProvider.unlockedAchievements;
-
-      if (newAchievements.isNotEmpty) {
-        // Show achievement notification
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content:
-                Text('🎉 New Achievement Unlocked: ${newAchievements.last}!', style: const TextStyle(color: ColorManager.inkOnLight)),
-            backgroundColor: ColorManager.premium,
-            duration: const Duration(seconds: 3),
-          ),
-        );
-      }
+      // No achievement snackbar here: it fired after every workout once any
+      // badge existed (it never checked for *new* ones), and the workout
+      // finish screen already celebrates newly unlocked badges.
     } catch (e) {
-      print('Error updating statistics: $e');
+      debugPrint('Error updating statistics: $e');
     }
   }
 }

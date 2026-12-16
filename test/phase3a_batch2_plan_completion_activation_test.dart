@@ -8,6 +8,7 @@ import 'package:fitness_app/presentation/in_app_purchases/providers/subscription
 import 'package:fitness_app/presentation/journal/widgets/weekly_schedule_widget.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
+import 'package:fitness_app/presentation/workouts/pages/choose_plan_screen.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -633,6 +634,10 @@ void main() {
               builder: (context, state) => const WorkoutGeneratorScreen(),
             ),
             GoRoute(
+              path: Routes.choosePlanRoute,
+              builder: (context, state) => const ChoosePlanScreen(),
+            ),
+            GoRoute(
               path: Routes.premiumScreen,
               builder: (context, state) => const Scaffold(
                 body: Center(child: Text('PremiumScreen')),
@@ -670,10 +675,13 @@ void main() {
 
         // 1. HomeAiRoutineCard shows the starter activation prompt
         expect(find.text('Activate 3-Day Gain Muscle Plan'), findsOneWidget);
-        expect(find.text('Or tap to activate Free 3-Day Starter Plan'), findsOneWidget);
+        expect(find.text('Choose a plan'), findsOneWidget);
 
-        // 2. Free user taps 'Or tap to activate Free 3-Day Starter Plan' -> activates default 3-day split without opening AI generator
-        await tester.tap(find.text('Or tap to activate Free 3-Day Starter Plan'));
+        // 2. Free user opens "Choose your plan" and starts the free plan ->
+        // activates the default 3-day split without opening the AI generator
+        await tester.tap(find.text('Choose a plan'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Start free plan'));
         await tester.pumpAndSettle();
 
         // 3. Starter routine and schedule are now active
@@ -695,9 +703,14 @@ void main() {
         expect(find.text("TODAY'S TARGET"), findsOneWidget);
         expect(find.text('Wednesday Routine'), findsOneWidget);
 
-        // 5. Subsequent attempts to re-plan by free user navigates to WorkoutGeneratorScreen
+        // 5. Re-plan opens "Choose your plan"; Plan Builder is reachable from it
         expect(find.text('Re-plan'), findsOneWidget);
         await tester.tap(find.text('Re-plan'));
+        await tester.pumpAndSettle();
+        expect(find.byType(ChoosePlanScreen), findsOneWidget);
+        await tester.ensureVisible(find.text('Build my plan'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Build my plan'));
         await tester.pumpAndSettle();
         expect(find.byType(WorkoutGeneratorScreen), findsOneWidget);
       },

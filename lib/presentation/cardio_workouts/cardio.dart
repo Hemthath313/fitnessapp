@@ -3,6 +3,7 @@ import 'package:fitness_app/data/exercise_data.dart';
 import 'package:fitness_app/presentation/cardio_workouts/cardio_log_panel.dart';
 import 'package:fitness_app/widgets/exercise_video_player.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
+import 'package:fitness_app/presentation/interstitial_ads/exercise_browse_ads.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -21,8 +22,10 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ColorManager.background,
+    return ExerciseBrowseExit(
+      child: Scaffold(
+        backgroundColor: ColorManager.background,
+        bottomNavigationBar: const ExerciseBrowseBanner(),
       body: CustomScrollView(
         slivers: [
           // Beautiful App Bar with gradient
@@ -47,9 +50,9 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      ColorManager.black,
-                      ColorManager.darkGrey,
-                      ColorManager.black,
+                      ColorManager.surfaceDark,
+                      ColorManager.surfaceLight,
+                      ColorManager.surfaceDark,
                     ],
                   ),
                 ),
@@ -105,6 +108,7 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
             ),
           ),
         ],
+      ),
       ),
     );
   }
@@ -251,6 +255,7 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
   }
 
   void _showExerciseDetails(BuildContext context, CardioExercise exercise) {
+    noteExerciseViewed(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,

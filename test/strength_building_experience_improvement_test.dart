@@ -500,9 +500,10 @@ void main() {
       expect(find.byKey(const Key('roadmap_strength_history_btn')), findsOneWidget);
 
       // Verify nutrition bar actions
-      expect(find.byKey(const Key('nutrition_bar_log_meal_btn')), findsOneWidget);
+      expect(find.byKey(const Key('nutrition_bar_meals_today_btn')), findsOneWidget);
       expect(find.byKey(const Key('nutrition_bar_log_water_btn')), findsOneWidget);
-      expect(find.text('Strength Fuel'), findsOneWidget);
+      // The separate "Strength Fuel" link was folded into "Meals today".
+      expect(find.text('Strength Fuel'), findsNothing);
     });
 
     testWidgets('17. Progress Screen renders strength progress card and fueling bridge', (tester) async {

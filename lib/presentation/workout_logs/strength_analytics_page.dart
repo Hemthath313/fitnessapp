@@ -1,20 +1,15 @@
+import 'package:fitness_app/presentation/widgets/gym_glossary.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/model/personal_record_model.dart';
 import 'package:fitness_app/model/workout_log.dart';
 import 'package:fitness_app/model/workout_session_model.dart';
-import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_prompt.dart';
-import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_service.dart';
-import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
-import 'package:fitness_app/presentation/rewarded_ads/rewarded_unlocks.dart';
-import 'package:fitness_app/services/ai_availability.dart';
 import 'package:fitness_app/services/strength_service.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_gemini/flutter_gemini.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -41,119 +36,16 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
   String? _selectedExerciseName;
   bool _chartMetricIs1RM = false;
 
-  // AI Suggestions cache
-  final Map<String, String> _aiSuggestions = {};
-  final Map<String, bool> _loadingAI = {};
-
-  // Free users: 1 AI tip a day, then one rewarded ad per extra tip (max 3).
-  // Pro is unlimited. Each tip is a paid AI call, so this also caps cost.
-  static const String _tipFeature = 'ai_strength_tip';
-  static const int _freeTipsPerDay = 1;
-  static const int _maxAdTipsPerDay = 3;
-  int _tipsToday = 0;
-
-  /// Free users are limited; Pro (and screens without a provider) are not.
-  bool get _tipsLimited {
-    final sub = maybeSubscription(context, listen: false);
-    return sub != null && !sub.isPremium;
-  }
-
-  bool get _needsAdForTip => _tipsLimited && _tipsToday >= _freeTipsPerDay;
-  bool get _tipCapReached =>
-      _tipsLimited && _tipsToday >= _freeTipsPerDay + _maxAdTipsPerDay;
-
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 3, vsync: this);
-    RewardedUnlocks.usesToday(_tipFeature).then((n) {
-      if (!mounted) return;
-      setState(() => _tipsToday = n);
-      if (_needsAdForTip && !_tipCapReached) RewardedAdService.load();
-    });
   }
 
   @override
   void dispose() {
     _tabController.dispose();
     super.dispose();
-  }
-
-  /// Blocks double taps while the ad or the AI call is in flight.
-  bool _tipBusy = false;
-
-  Future<void> _getAISuggestion(ExerciseInsight insight) async {
-    if (_tipBusy) return;
-    _tipBusy = true;
-    try {
-      await _getAISuggestionGated(insight);
-    } finally {
-      _tipBusy = false;
-    }
-  }
-
-  /// An ad was watched but the tip didn't arrive (network error): the next
-  /// try is free instead of asking for another ad.
-  bool _adCreditAvailable = false;
-
-  Future<void> _getAISuggestionGated(ExerciseInsight insight) async {
-    if (_aiSuggestions.containsKey(insight.exerciseName)) return;
-    final needsAd = _needsAdForTip && !_adCreditAvailable;
-    if (needsAd && (_tipCapReached || !RewardedAdService.isOfferable)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("You've used today's AI tips. Go Pro for unlimited tips."),
-          action: SnackBarAction(
-            label: 'Go Pro',
-            onPressed: () => context.push(Routes.premiumScreen),
-          ),
-        ),
-      );
-      return;
-    }
-    if (needsAd) {
-      final rewarded = await runRewardedAdFlow(
-        context,
-        earlyDismissMessage: 'Watch the full video ad to get another AI tip.',
-      );
-      if (!rewarded || !mounted) return;
-      _adCreditAvailable = true;
-    }
-    setState(() => _loadingAI[insight.exerciseName] = true);
-    String? suggestion;
-    try {
-      final prompt =
-          'I am a fitness user. My exercise "${insight.exerciseName}" has plateaued — '
-          'I have been lifting ${Units.fmt(insight.latestWeight, 1)} ${Units.label}. '
-          'Give me ONE specific, actionable suggestion (under 60 words) to break through this plateau. '
-          'Be direct, practical, and motivating.';
-      final response = await Gemini.instance.text(prompt);
-      final output = response?.output?.trim();
-      if (output != null && output.isNotEmpty) suggestion = output;
-    } catch (e) {
-      debugPrint('AI tip failed: $e');
-    }
-    if (!mounted) return;
-    if (suggestion == null) {
-      // No canned text: say it failed and keep the user's tip (and any ad
-      // they already watched) for the next try.
-      setState(() => _loadingAI[insight.exerciseName] = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Couldn't get a tip right now. Please try again.")),
-      );
-      return;
-    }
-    // Count the tip only once it actually arrived.
-    if (_tipsLimited) {
-      _tipsToday = await RewardedUnlocks.addUseToday(_tipFeature);
-      _adCreditAvailable = false;
-      if (!mounted) return;
-      if (_needsAdForTip && !_tipCapReached) RewardedAdService.load();
-    }
-    setState(() {
-      _aiSuggestions[insight.exerciseName] = suggestion!;
-      _loadingAI[insight.exerciseName] = false;
-    });
   }
 
   bool _matchesCategory(String exerciseName, String category) {
@@ -191,6 +83,14 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
             fontWeight: FontWeight.bold,
           ),
         ),
+        actions: [
+          IconButton(
+            key: const Key('strength_glossary_button'),
+            tooltip: 'What do these words mean?',
+            icon: Icon(Icons.help_outline_rounded, color: ColorManager.textPrimary),
+            onPressed: () => showGymGlossary(context),
+          ),
+        ],
         bottom: TabBar(
           controller: _tabController,
           indicatorColor: ColorManager.primary,
@@ -198,9 +98,9 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
           unselectedLabelColor: ColorManager.textTertiary,
           labelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
           tabs: const [
-            Tab(text: '🏆 PR Vault'),
-            Tab(text: '📈 Progress'),
-            Tab(text: '⚡ Insights'),
+            Tab(text: 'Personal Bests'),
+            Tab(text: 'Progress'),
+            Tab(text: 'Insights'),
           ],
         ),
       ),
@@ -313,7 +213,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
                     ),
                     child: Center(
                       child: Text(
-                        'Estimated 1RM',
+                        'Estimated max',
                         style: TextStyle(
                           color: _showEstimated1RM ? ColorManager.onMint : ColorManager.textSecondary,
                           fontSize: 12.sp,
@@ -396,7 +296,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
     final medal = rank < 3 ? medalIcons[rank] : '${rank + 1}.';
 
     final displayVal = _showEstimated1RM ? pr.estimated1RM : pr.weight;
-    final metricLabel = _showEstimated1RM ? 'Est. 1RM' : '${pr.reps} rep${pr.reps > 1 ? 's' : ''}';
+    final metricLabel = _showEstimated1RM ? 'Est. max' : '${pr.reps} rep${pr.reps > 1 ? 's' : ''}';
 
     return Container(
       margin: EdgeInsets.only(bottom: 10.h),
@@ -601,7 +501,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        _chartMetricIs1RM ? 'Progression (Estimated 1RM)' : 'Progression (Top Set Weight)',
+                        _chartMetricIs1RM ? 'Progress (Estimated max)' : 'Progress (Heaviest set)',
                         style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                       ),
                     ],
@@ -617,7 +517,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
                         border: Border.all(color: ColorManager.divider),
                       ),
                       child: Text(
-                        _chartMetricIs1RM ? 'Switch to Weight' : 'Switch to 1RM',
+                        _chartMetricIs1RM ? 'Switch to heaviest set' : 'Switch to estimated max',
                         style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold),
                       ),
                     ),
@@ -730,7 +630,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
   }
 
   // ─────────────────────────────────────────────────────────────
-  // 3. Adaptive Insights Tab (Deterministic Rule-Based + Optional Gemini)
+  // 3. Adaptive Insights Tab (deterministic, rule-based)
   // ─────────────────────────────────────────────────────────────
   Widget _buildInsightsTab(List<ExerciseInsight> insights) {
     if (insights.isEmpty) return _buildEmptyState();
@@ -786,8 +686,6 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
         break;
     }
 
-    final hasAISuggestion = _aiSuggestions.containsKey(insight.exerciseName);
-    final isLoadingAI = _loadingAI[insight.exerciseName] ?? false;
 
     return Container(
       margin: EdgeInsets.only(bottom: 12.h),
@@ -864,68 +762,11 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
               ),
               SizedBox(width: 12.w),
               Text(
-                'Estimated 1RM: ${Units.fmt(insight.latestEstimated1RM, 1)} ${Units.label}',
+                'Estimated max: ${Units.fmt(insight.latestEstimated1RM, 1)} ${Units.label}',
                 style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.w600),
               ),
             ],
           ),
-
-          // Optional Gemini AI Coach button if stalled
-          // AI tips only when Gemini is configured (never canned text).
-          if (insight.status == StrengthStatus.stalled && AiAvailability.geminiReady) ...[
-            SizedBox(height: 10.h),
-            const Divider(height: 1),
-            SizedBox(height: 8.h),
-            if (hasAISuggestion)
-              Container(
-                padding: EdgeInsets.all(10.w),
-                decoration: BoxDecoration(
-                  color: ColorManager.surfaceDark,
-                  borderRadius: BorderRadius.circular(10.r),
-                ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.auto_awesome, color: ColorManager.warningText, size: 16.sp),
-                    SizedBox(width: 8.w),
-                    Expanded(
-                      child: Text(
-                        _aiSuggestions[insight.exerciseName]!,
-                        style: TextStyle(
-                          color: ColorManager.textPrimary,
-                          fontSize: 12.sp,
-                          fontStyle: FontStyle.italic,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: isLoadingAI ? null : () => _getAISuggestion(insight),
-                  icon: isLoadingAI
-                      ? SizedBox(width: 14.w, height: 14.w, child: const CircularProgressIndicator(strokeWidth: 2))
-                      : Icon(Icons.auto_awesome, size: 14.sp, color: ColorManager.warningText),
-                  label: Text(
-                    isLoadingAI
-                        ? 'Analyzing...'
-                        : _tipCapReached
-                            ? 'Unlimited AI tips with Pro'
-                            : _adCreditAvailable
-                                ? 'Ask AI Coach for Tips'
-                            : _needsAdForTip && RewardedAdService.isOfferable
-                                ? 'Watch ad for an AI tip'
-                                : _needsAdForTip
-                                    ? 'Unlimited AI tips with Pro'
-                                    : 'Ask AI Coach for Tips',
-                    style: TextStyle(color: ColorManager.warningText, fontSize: 12.sp, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ),
-          ],
         ],
       ),
     );
@@ -946,7 +787,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
             ),
             SizedBox(height: 8.h),
             Text(
-              'Complete your workouts to automatically unlock your PR Vault, 1RM benchmarks, and progression analytics.',
+              'Complete your workouts to automatically unlock your personal bests and see your progress over time.',
               textAlign: TextAlign.center,
               style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
             ),

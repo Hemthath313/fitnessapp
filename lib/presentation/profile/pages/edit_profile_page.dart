@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/profile/profile_data.dart';
@@ -37,7 +38,8 @@ class _EditProfilePageState extends State<EditProfilePage> {
     _firstName.text = (data['first name'] ?? '').toString();
     _surname.text = (data['surname'] ?? '').toString();
     _age.text = ProgressData.prefill(data['age']);
-    _height.text = ProgressData.prefill(data['height']);
+    final h = data['height'];
+    _height.text = h is num && h > 0 ? Units.heightInputText(h.toDouble()) : '';
     final gender = data['gender'];
     _gender = ProfileData.genders.contains(gender) ? gender as String : null;
   }
@@ -233,12 +235,18 @@ class _EditProfilePageState extends State<EditProfilePage> {
                   LengthLimitingTextInputFormatter(3),
                 ],
               ),
+              // Metric: cm. Imperial: feet and inches, e.g. 5'9.
               _field(
                 _height,
-                'Height (cm)',
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                'Height (${Units.heightLabel})',
+                keyboardType: Units.imperial
+                    ? TextInputType.text
+                    : const TextInputType.numberWithOptions(decimal: true),
                 formatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,1}')),
+                  Units.imperial
+                      ? FilteringTextInputFormatter.allow(RegExp(r"[0-9'\s.]"))
+                      : FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,1}')),
+                  LengthLimitingTextInputFormatter(6),
                 ],
               ),
               SizedBox(height: 4.h),

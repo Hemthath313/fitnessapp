@@ -139,8 +139,9 @@ class RewardedUnlocks {
   }
 }
 
-/// "Ad-free for 24 hours", earned by watching one rewarded ad: hides
-/// banners and skips the after-workout ad break while it lasts.
+/// "Ad-free for 4 hours", earned by watching one rewarded ad: hides
+/// banners and skips the after-workout ad break while it lasts, with a
+/// 3-day cooldown so ad-free stays primarily a Pro perk.
 ///
 /// [activeUntil] is synchronous so banners can react without a rebuild
 /// dance; call [ensureLoaded] once (it is cheap to call again).
@@ -148,7 +149,11 @@ class AdFreePass {
   AdFreePass._();
 
   static const String feature = 'ad_free';
-  static const Duration duration = Duration(hours: 24);
+  static const Duration duration = Duration(hours: 4);
+  static const Duration cooldown = Duration(days: 3);
+
+  static Future<bool> canOffer({DateTime? now}) =>
+      RewardedUnlocks.cooledDown(feature, cooldown, now: now);
 
   /// End of the current pass, or null.
   static final ValueNotifier<DateTime?> activeUntil = ValueNotifier<DateTime?>(null);

@@ -13,11 +13,18 @@ const List<String> starterPlanDays = ['Monday', 'Wednesday', 'Friday'];
 ///
 /// The one implementation behind every "activate free starter plan" button
 /// (Home cards, My Plan, Plan Builder).
-Future<bool> activateFreeStarterPlan(BuildContext context) async {
+///
+/// With [replaceExisting], the current weekly plan is removed first, so the
+/// starter days don't mix with an older plan's days.
+Future<bool> activateFreeStarterPlan(
+  BuildContext context, {
+  bool replaceExisting = false,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
   try {
     final workoutProvider = Provider.of<WorkoutProvider>(context, listen: false);
     final statsProvider = Provider.of<StatisticsProvider>(context, listen: false);
+    if (replaceExisting) await workoutProvider.deleteWeeklyPlan();
     await workoutProvider.restoreDefaultThreeDaySplit();
     await statsProvider.updateScheduledDays(
       starterPlanDays,

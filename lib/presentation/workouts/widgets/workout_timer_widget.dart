@@ -120,7 +120,7 @@ class _WorkoutTimerWidgetState extends State<WorkoutTimerWidget> {
     // Show dialog or snackbar
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Rest time complete! Time to work out 💪', style: const TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
+        content: Text('Rest over. Time for your next set.', style: const TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
         backgroundColor: ColorManager.limerGreen2,
         duration: const Duration(seconds: 2),
       ),

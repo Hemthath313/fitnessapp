@@ -72,8 +72,8 @@ class StringsManager {
   static const String confidence = 'CONFIDENCE';
   static const String meditation = 'MEDITATION';
   static const String mealNameHint = 'Name';
-  static const String mealAmountHint = 'Amount';
-  static const String mealCaloriesHint = 'kCal';
+  static const String mealAmountHint = 'Amount in grams (optional)';
+  static const String mealCaloriesHint = 'Calories (kcal)';
   static const String add = 'ADD';
   static const String mealProteinsHint = 'Proteins';
   static const String mealFatsHint = 'Fats';
@@ -129,8 +129,8 @@ class StringsManager {
   static const String l1 = '1.0 l';
   static const String customAdd = 'Custom Add:';
   static const String quickAdd = 'Quick Add:';
-  static const String exercisesDoneTxt = 'Great Job! 🎉 You\'re on 🔥';
-  static const String startYourExercises = 'It\'s a new day! Time to move! 💪';
+  static const String exercisesDoneTxt = 'Great job, you\'re on fire 🔥';
+  static const String startYourExercises = 'It\'s a new day. Time to move.';
   static const String error = 'Ups something went wrong';
   static const String askYourDoubt = 'Ask Your Doubt to Ai';
   static const String chest = 'Chest';

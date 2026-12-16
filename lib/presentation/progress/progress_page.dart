@@ -1,3 +1,7 @@
+import 'package:fitness_app/utils/units.dart';
+import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
+import 'package:fitness_app/presentation/home/widgets/weekly_activity_bars.dart';
+import 'package:fitness_app/presentation/home/widgets/weekly_recap_card.dart';
 import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -82,7 +86,9 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
     final allWeights = profileProvider.weightEntries;
     final rangeWeights = ProgressData.inRange(allWeights, range, now);
     final spots = [
-      for (final e in rangeWeights) FlSpot(ProgressData.xFor(e.date, range, now), e.value),
+      // Chart in the user's unit (stored values are kg).
+      for (final e in rangeWeights)
+        FlSpot(ProgressData.xFor(e.date, range, now), Units.toDisplay(e.value)),
     ];
     final double? weightDelta = ProgressData.deltaInRange(allWeights, range, now);
     final profileWeight = (userData['weight'] as num?)?.toDouble();
@@ -130,12 +136,23 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                 SizedBox(height: 20.h),
               ],
 
+              // Sunday/Monday week in review (renders nothing other days).
+              const WeeklyRecapCard(padded: false),
+
               // 5-Second Rule: Adaptive Strength Snapshot (What did I do? Am I getting stronger? What should I do next?)
               const AdaptiveStrengthSummaryCard(),
               SizedBox(height: 20.h),
 
-              // Weekly Consistency & Streak Calendar
+              // Weekly Consistency & Activity Bars
+              const WeeklyActivityBars(padded: false),
+              SizedBox(height: 16.h),
+
+              // Streak Calendar
               const StreakCalendarWidget(),
+              SizedBox(height: 12.h),
+
+              // Next badge: a near goal, next to the streak it builds on.
+              const NextBadgeCard(padded: false),
               SizedBox(height: 20.h),
 
               // Ad (free users only), between the streak and weight sections.
@@ -205,7 +222,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Text(
-                                  displayWeight != null ? displayWeight.toStringAsFixed(1) : '—',
+                                  displayWeight != null ? Units.fmt(displayWeight) : '—',
                                   style: TextStyle(
                                     color: ColorManager.white,
                                     fontSize: 32.sp,
@@ -214,7 +231,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                                 ),
                                 SizedBox(width: 4.w),
                                 Text(
-                                  'kg',
+                                  Units.label,
                                   style: TextStyle(
                                     color: ColorManager.textSecondary,
                                     fontSize: 16.sp,
@@ -244,7 +261,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                                     ),
                                   ),
                                   child: Text(
-                                    '${weightDelta >= 0 ? '+' : ''}${weightDelta.toStringAsFixed(1)} kg',
+                                    '${weightDelta >= 0 ? '+' : ''}${Units.fmt(weightDelta)} ${Units.label}',
                                     style: TextStyle(
                                       color: weightDelta <= 0 ? ColorManager.primaryText : ColorManager.warningText,
                                       fontSize: 14.sp,
@@ -310,13 +327,13 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                           LineChartData(
                             minX: 0,
                             maxX: range.days.toDouble(),
-                            minY: _chartMin(spots, goalWeight),
-                            maxY: _chartMax(spots, goalWeight),
+                            minY: _chartMin(spots, goalWeight == null ? null : Units.toDisplay(goalWeight)),
+                            maxY: _chartMax(spots, goalWeight == null ? null : Units.toDisplay(goalWeight)),
                             extraLinesData: ExtraLinesData(
                               horizontalLines: [
                                 if (goalWeight != null)
                                   HorizontalLine(
-                                    y: goalWeight,
+                                    y: Units.toDisplay(goalWeight),
                                     color: ColorManager.primaryText.withValues(alpha: 0.7),
                                     strokeWidth: 1.5,
                                     dashArray: [6, 4],
@@ -542,7 +559,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
             child: Text(
               goal == null
                   ? 'Set a goal weight'
-                  : 'Goal ${goal.toStringAsFixed(1)} kg · ${ProgressData.goalProgressText(current, goal)}',
+                  : 'Goal ${Units.weightText(goal)} · ${ProgressData.goalProgressText(current, goal)}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -561,16 +578,16 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
     final perWeek = summary.perWeek;
     return Row(
       children: [
-        Expanded(child: _buildStatTile('Start', '${summary.start.toStringAsFixed(1)} kg')),
+        Expanded(child: _buildStatTile('Start', Units.weightText(summary.start))),
         SizedBox(width: 10.w),
-        Expanded(child: _buildStatTile('Lowest', '${summary.lowest.toStringAsFixed(1)} kg')),
+        Expanded(child: _buildStatTile('Lowest', Units.weightText(summary.lowest))),
         SizedBox(width: 10.w),
         Expanded(
           child: _buildStatTile(
             'Per week',
             perWeek == null
                 ? '—'
-                : '${perWeek >= 0 ? '+' : ''}${perWeek.toStringAsFixed(1)} kg',
+                : '${perWeek >= 0 ? '+' : ''}${Units.fmt(perWeek)} ${Units.label}',
           ),
         ),
       ],
@@ -747,10 +764,10 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
     Color deltaColor = ColorManager.textSecondary;
     if (delta != null && delta.abs() >= 0.05) {
       if (delta > 0) {
-        deltaText = '+${delta.toStringAsFixed(1)} cm';
+        deltaText = '+${Units.lengthText(delta)}';
         deltaColor = ColorManager.warning;
       } else {
-        deltaText = '${delta.toStringAsFixed(1)} cm';
+        deltaText = Units.lengthText(delta);
         deltaColor = ColorManager.primaryText;
       }
     }
@@ -778,7 +795,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
           ),
           const Spacer(),
           Text(
-            value > 0 ? '${value.toStringAsFixed(1)} cm' : 'N/A',
+            value > 0 ? Units.lengthText(value) : 'N/A',
             style: TextStyle(
               color: ColorManager.white,
               fontSize: 14.sp,

@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_app/services/iap_service.dart';
+import 'package:fitness_app/utils/report_error.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
@@ -64,6 +65,47 @@ class SubscriptionProvider with ChangeNotifier {
   bool get isServerConfirmed => _isServerConfirmed;
   List<ProductDetails> get products => _products;
   List<SubscriptionPlan> get plans => _plans;
+
+  /// Why [plans] is empty (none while plans exist).
+  StoreProblem _plansProblem = StoreProblem.none;
+  StoreProblem get plansProblem => _plansProblem;
+
+  /// What the store actually returned, for debug builds and Crashlytics.
+  String? _plansDebugDetail;
+  String? get plansDebugDetail => _plansDebugDetail;
+
+  /// Play base plans that came back but were not shown (unknown period).
+  final List<String> _skippedBasePlans = [];
+
+  /// Records why the paywall has no plans. Store setup problems (products
+  /// missing, base plans not recognised) go to Crashlytics; being offline or
+  /// on a phone without Play does not.
+  void _notePlansResult(IAPService iap, [Object? error]) {
+    if (_plans.isNotEmpty) {
+      _plansProblem = StoreProblem.none;
+      _plansDebugDetail = null;
+      return;
+    }
+    if (error != null) {
+      _plansProblem = StoreProblem.queryFailed;
+    } else {
+      _plansProblem = iap.problem == StoreProblem.none
+          ? StoreProblem.productsNotFound // products came, none usable
+          : iap.problem;
+    }
+    final ids = _products.map((p) => p.id).toSet();
+    _plansDebugDetail = [
+      if (error != null) 'Error: $error',
+      if (iap.problemDetail != null) iap.problemDetail!,
+      'Products from store: ${ids.isEmpty ? 'none' : ids.join(', ')}',
+      if (_skippedBasePlans.isNotEmpty)
+        'Base plans not shown: ${_skippedBasePlans.join(', ')}',
+    ].join('\n');
+    debugPrint('SubscriptionProvider: no plans. $_plansDebugDetail');
+    if (_plansProblem == StoreProblem.productsNotFound) {
+      reportError(StateError('Paywall has no plans. $_plansDebugDetail'));
+    }
+  }
 
   User? get _currentUser {
     try {
@@ -249,10 +291,12 @@ class SubscriptionProvider with ChangeNotifier {
       await iap.initialize();
       _products = iap.products;
       _updatePlans();
+      _notePlansResult(iap);
       _purchaseSubscription =
           iap.purchaseStream.listen(_handlePurchaseUpdate);
     } catch (e) {
       debugPrint('SubscriptionProvider: IAP init error: $e');
+      _notePlansResult(iapService, e);
     }
 
     try {
@@ -555,11 +599,19 @@ class SubscriptionProvider with ChangeNotifier {
         data['isLifetime'] = true;
       }
 
+      // Best-effort record for other devices. Firestore rules may refuse
+      // client writes to Pro fields (they should come from server-side
+      // purchase verification); that must never fail a purchase that the
+      // store already confirmed, so the error is only logged.
       if (user != null) {
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(uid)
-            .set(data, SetOptions(merge: true));
+        try {
+          await FirebaseFirestore.instance
+              .collection('users')
+              .doc(uid)
+              .set(data, SetOptions(merge: true));
+        } catch (e) {
+          debugPrint('SubscriptionProvider: Pro record not written: $e');
+        }
       }
 
       _isPremium = value;
@@ -591,16 +643,30 @@ class SubscriptionProvider with ChangeNotifier {
 
   void _updatePlans() {
     final List<SubscriptionPlan> newPlans = [];
-    
+    _skippedBasePlans.clear();
+
     for (var product in _products) {
       if (defaultTargetPlatform == TargetPlatform.android && product is GooglePlayProductDetails) {
         final index = product.subscriptionIndex;
         final offers = product.productDetails.subscriptionOfferDetails;
         if (index != null && offers != null && index < offers.length) {
           final offer = offers[index];
-          final isYearly = offer.basePlanId == 'yearly';
-          final isMonthly = offer.basePlanId == 'monthly';
-          
+          // Match by billing period, not only by base plan id, so a base
+          // plan named e.g. "monthly-plan" or "p1y" still shows up.
+          final period = offer.pricingPhases.isEmpty
+              ? ''
+              : offer.pricingPhases.last.billingPeriod.toUpperCase();
+          final isYearly = offer.basePlanId == 'yearly' ||
+              period == 'P1Y' ||
+              period == 'P12M';
+          final isMonthly = !isYearly &&
+              (offer.basePlanId == 'monthly' || period == 'P1M');
+
+          if (!isMonthly && !isYearly) {
+            final skipped = '${product.id}:${offer.basePlanId} ($period)';
+            if (!_skippedBasePlans.contains(skipped)) _skippedBasePlans.add(skipped);
+          }
+
           if (isMonthly || isYearly) {
             final pricingPhase = offer.pricingPhases.last;
             final price = pricingPhase.formattedPrice;
@@ -704,10 +770,12 @@ class SubscriptionProvider with ChangeNotifier {
       await iap.initialize();
       _products = iap.products;
       _updatePlans();
+      _notePlansResult(iap);
       // If the first start failed, purchases were never being listened to.
       _purchaseSubscription ??= iap.purchaseStream.listen(_handlePurchaseUpdate);
     } catch (e) {
       debugPrint('SubscriptionProvider: reloadPlans error: $e');
+      _notePlansResult(iapService, e);
     } finally {
       _isLoading = false;
       notifyListeners();

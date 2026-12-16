@@ -1,17 +1,14 @@
 import 'package:fitness_app/utils/managers/radius_manager.dart';
-import 'package:fitness_app/presentation/explore/explore_page.dart';
-import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/presentation/journal/widgets/weekly_schedule_widget.dart';
+import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
 import 'package:fitness_app/utils/managers/asset_manager.dart';
-import 'package:fitness_app/utils/managers/card_size_manager.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
-import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:provider/provider.dart';
 
 class WorkoutTabPage extends StatefulWidget {
   const WorkoutTabPage({super.key});
@@ -71,29 +68,12 @@ class WorkoutTabPage extends StatefulWidget {
   State<WorkoutTabPage> createState() => _WorkoutTabPageState();
 }
 
-class _WorkoutTabPageState extends State<WorkoutTabPage>
-    with SingleTickerProviderStateMixin {
-  late final TabController _tabController;
-
+class _WorkoutTabPageState extends State<WorkoutTabPage> {
   final List<Map<String, dynamic>> _categories =
       WorkoutTabPage.exerciseLibraryCategories;
 
-
-  @override
-  void initState() {
-    super.initState();
-    _tabController = TabController(length: 2, vsync: this, initialIndex: 0);
-  }
-
-  @override
-  void dispose() {
-    _tabController.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: ColorManager.background,
       body: SafeArea(
@@ -158,56 +138,9 @@ class _WorkoutTabPageState extends State<WorkoutTabPage>
             ),
             SizedBox(height: 4.h),
 
-            // My Plan / Explore Segmented Sub-tab bar
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Container(
-                height: 42.h,
-                padding: EdgeInsets.all(3.w),
-                decoration: BoxDecoration(
-                  // Quiet segmented control: grey track, no blue, so it never
-                  // looks like a second primary button.
-                  color: ColorManager.surfaceDark,
-                  borderRadius: BorderRadius.circular(AppRadius.card.r),
-                ),
-                child: TabBar(
-                  controller: _tabController,
-                  indicator: BoxDecoration(
-                    color: ColorManager.surfaceLight,
-                    borderRadius: BorderRadius.circular(AppRadius.card.r - 3),
-                    boxShadow: ColorManager.cardShadow,
-                  ),
-                  indicatorSize: TabBarIndicatorSize.tab,
-                  labelColor: ColorManager.textPrimary,
-                  unselectedLabelColor: ColorManager.textSecondary,
-                  labelStyle: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                  unselectedLabelStyle: TextStyle(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                  ),
-                  dividerColor: Colors.transparent,
-                  tabs: const [
-                    Tab(text: 'My Plan'),
-                    Tab(text: 'Explore'),
-                  ],
-                ),
-              ),
-            ),
-            SizedBox(height: 12.h),
-
-            // Tab Views
-            Expanded(
-              child: TabBarView(
-                controller: _tabController,
-                children: [
-                  _MyPlanTabView(categories: _categories),
-                  const ExploreWidget(),
-                ],
-              ),
-            ),
+            // One scroll, no hidden sub-tabs: plan, exercise library, then
+            // everything that used to sit behind "Explore".
+            Expanded(child: _WorkoutsBody(categories: _categories)),
           ],
         ),
       ),
@@ -215,28 +148,19 @@ class _WorkoutTabPageState extends State<WorkoutTabPage>
   }
 }
 
-class _MyPlanTabView extends StatefulWidget {
+class _WorkoutsBody extends StatelessWidget {
   final List<Map<String, dynamic>> categories;
-  const _MyPlanTabView({required this.categories});
-
-  @override
-  State<_MyPlanTabView> createState() => _MyPlanTabViewState();
-}
-
-class _MyPlanTabViewState extends State<_MyPlanTabView>
-    with AutomaticKeepAliveClientMixin {
-  @override
-  bool get wantKeepAlive => true;
+  const _WorkoutsBody({required this.categories});
 
   @override
   Widget build(BuildContext context) {
-    super.build(context);
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // AI Weekly Schedule Section (Prominently at the Top)
+          SizedBox(height: 8.h),
+          // My plan for the week.
           const WeeklyScheduleWidget(),
           SizedBox(height: 28.h),
 
@@ -247,7 +171,7 @@ class _MyPlanTabViewState extends State<_MyPlanTabView>
               Text(
                 'Exercise Library',
                 style: TextStyle(
-                  color: ColorManager.white,
+                  color: ColorManager.textPrimary,
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
                 ),
@@ -265,69 +189,264 @@ class _MyPlanTabViewState extends State<_MyPlanTabView>
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 12.h),
 
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: widget.categories.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              childAspectRatio: AppCardSize.gridAspectRatio,
-              crossAxisSpacing: AppCardSize.gridSpacing,
-              mainAxisSpacing: AppCardSize.gridSpacing,
-            ),
-            itemBuilder: (context, index) {
-              final cat = widget.categories[index];
-              final imageAsset = cat['image'] as String?;
-              return InkWell(
-                onTap: () => context.push(cat['route'] as String),
-                borderRadius: BorderRadius.circular(16.r),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: ColorManager.surface,
-                    boxShadow: ColorManager.cardShadow,
-                    borderRadius: BorderRadius.circular(AppRadius.tile.r),
-                    border: Border.all(color: ColorManager.divider),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (imageAsset != null)
-                        Image.asset(
-                          imageAsset,
-                          width: 44.w,
-                          height: 44.h,
-                          fit: BoxFit.contain,
-                          errorBuilder: (context, error, stackTrace) => Icon(
+          SizedBox(
+            height: 96.h,
+            child: ListView.separated(
+              key: const Key('workouts_exercise_library_strip'),
+              scrollDirection: Axis.horizontal,
+              clipBehavior: Clip.none,
+              itemCount: categories.length,
+              separatorBuilder: (_, __) => SizedBox(width: 10.w),
+              itemBuilder: (context, index) {
+                final cat = categories[index];
+                final imageAsset = cat['image'] as String?;
+                return InkWell(
+                  onTap: () => context.push(cat['route'] as String),
+                  borderRadius: BorderRadius.circular(AppRadius.tile.r),
+                  child: Container(
+                    width: 90.w,
+                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
+                    decoration: BoxDecoration(
+                      color: ColorManager.surface,
+                      boxShadow: ColorManager.cardShadow,
+                      borderRadius: BorderRadius.circular(AppRadius.tile.r),
+                      border: Border.all(color: ColorManager.divider),
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        if (imageAsset != null)
+                          Image.asset(
+                            imageAsset,
+                            width: 40.w,
+                            height: 40.h,
+                            fit: BoxFit.contain,
+                            errorBuilder: (context, error, stackTrace) => Icon(
+                              cat['icon'] as IconData,
+                              color: ColorManager.primaryText,
+                              size: 24.sp,
+                            ),
+                          )
+                        else
+                          Icon(
                             cat['icon'] as IconData,
                             color: ColorManager.primaryText,
-                            size: 26.sp,
+                            size: 24.sp,
                           ),
-                        )
-                      else
-                        Icon(
-                          cat['icon'] as IconData,
-                          color: ColorManager.primaryText,
-                          size: 26.sp,
+                        SizedBox(height: 6.h),
+                        Text(
+                          cat['label'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: ColorManager.textPrimary,
+                            fontSize: 12.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      SizedBox(height: 6.h),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          SizedBox(height: 20.h),
+
+          PremiumAwareBannerAd(
+            pageName: 'workouts',
+            framed: true,
+            margin: EdgeInsets.only(bottom: 20.h),
+          ),
+
+          // Used to be the hidden "Explore" sub-tab.
+          Text(
+            'More ways to train',
+            style: TextStyle(
+              color: ColorManager.textPrimary,
+              fontSize: 18.sp,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          const MoreWaysToTrain(),
+          SizedBox(height: 80.h), // Safe spacing for bottom navigation
+        ],
+      ),
+    );
+  }
+}
+
+/// Programmes, challenges, recovery and diet: the old Explore tab, plus the
+/// Six-Pack and Exercise of the week that used to crowd the Home shelf.
+class MoreWaysToTrain extends StatelessWidget {
+  const MoreWaysToTrain({super.key});
+
+  Future<void> _openSplits(BuildContext context) async {
+    final sub = maybeSubscription(context, listen: false);
+    // Pro, or a running 24-hour trial earned with a rewarded ad.
+    if ((sub?.isPremium ?? false) || await ProPlansTrial.isActive()) {
+      if (context.mounted) context.push(Routes.workoutSplitsRoute);
+      return;
+    }
+    if (!context.mounted) return;
+    // Weekly ad trial when available, otherwise the paywall.
+    if (await ProPlansTrial.offer(context) && context.mounted) {
+      context.push(Routes.workoutSplitsRoute);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isPro = maybeSubscription(context)?.isPremium ?? false;
+    return Column(
+      children: [
+        _TrainTile(
+          key: const Key('workouts_more_splits'),
+          image: ImageManager.dumbels,
+          title: 'Workout splits',
+          subtitle: 'Push/Pull/Legs, Bro split, Upper/Lower, Full body',
+          proLocked: !isPro,
+          onTap: () => _openSplits(context),
+        ),
+        _TrainTile(
+          key: const Key('workouts_more_sixpack'),
+          image: ImageManager.absWorkout,
+          title: '30-day six-pack challenge',
+          subtitle: 'A short core workout every day for 30 days',
+          onTap: () => context.push(Routes.sixPackChallengeRoute),
+        ),
+        _TrainTile(
+          key: const Key('workouts_more_exercise_week'),
+          image: ImageManager.strengthWorkout,
+          title: 'Exercise of the week',
+          subtitle: 'One exercise explained step by step, new every week',
+          onTap: () => context.push(Routes.exerciseOfTheWeekRoute),
+        ),
+        _TrainTile(
+          key: const Key('workouts_more_recovery'),
+          image: ImageManager.postWorkout,
+          title: 'Pain relief & mobility',
+          subtitle: 'Stretches for back, neck, knees and more',
+          onTap: () => context.push(Routes.recoveryRoute),
+        ),
+        _TrainTile(
+          key: const Key('workouts_more_diet'),
+          image: ImageManager.dietAndNutrition,
+          title: 'Diet & nutrition',
+          subtitle: 'Calories, macros and diet plans for your goal',
+          onTap: () => context.push(Routes.dietRoute),
+        ),
+      ],
+    );
+  }
+}
+
+class _TrainTile extends StatelessWidget {
+  const _TrainTile({
+    super.key,
+    required this.image,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+    this.proLocked = false,
+  });
+
+  final String image;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+  final bool proLocked;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 10.h),
+      child: Material(
+        color: ColorManager.surface,
+        borderRadius: BorderRadius.circular(AppRadius.tile.r),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppRadius.tile.r),
+          child: Container(
+            padding: EdgeInsets.all(10.w),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(AppRadius.tile.r),
+              border: Border.all(color: ColorManager.divider),
+            ),
+            child: Row(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(10.r),
+                  child: Image.asset(
+                    image,
+                    width: 56.w,
+                    height: 56.w,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => SizedBox(
+                      width: 56.w,
+                      height: 56.w,
+                      child: Icon(Icons.fitness_center_rounded,
+                          color: ColorManager.primaryText),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Flexible(
+                            child: Text(
+                              title,
+                              style: TextStyle(
+                                color: ColorManager.textPrimary,
+                                fontSize: 15.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          if (proLocked) ...[
+                            SizedBox(width: 6.w),
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 6.w, vertical: 2.h),
+                              decoration: BoxDecoration(
+                                color: ColorManager.primary.withValues(alpha: 0.14),
+                                borderRadius: BorderRadius.circular(6.r),
+                              ),
+                              child: Text(
+                                'PRO',
+                                style: TextStyle(
+                                  color: ColorManager.primaryText,
+                                  fontSize: 10.sp,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                      SizedBox(height: 2.h),
                       Text(
-                        cat['label'] as String,
+                        subtitle,
                         style: TextStyle(
-                          color: ColorManager.textPrimary,
+                          color: ColorManager.textSecondary,
                           fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
-              );
-            },
+                Icon(Icons.chevron_right_rounded, color: ColorManager.textTertiary),
+              ],
+            ),
           ),
-          SizedBox(height: 80.h), // Safe spacing for bottom navigation
-        ],
+        ),
       ),
     );
   }

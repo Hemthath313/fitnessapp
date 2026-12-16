@@ -7,6 +7,8 @@
 /// dates instead.
 library;
 
+import 'package:fitness_app/utils/units.dart';
+
 /// A single dated reading (weight in kg, or a body measurement in cm).
 class TimedValue {
   final DateTime date;
@@ -232,13 +234,41 @@ class ProgressData {
     return value;
   }
 
+  // Inputs are typed in the user's units (Units: kg/lb, cm/in) and stored
+  // in kg / cm. Range checks run in kg / cm; a little slack in imperial so
+  // the rounded limits shown in messages are themselves accepted.
+  static double get _slack => Units.imperial ? 0.3 : 0;
+
+  static bool _weightInRange(double kg) =>
+      kg >= minWeightKg - _slack && kg <= maxWeightKg + _slack;
+
+  static String get _weightRangeText => Units.imperial
+      ? '${(minWeightKg / Units.kgPerLb).ceil()} and '
+          '${(maxWeightKg / Units.kgPerLb).floor()} lb'
+      : '${minWeightKg.toInt()} and ${maxWeightKg.toInt()} kg';
+
+  /// What the user typed as a body weight, in kg (null when not a number).
+  static double? parseWeightKg(String? raw) {
+    final v = parseNumber(raw);
+    return v == null ? null : Units.toKg(v);
+  }
+
+  /// What the user typed as a body measurement, in cm.
+  static double? parseMeasurementCm(String? raw) {
+    final v = parseNumber(raw);
+    return v == null ? null : Units.displayToCm(v);
+  }
+
   /// Like [validateWeight] but worded for the optional goal weight.
   static String? validateGoalWeight(String? raw) {
-    final v = parseNumber(raw);
-    if (v == null) return 'Enter your goal weight in kg, e.g. 70';
-    if (v < minWeightKg || v > maxWeightKg) {
-      return 'Goal weight must be between ${minWeightKg.toInt()} and '
-          '${maxWeightKg.toInt()} kg';
+    final kg = parseWeightKg(raw);
+    if (kg == null) {
+      return Units.imperial
+          ? 'Enter your goal weight in lb, e.g. 155'
+          : 'Enter your goal weight in kg, e.g. 70';
+    }
+    if (!_weightInRange(kg)) {
+      return 'Goal weight must be between $_weightRangeText';
     }
     return null;
   }
@@ -248,17 +278,21 @@ class ProgressData {
     final diff = current - goal;
     if (diff.abs() < 0.05) return 'Goal reached';
     return diff > 0
-        ? '${diff.toStringAsFixed(1)} kg to lose'
-        : '${(-diff).toStringAsFixed(1)} kg to gain';
+        ? '${Units.weightText(diff)} to lose'
+        : '${Units.weightText(-diff)} to gain';
   }
 
-  /// Returns an error message, or null when [raw] is a valid weight in kg.
+  /// Returns an error message, or null when [raw] is a valid body weight in
+  /// the user's unit.
   static String? validateWeight(String? raw) {
-    final v = parseNumber(raw);
-    if (v == null) return 'Enter your weight in kg, e.g. 72.5';
-    if (v < minWeightKg || v > maxWeightKg) {
-      return 'Weight must be between ${minWeightKg.toInt()} and '
-          '${maxWeightKg.toInt()} kg';
+    final kg = parseWeightKg(raw);
+    if (kg == null) {
+      return Units.imperial
+          ? 'Enter your weight in lb, e.g. 160'
+          : 'Enter your weight in kg, e.g. 72.5';
+    }
+    if (!_weightInRange(kg)) {
+      return 'Weight must be between $_weightRangeText';
     }
     return null;
   }
@@ -271,15 +305,26 @@ class ProgressData {
     bool allowBlank = false,
   }) {
     final blank = raw == null || raw.trim().isEmpty;
-    if (blank) return allowBlank ? null : 'Enter your $name in cm';
-    final v = parseNumber(raw);
-    if (v == null) return 'Enter a valid number for $name';
-    if (v < minMeasurementCm || v > maxMeasurementCm) {
-      return '$name must be between ${minMeasurementCm.toInt()} and '
-          '${maxMeasurementCm.toInt()} cm';
+    if (blank) return allowBlank ? null : 'Enter your $name in ${Units.lengthLabel}';
+    final cm = parseMeasurementCm(raw);
+    if (cm == null) return 'Enter a valid number for $name';
+    if (cm < minMeasurementCm - _slack || cm > maxMeasurementCm + _slack) {
+      return Units.imperial
+          ? '$name must be between ${(minMeasurementCm / Units.cmPerInch).ceil()} and '
+              '${(maxMeasurementCm / Units.cmPerInch).floor()} in'
+          : '$name must be between ${minMeasurementCm.toInt()} and '
+              '${maxMeasurementCm.toInt()} cm';
     }
     return null;
   }
+
+  /// A stored body weight (kg) as text for an input in the user's unit.
+  static String prefillWeight(dynamic kg) =>
+      kg is num && kg > 0 ? Units.inputText(kg.toDouble()) : '';
+
+  /// A stored measurement (cm) as text for an input in the user's unit.
+  static String prefillMeasurement(dynamic cm) =>
+      cm is num && cm > 0 ? Units.lengthInputText(cm.toDouble()) : '';
 
   /// Text to prefill into a numeric field: empty when there is no real value.
   static String prefill(dynamic value) {

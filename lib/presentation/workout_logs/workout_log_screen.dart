@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -6,6 +8,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_app/model/workout_log.dart';
 import 'package:fitness_app/model/workout_session_model.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
+import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/interstitial_ads/interstitial_ad_service.dart';
 import 'package:fitness_app/presentation/workout_tools/plate_calculator_sheet.dart';
 import 'package:fitness_app/services/progression_service.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
@@ -411,10 +415,21 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
       } catch (_) {}
 
       if (mounted) {
+        bool isPremium = true;
+        try {
+          isPremium =
+              Provider.of<SubscriptionProvider?>(context, listen: false)
+                      ?.isPremium ??
+                  true;
+        } catch (_) {}
+        await InterstitialAdService.onWorkoutFinished(isPremium: isPremium);
+        if (!mounted) return;
         Navigator.pop(context);
         _toast(_isToday
             ? 'Workout saved & streak updated!'
             : 'Workout saved for $_dateLabel');
+        unawaited(
+            InterstitialAdService.showIfDueAfterWorkout(isPremium: isPremium));
       }
     } catch (e) {
       if (mounted) {

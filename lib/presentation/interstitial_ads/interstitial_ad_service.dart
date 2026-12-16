@@ -116,7 +116,7 @@ class InterstitialAdService {
   // shows once the user taps Done on the summary, at most once every
   // [workoutsPerAd] finished workouts.
 
-  static const int workoutsPerAd = 3;
+  static const int workoutsPerAd = 2;
   static const String _counterKey = 'interstitial_workouts_since_ad';
 
   /// Call when a workout is saved. Counts it and preloads an ad if one will
@@ -149,10 +149,107 @@ class InterstitialAdService {
       if (count < workoutsPerAd || !_isAdLoaded || _interstitialAd == null) {
         return;
       }
+      if (!_gapPassed(prefs)) return; // counter kept: shows next time
       await prefs.setInt(_counterKey, 0);
+      await _markShown(prefs);
       await _interstitialAd!.show();
     } catch (e) {
       debugPrint('Interstitial after workout failed: $e');
+    }
+  }
+
+  // ---- Shared spacing between any two interstitials ------------------------
+
+  /// No two interstitials (workout or browsing) closer than this.
+  static const Duration minGapBetweenAds = Duration(minutes: 10);
+  static const String _lastShownKey = 'interstitial_last_shown_ms';
+
+  static bool _gapPassed(SharedPreferences prefs, {DateTime? now}) {
+    final last = prefs.getInt(_lastShownKey);
+    if (last == null) return true;
+    final since = (now ?? DateTime.now())
+        .difference(DateTime.fromMillisecondsSinceEpoch(last));
+    return since >= minGapBetweenAds;
+  }
+
+  static Future<void> _markShown(SharedPreferences prefs) =>
+      prefs.setInt(_lastShownKey, DateTime.now().millisecondsSinceEpoch);
+
+  // ---- Exercise-library placement (free users only) ------------------------
+  //
+  // Browsing exercises is a natural break: the ad shows when the user LEAVES
+  // an exercise list (back to Workouts), never when they tap an exercise and
+  // never over the video/detail sheet. Only after real browsing
+  // ([exercisesPerBrowseAd] exercises opened since the last one), at most
+  // [maxBrowseAdsPerDay] a day and never within [minGapBetweenAds] of any
+  // other interstitial.
+
+  static const int exercisesPerBrowseAd = 4;
+  static const int maxBrowseAdsPerDay = 2;
+  static const String _browseCountKey = 'interstitial_exercises_viewed';
+  static const String _browseDayKey = 'interstitial_browse_day';
+  static const String _browseTodayKey = 'interstitial_browse_today';
+
+  static String _dayStamp(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  static int _browseAdsToday(SharedPreferences prefs) =>
+      prefs.getString(_browseDayKey) == _dayStamp(DateTime.now())
+          ? (prefs.getInt(_browseTodayKey) ?? 0)
+          : 0;
+
+  /// Pure rule, for tests: may a browsing ad show now?
+  @visibleForTesting
+  static bool browseAdDue({
+    required int exercisesViewed,
+    required int browseAdsToday,
+    required bool gapPassed,
+  }) =>
+      exercisesViewed >= exercisesPerBrowseAd &&
+      browseAdsToday < maxBrowseAdsPerDay &&
+      gapPassed;
+
+  /// Call when an exercise's detail sheet is opened from the library.
+  static Future<void> onExerciseViewed({required bool isPremium}) async {
+    if (isPremium || !AdConsentService.adsReady.value) return;
+    try {
+      await AdFreePass.ensureLoaded();
+      if (AdFreePass.isActive) return;
+      final prefs = await SharedPreferences.getInstance();
+      final count = (prefs.getInt(_browseCountKey) ?? 0) + 1;
+      await prefs.setInt(_browseCountKey, count);
+      // Preload one step early so it is ready when they leave the list.
+      if (count >= exercisesPerBrowseAd - 1 &&
+          _browseAdsToday(prefs) < maxBrowseAdsPerDay &&
+          _gapPassed(prefs)) {
+        unawaited(loadInterstitialAd(
+            adUnitId: AdConfig.getInterstitialAdUnitIdForContext('browse')));
+      }
+    } catch (_) {}
+  }
+
+  /// Call after the user left an exercise list. Shows only if due and
+  /// already loaded (never waits for a slow ad).
+  static Future<void> showIfDueAfterBrowsing({required bool isPremium}) async {
+    if (isPremium || !AdConsentService.adsReady.value) return;
+    try {
+      await AdFreePass.ensureLoaded();
+      if (AdFreePass.isActive) return;
+      final prefs = await SharedPreferences.getInstance();
+      final today = _browseAdsToday(prefs);
+      final due = browseAdDue(
+        exercisesViewed: prefs.getInt(_browseCountKey) ?? 0,
+        browseAdsToday: today,
+        gapPassed: _gapPassed(prefs),
+      );
+      if (!due || !_isAdLoaded || _interstitialAd == null) return;
+      await prefs.setInt(_browseCountKey, 0);
+      await prefs.setString(_browseDayKey, _dayStamp(DateTime.now()));
+      await prefs.setInt(_browseTodayKey, today + 1);
+      await _markShown(prefs);
+      await _interstitialAd!.show();
+    } catch (e) {
+      debugPrint('Interstitial after browsing failed: $e');
     }
   }
 

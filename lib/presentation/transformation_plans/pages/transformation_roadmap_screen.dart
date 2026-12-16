@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
@@ -496,7 +497,7 @@ class _TransformationRoadmapScreenState
           ),
           SizedBox(height: 6.h),
           Text(
-            'Muscles only grow when progressively challenged over time. The app remembers your logged weights and reps. Strive to add 1–2 reps within your target rep bracket before increasing load by +1.25–2.5 kg. Deload on Weeks 4 and 8 to shed systemic fatigue.',
+            'Muscles only grow when progressively challenged over time. The app remembers your logged weights and reps. Strive to add 1–2 reps within your target rep bracket before increasing load by +${Units.loadStepText(1.25, 2.5)}. Deload on Weeks 4 and 8 to shed systemic fatigue.',
             style: TextStyle(
               color: ColorManager.textSecondary,
               fontSize: 12.sp,
@@ -531,11 +532,11 @@ class _TransformationRoadmapScreenState
               SizedBox(width: 8.w),
               Expanded(
                 child: OutlinedButton.icon(
-                  key: const Key('roadmap_bulking_diet_btn'),
-                  onPressed: () => context.push(Routes.bulkingDietRoute),
+                  key: const Key('roadmap_meals_today_btn'),
+                  onPressed: () => context.push(Routes.mealsTodayRoute),
                   icon: Icon(Icons.restaurant_menu_rounded, size: 14.sp, color: primaryColor),
                   label: Text(
-                    'Bulking Diet',
+                    'Meals today',
                     style: TextStyle(
                       color: primaryColor,
                       fontSize: 12.sp,
@@ -1037,31 +1038,6 @@ class _TransformationRoadmapScreenState
                   ],
                 ),
               ),
-              InkWell(
-                onTap: () => context.push(
-                  state.planId == 'muscle_building_90'
-                      ? Routes.bulkingDietRoute
-                      : Routes.dietRoute,
-                ),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w, vertical: 2.h),
-                  child: Row(
-                    children: [
-                      Text(
-                        state.planId == 'muscle_building_90'
-                            ? 'Bulking Diet'
-                            : (state.planId == 'strength_12_week' ? 'Strength Fuel' : 'Diet Plans'),
-                        style: TextStyle(
-                          color: primaryColor,
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      Icon(Icons.chevron_right_rounded, color: primaryColor, size: 14.sp),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
           SizedBox(height: 8.h),
@@ -1085,7 +1061,7 @@ class _TransformationRoadmapScreenState
               ),
               icon: Icon(Icons.menu_book_rounded, size: 16, color: ColorManager.onColor(primaryColor)),
               label: Text(
-                'View Daily Meal Plan & Recipes 🥗',
+                'View daily meal plan',
                 style: TextStyle(
                   color: ColorManager.onColor(primaryColor),
                   fontSize: 12.sp,
@@ -1105,10 +1081,10 @@ class _TransformationRoadmapScreenState
             children: [
               Expanded(
                 child: OutlinedButton.icon(
-                  key: const Key('nutrition_bar_log_meal_btn'),
-                  onPressed: () => context.push(Routes.newMealRoute),
-                  icon: Icon(Icons.add_circle_outline_rounded, size: 14.sp, color: primaryColor),
-                  label: Text('Log Meal', style: TextStyle(fontSize: 12.sp, color: primaryColor, fontWeight: FontWeight.bold)),
+                  key: const Key('nutrition_bar_meals_today_btn'),
+                  onPressed: () => context.push(Routes.mealsTodayRoute),
+                  icon: Icon(Icons.restaurant_rounded, size: 14.sp, color: primaryColor),
+                  label: Text('Meals today', style: TextStyle(fontSize: 12.sp, color: primaryColor, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: primaryColor.withValues(alpha: 0.4)),
                     padding: EdgeInsets.symmetric(vertical: 6.h),

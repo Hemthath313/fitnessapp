@@ -87,6 +87,10 @@ void main() {
           builder: (context, state) => const Scaffold(body: Text('Bulking Diet Page')),
         ),
         GoRoute(
+          path: Routes.mealsTodayRoute,
+          builder: (context, state) => const Scaffold(body: Text('Meals Today Page')),
+        ),
+        GoRoute(
           path: Routes.strengthAnalyticsRoute,
           builder: (context, state) => const Scaffold(body: Text('Strength Analytics Page')),
         ),
@@ -427,12 +431,14 @@ void main() {
       await tester.scrollUntilVisible(overloadCard, 300);
       expect(overloadCard, findsOneWidget);
       expect(find.byKey(const Key('roadmap_strength_analytics_btn')), findsOneWidget);
-      expect(find.byKey(const Key('roadmap_bulking_diet_btn')), findsOneWidget);
+      expect(find.byKey(const Key('roadmap_meals_today_btn')), findsOneWidget);
 
       // Verify nutrition bar actions
-      expect(find.byKey(const Key('nutrition_bar_log_meal_btn')), findsOneWidget);
+      expect(find.byKey(const Key('nutrition_bar_meals_today_btn')), findsOneWidget);
       expect(find.byKey(const Key('nutrition_bar_log_water_btn')), findsOneWidget);
-      expect(find.text('Bulking Diet'), findsNWidgets(2));
+      // One food destination: "Meals today" (no separate Bulking Diet links).
+      expect(find.text('Bulking Diet'), findsNothing);
+      expect(find.text('Meals today'), findsNWidgets(2));
     });
 
     testWidgets('14. Progress Screen renders hypertrophic nutrition targets and Bulking Diet bridge', (tester) async {
@@ -463,13 +469,13 @@ void main() {
       expect(find.textContaining('Personalized targets to support lean muscle hypertrophy'), findsOneWidget);
 
       // Verify Bulking Diet bridge
-      final bulkingDietBtn = find.byKey(const Key('progress_bulking_diet_btn'));
+      final bulkingDietBtn = find.byKey(const Key('progress_muscle_fuel_btn'));
       await tester.scrollUntilVisible(bulkingDietBtn, 200);
       expect(bulkingDietBtn, findsOneWidget);
 
       await tester.tap(bulkingDietBtn);
       await tester.pumpAndSettle();
-      expect(find.text('Bulking Diet Page'), findsOneWidget);
+      expect(find.text('Meals Today Page'), findsOneWidget);
     });
 
     testWidgets('15. Completion Screen renders all 4 Muscle Building graduation pathways without auto-enrolment', (tester) async {

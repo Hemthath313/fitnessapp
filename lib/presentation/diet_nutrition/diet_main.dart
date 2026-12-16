@@ -1,3 +1,5 @@
+import 'package:fitness_app/utils/units.dart';
+import 'package:fitness_app/presentation/diet_nutrition/meals_today_screen.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/app_font.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -6,7 +8,6 @@ import 'package:fitness_app/presentation/in_app_purchases/providers/subscription
 import 'package:fitness_app/presentation/diet_nutrition/diet_card.dart';
 import 'package:fitness_app/presentation/diet_nutrition/nutrition_targets.dart';
 import 'package:fitness_app/presentation/diet_nutrition/summary_card.dart';
-import 'package:fitness_app/presentation/diet_nutrition/widgets/todays_food_log_card.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:fitness_app/utils/managers/asset_manager.dart';
@@ -172,12 +173,6 @@ class _DietMainState extends State<DietMain>
         centerTitle: true,
         elevation: 0,
         actions: [
-          if (!isPremium)
-            IconButton(
-              tooltip: 'Go Premium',
-              icon: Icon(Icons.star, color: ColorManager.warningText),
-              onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const PremiumScreen())),
-            )
         ],
       ),
       body: FadeTransition(
@@ -205,22 +200,6 @@ class _DietMainState extends State<DietMain>
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  if (!isPremium)
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: ColorManager.premium.withValues(alpha: 0.2),
-                        borderRadius: BorderRadius.circular(AppRadius.small),
-                        border: Border.all(color: ColorManager.premium),
-                      ),
-                      child: Row(
-                        children:  [
-                          Icon(Icons.lock, color: ColorManager.warningText, size: 12),
-                          SizedBox(width: 4),
-                          Text('PREMIUM', style: TextStyle(color: ColorManager.warningText, fontSize: AppText.caption, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
                 ],
               ),
               const SizedBox(height: 16),
@@ -284,9 +263,10 @@ class _DietMainState extends State<DietMain>
                 ),
 
               // Meal logging is Pro-only: free users do not see this card at all.
+              // Logging lives in one place, "Meals today".
               if (isPremium) ...[
-                const SizedBox(height: 32),
-                const TodaysFoodLogCard(),
+                const SizedBox(height: 24),
+                const MealsTodayEntryCard(),
               ],
 
               const SizedBox(height: 32),
@@ -577,7 +557,7 @@ class _DietMainState extends State<DietMain>
                           style: TextStyle(color: ColorManager.textSecondary, fontSize: AppType.small.sp),
                         ),
                         Text(
-                          '${_calculatorWeight.toStringAsFixed(1)} kg',
+                          Units.weightText(_calculatorWeight),
                           style: TextStyle(color: ColorManager.primaryText, fontWeight: FontWeight.bold, fontSize: AppText.body),
                         ),
                       ],
@@ -597,7 +577,7 @@ class _DietMainState extends State<DietMain>
                         min: _minWeightKg,
                         max: _maxWeightKg,
                         divisions: ((_maxWeightKg - _minWeightKg) * 2).round(),
-                        label: '${_calculatorWeight.toStringAsFixed(1)} kg',
+                        label: Units.weightText(_calculatorWeight),
                         onChanged: (val) {
                           setState(() {
                             _calculatorWeight = val;

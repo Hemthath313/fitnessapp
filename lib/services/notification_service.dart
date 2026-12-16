@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   // Handle background messaging actions if necessary
   if (kDebugMode) {
-    print("Handling a background message: ${message.messageId}");
+    debugPrint("Handling a background message: ${message.messageId}");
   }
 }
 
@@ -185,13 +185,13 @@ class NotificationService {
         // 4. Handle foreground notifications
         FirebaseMessaging.onMessage.listen((RemoteMessage message) {
           if (kDebugMode) {
-            print('Got a message whilst in the foreground!');
-            print('Message data: ${message.data}');
+            debugPrint('Got a message whilst in the foreground!');
+            debugPrint('Message data: ${message.data}');
           }
 
           if (message.notification != null) {
             if (kDebugMode) {
-              print(
+              debugPrint(
                   'Message also contained a notification: ${message.notification?.title}');
             }
           }
@@ -200,7 +200,7 @@ class NotificationService {
         // 5. Handle notification tap when app is in background but not terminated
         FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
           if (kDebugMode) {
-            print('A new onMessageOpenedApp event was published!');
+            debugPrint('A new onMessageOpenedApp event was published!');
           }
           _handleNotificationRoute(message.data);
         });
@@ -217,7 +217,7 @@ class NotificationService {
         if (_handledInitialFcmMessageId != messageId) {
           _handledInitialFcmMessageId = messageId;
           if (kDebugMode) {
-            print(
+            debugPrint(
                 'App opened from terminated state via notification: ${initialMessage.messageId}');
           }
           final route = (initialMessage.data['route'] as String? ??
@@ -233,7 +233,7 @@ class NotificationService {
       await rescheduleDailyGymAlarmIfNeeded();
     } catch (e) {
       if (kDebugMode) {
-        print('Error initializing NotificationService: $e');
+        debugPrint('Error initializing NotificationService: $e');
       }
     }
   }
@@ -275,7 +275,7 @@ class NotificationService {
       await saveTokenToDatabase();
       return granted;
     } catch (e) {
-      if (kDebugMode) print('Error requesting notification permissions: $e');
+      if (kDebugMode) debugPrint('Error requesting notification permissions: $e');
       return false;
     }
   }
@@ -365,7 +365,7 @@ class NotificationService {
         }
       }
     } catch (e) {
-      if (kDebugMode) print('Error routing notification: $e');
+      if (kDebugMode) debugPrint('Error routing notification: $e');
     }
   }
 
@@ -385,7 +385,7 @@ class NotificationService {
         }
       }
     } catch (e) {
-      if (kDebugMode) print('Error configuring local timezone: $e');
+      if (kDebugMode) debugPrint('Error configuring local timezone: $e');
     }
   }
 
@@ -432,7 +432,7 @@ class NotificationService {
         }
       } catch (e) {
         if (kDebugMode) {
-          print('Error checking local notification launch details: $e');
+          debugPrint('Error checking local notification launch details: $e');
         }
       }
     } else {
@@ -488,10 +488,10 @@ class NotificationService {
           androidScheduleMode: scheduleMode);
 
       if (kDebugMode) {
-        print('Scheduled rest-day aware streak reminder for $scheduledDate');
+        debugPrint('Scheduled rest-day aware streak reminder for $scheduledDate');
       }
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule streak reminder: $e');
+      if (kDebugMode) debugPrint('Failed to schedule streak reminder: $e');
     }
   }
 
@@ -547,7 +547,7 @@ class NotificationService {
         androidScheduleMode: await _resolveScheduleMode(),
       );
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule streak-at-risk reminder: $e');
+      if (kDebugMode) debugPrint('Failed to schedule streak-at-risk reminder: $e');
     }
   }
 
@@ -651,11 +651,11 @@ class NotificationService {
       }
 
       if (kDebugMode) {
-        print(
+        debugPrint(
             'Scheduled weekly workout reminders for $normalizedDays at $time');
       }
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule workout day reminders: $e');
+      if (kDebugMode) debugPrint('Failed to schedule workout day reminders: $e');
     }
   }
 
@@ -757,11 +757,11 @@ class NotificationService {
           matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime);
 
       if (kDebugMode) {
-        print(
+        debugPrint(
             'Advanced today\'s ($todayName) workout reminder to $scheduledDate without altering other days.');
       }
     } catch (e) {
-      if (kDebugMode) print('Failed to advance today\'s workout reminder: $e');
+      if (kDebugMode) debugPrint('Failed to advance today\'s workout reminder: $e');
     }
   }
 
@@ -839,7 +839,7 @@ class NotificationService {
             matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime);
       }
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule rest day reminders: $e');
+      if (kDebugMode) debugPrint('Failed to schedule rest day reminders: $e');
     }
   }
 
@@ -896,9 +896,9 @@ class NotificationService {
           payload: Routes.mainRoute,
           androidScheduleMode: scheduleMode);
 
-      if (kDebugMode) print('Scheduled weekly recap for $sunday');
+      if (kDebugMode) debugPrint('Scheduled weekly recap for $sunday');
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule weekly recap: $e');
+      if (kDebugMode) debugPrint('Failed to schedule weekly recap: $e');
     }
   }
 
@@ -953,15 +953,15 @@ class NotificationService {
           androidScheduleMode: scheduleMode,
           matchDateTimeComponents: DateTimeComponents.time);
               
-      if (kDebugMode) print('Scheduled daily water reminder for $scheduledDate');
+      if (kDebugMode) debugPrint('Scheduled daily water reminder for $scheduledDate');
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule water reminder: $e');
+      if (kDebugMode) debugPrint('Failed to schedule water reminder: $e');
     }
   }
 
   Future<void> cancelWaterReminder() async {
     await _localNotificationsPlugin.cancel(id: 2);
-    if (kDebugMode) print('Cancelled water reminder');
+    if (kDebugMode) debugPrint('Cancelled water reminder');
   }
 
   Future<void> scheduleReEngagementNotifications() async {
@@ -1013,9 +1013,9 @@ class NotificationService {
           notificationDetails: platformChannelSpecifics,
           androidScheduleMode: scheduleMode);
 
-      if (kDebugMode) print('Scheduled re-engagement notifications for 3, 7, and 14 days.');
+      if (kDebugMode) debugPrint('Scheduled re-engagement notifications for 3, 7, and 14 days.');
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule re-engagement notifications: $e');
+      if (kDebugMode) debugPrint('Failed to schedule re-engagement notifications: $e');
     }
   }
 
@@ -1057,7 +1057,7 @@ class NotificationService {
           await androidImpl.createNotificationChannel(alarmChannel);
         }
       } catch (e) {
-        if (kDebugMode) print('Error creating alarm channel: $e');
+        if (kDebugMode) debugPrint('Error creating alarm channel: $e');
       }
 
       final AndroidNotificationDetails androidPlatformChannelSpecifics =
@@ -1087,9 +1087,9 @@ class NotificationService {
           androidScheduleMode: scheduleMode,
           matchDateTimeComponents: DateTimeComponents.time);
 
-      if (kDebugMode) print('Scheduled daily gym alarm for $scheduledDate');
+      if (kDebugMode) debugPrint('Scheduled daily gym alarm for $scheduledDate');
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule gym alarm: $e');
+      if (kDebugMode) debugPrint('Failed to schedule gym alarm: $e');
     }
   }
 
@@ -1103,13 +1103,13 @@ class NotificationService {
         await scheduleDailyGymAlarm(TimeOfDay(hour: hour, minute: minute));
       }
     } catch (e) {
-      if (kDebugMode) print('Failed to reschedule daily gym alarm: $e');
+      if (kDebugMode) debugPrint('Failed to reschedule daily gym alarm: $e');
     }
   }
 
   Future<void> cancelDailyGymAlarm() async {
     await _localNotificationsPlugin.cancel(id: 3);
-    if (kDebugMode) print('Cancelled daily gym alarm');
+    if (kDebugMode) debugPrint('Cancelled daily gym alarm');
   }
 
   Future<void> saveTokenToDatabase() async {
@@ -1120,7 +1120,7 @@ class NotificationService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error getting FCM token: $e');
+        debugPrint('Error getting FCM token: $e');
       }
     }
   }
@@ -1134,11 +1134,11 @@ class NotificationService {
           'last_token_update': FieldValue.serverTimestamp(),
         }, SetOptions(merge: true));
         if (kDebugMode) {
-          print('FCM Token successfully saved/updated in Firestore: $token');
+          debugPrint('FCM Token successfully saved/updated in Firestore: $token');
         }
       } catch (e) {
         if (kDebugMode) {
-          print('Error saving FCM token to Firestore: $e');
+          debugPrint('Error saving FCM token to Firestore: $e');
         }
       }
     }
@@ -1180,7 +1180,7 @@ class NotificationService {
         androidScheduleMode: scheduleMode,
       );
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule transformation check-in reminder: $e');
+      if (kDebugMode) debugPrint('Failed to schedule transformation check-in reminder: $e');
     }
   }
 
@@ -1220,7 +1220,7 @@ class NotificationService {
         androidScheduleMode: scheduleMode,
       );
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule milestone reminder: $e');
+      if (kDebugMode) debugPrint('Failed to schedule milestone reminder: $e');
     }
   }
 
@@ -1270,7 +1270,7 @@ class NotificationService {
         androidScheduleMode: scheduleMode,
       );
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule daily accountability reminder: $e');
+      if (kDebugMode) debugPrint('Failed to schedule daily accountability reminder: $e');
     }
   }
 
@@ -1328,7 +1328,7 @@ class NotificationService {
         androidScheduleMode: scheduleMode,
       );
     } catch (e) {
-      if (kDebugMode) print('Failed to schedule workout reminder for day $dayNumber: $e');
+      if (kDebugMode) debugPrint('Failed to schedule workout reminder for day $dayNumber: $e');
     }
   }
 

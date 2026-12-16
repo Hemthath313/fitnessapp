@@ -56,3 +56,8 @@ key.properties
 # Secrets (API keys)
 .env
 **/.env
+
+# Admin scripts (never commit dependencies or service-account keys)
+scripts/node_modules/
+*-admin.json
+service-account*.json

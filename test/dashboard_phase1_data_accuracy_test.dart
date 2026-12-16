@@ -182,6 +182,10 @@ Widget _buildTestHarness({
         builder: (context, state) => const Scaffold(body: Text('Legacy Diet Screen')),
       ),
       GoRoute(
+        path: Routes.mealsTodayRoute,
+        builder: (context, state) => const Scaffold(body: Text('Meals Today Screen')),
+      ),
+      GoRoute(
         path: Routes.transformationNutritionRoute,
         builder: (context, state) => const Scaffold(body: Text('Transformation Nutrition Screen')),
       ),
@@ -574,8 +578,9 @@ void main() {
       await tester.tap(find.text('Diet Plans'));
       await tester.pumpAndSettle();
 
-      // Active transformation user navigates to Transformation Nutrition Screen
-      expect(find.text('Transformation Nutrition Screen'), findsOneWidget);
+      // Every user who can log meals lands on "Meals today"; it shows the
+      // programme's meal plan itself when one is active.
+      expect(find.text('Meals Today Screen'), findsOneWidget);
       expect(find.text('Legacy Diet Screen'), findsNothing);
     });
 
@@ -596,8 +601,8 @@ void main() {
       await tester.tap(find.text('Diet Plans'));
       await tester.pumpAndSettle();
 
-      // Standard user navigates to Legacy Diet Screen
-      expect(find.text('Legacy Diet Screen'), findsOneWidget);
+      // Same single place without a programme.
+      expect(find.text('Meals Today Screen'), findsOneWidget);
       expect(find.text('Transformation Nutrition Screen'), findsNothing);
     });
   });

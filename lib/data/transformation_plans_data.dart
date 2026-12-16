@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/model/transformation_plan_model.dart';
 import 'package:fitness_app/presentation/transformation_plans/utils/transformation_equipment_adapter.dart';
 
@@ -1037,7 +1038,7 @@ class TransformationPlansData {
       // Weeks 2-3: Phase 1 Volume Ramp
       targetSets = 4;
       targetReps = '8-12';
-      weekTip = 'Aim to add 1 rep or 1.25kg to your main compound lifts each week for progressive overload.';
+      weekTip = 'Aim to add 1 rep or ${Units.loadStepText(1.25)} to your main compound lifts each week for progressive overload.';
       chestNotes = 'Volume accumulation: 4 sets of 8-12 reps. Push each set to 2 reps in reserve.';
       backNotes = 'Back thickness: 4 sets, pull with elbows and squeeze shoulder blades.';
       legNotes = 'Leg hypertrophy: 4 sets of 8-10 reps with powerful leg drive.';

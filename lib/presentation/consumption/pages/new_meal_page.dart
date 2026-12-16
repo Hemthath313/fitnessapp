@@ -1,3 +1,4 @@
+import 'package:fitness_app/presentation/diet_nutrition/widgets/custom_meal_dialog.dart';
 import 'package:fitness_app/presentation/consumption/providers/consumption_provider.dart';
 import 'package:fitness_app/presentation/consumption/widgets/new_meal_app_bar.dart';
 import 'package:fitness_app/presentation/diet_nutrition/widgets/pro_feature_gate.dart';
@@ -46,22 +47,32 @@ class _NewMealPageState extends State<NewMealPage> {
 
   double _value(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
-  String? _requiredText(String? v) =>
-      (v == null || v.trim().isEmpty) ? 'Give the meal a name' : null;
+  // Same rules as "Add Custom Meal" on the plan screens (one meal form).
+  String? _requiredText(String? v) => CustomMealValidation.name(v);
 
-  String? _requiredNumber(String? v, String label) {
+  String? _calories(String? v) {
     final t = v?.trim() ?? '';
+    if (t.isEmpty) return 'Enter the calories';
     final n = double.tryParse(t);
-    if (t.isEmpty) return 'Enter $label';
-    if (n == null || n <= 0) return 'Must be more than 0';
+    if (n == null) return 'Invalid number';
+    if (n <= 0) return 'Must be more than 0';
+    if (n > CustomMealValidation.maxCalories) {
+      return 'Must be ${CustomMealValidation.maxCalories} or less';
+    }
     return null;
   }
 
+  /// Amount (grams) is optional: most people only know the calories.
   String? _optionalNumber(String? v) {
     final t = v?.trim() ?? '';
     if (t.isEmpty) return null;
-    return double.tryParse(t) == null ? 'Invalid number' : null;
+    final n = double.tryParse(t);
+    if (n == null) return 'Invalid number';
+    if (n < 0) return 'Must be 0 or more';
+    return null;
   }
+
+  String? _macro(String? v) => CustomMealValidation.macro(v);
 
   Future<void> _submit() async {
     if (_saving) return;
@@ -165,7 +176,7 @@ class _NewMealPageState extends State<NewMealPage> {
                       keyboardType:
                           const TextInputType.numberWithOptions(decimal: true),
                       inputFormatters: [_decimal],
-                      validator: (v) => _requiredNumber(v, 'the amount'),
+                      validator: _optionalNumber,
                     ),
                   ],
                 ),
@@ -179,7 +190,7 @@ class _NewMealPageState extends State<NewMealPage> {
                       unit: 'kcal',
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      validator: (v) => _requiredNumber(v, 'calories'),
+                      validator: _calories,
                     ),
                     SizedBox(height: 12.h),
                     Row(
@@ -193,7 +204,7 @@ class _NewMealPageState extends State<NewMealPage> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             inputFormatters: [_decimal],
-                            validator: _optionalNumber,
+                            validator: _macro,
                           ),
                         ),
                         SizedBox(width: 12.w),
@@ -205,7 +216,7 @@ class _NewMealPageState extends State<NewMealPage> {
                             keyboardType: const TextInputType.numberWithOptions(
                                 decimal: true),
                             inputFormatters: [_decimal],
-                            validator: _optionalNumber,
+                            validator: _macro,
                           ),
                         ),
                       ],
@@ -223,7 +234,7 @@ class _NewMealPageState extends State<NewMealPage> {
                                 decimal: true),
                             inputFormatters: [_decimal],
                             textInputAction: TextInputAction.done,
-                            validator: _optionalNumber,
+                            validator: _macro,
                           ),
                         ),
                         SizedBox(width: 12.w),

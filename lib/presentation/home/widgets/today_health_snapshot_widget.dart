@@ -133,9 +133,19 @@ class _TodayHealthSnapshotWidgetState extends State<TodayHealthSnapshotWidget> {
                           Expanded(
                             child: GestureDetector(
                               key: const Key('snapshot_calorie_card'),
-                              // Always opens the Diet page: it shows the plan, macros
-                              // and the "set your goal" prompt when no target exists.
-                              onTap: () => context.push(Routes.dietRoute),
+                              // Pro: "Meals today" (log, plan, total). Free users
+                              // can't log meals, so they get the Nutrition Hub
+                              // (targets, estimator, "set your goal" prompt).
+                              onTap: () {
+                                SubscriptionProvider? sub;
+                                try {
+                                  sub = Provider.of<SubscriptionProvider?>(context, listen: false);
+                                } on ProviderNotFoundException {
+                                  sub = null;
+                                }
+                                final canLog = sub == null || sub.isPremium;
+                                context.push(canLog ? Routes.mealsTodayRoute : Routes.dietRoute);
+                              },
                               child: Container(
                                 padding: EdgeInsets.all(14.w),
                                 decoration: BoxDecoration(
@@ -549,11 +559,29 @@ class _TodayGoalsRow extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          const Spacer(),
-          for (final g in goals) ...[
-            SizedBox(width: 6.w),
-            _GoalChip(label: g.$1, icon: g.$2, done: g.$3, locked: g.$4),
-          ],
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (int i = 0; i < goals.length; i++) ...[
+                      if (i > 0) SizedBox(width: 6.w),
+                      _GoalChip(
+                        label: goals[i].$1,
+                        icon: goals[i].$2,
+                        done: goals[i].$3,
+                        locked: goals[i].$4,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -80,25 +81,25 @@ class _TransformationWeeklyCheckInScreenState
     final latestWeight = (homeProvider?.userData['weight'] as num?)?.toDouble() ??
         state?.startingWeight;
     if (latestWeight != null) {
-      _weightController.text = latestWeight.toStringAsFixed(1);
+      _weightController.text = _weightInput(latestWeight);
     }
 
     // Prefill measurements if available
     final userData = homeProvider?.userData ?? {};
     if (userData['waist'] != null) {
-      _waistController.text = userData['waist'].toString();
+      _waistController.text = _lengthInput(userData['waist']);
     }
     if (userData['chest'] != null) {
-      _chestController.text = userData['chest'].toString();
+      _chestController.text = _lengthInput(userData['chest']);
     }
     if (userData['biceps'] != null) {
-      _armsController.text = userData['biceps'].toString();
+      _armsController.text = _lengthInput(userData['biceps']);
     }
     if (userData['hips'] != null) {
-      _hipsController.text = userData['hips'].toString();
+      _hipsController.text = _lengthInput(userData['hips']);
     }
     if (userData['thigh'] != null) {
-      _thighsController.text = userData['thigh'].toString();
+      _thighsController.text = _lengthInput(userData['thigh']);
     }
 
     // If check-in already recorded for this week, prefill its values
@@ -108,29 +109,37 @@ class _TransformationWeeklyCheckInScreenState
           .toList();
       if (existingCheckIn.isNotEmpty) {
         final c = existingCheckIn.first;
-        if (c.weight != null) _weightController.text = c.weight!.toStringAsFixed(1);
+        if (c.weight != null) _weightController.text = _weightInput(c.weight!);
         if (c.notes != null) _notesController.text = c.notes!;
         if (c.fatigueLevel != null) _fatigueLevel = c.fatigueLevel!;
         if (c.measurements.containsKey('waist')) {
-          _waistController.text = c.measurements['waist']!.toString();
+          _waistController.text = _lengthInput(c.measurements['waist']!);
         }
         if (c.measurements.containsKey('chest')) {
-          _chestController.text = c.measurements['chest']!.toString();
+          _chestController.text = _lengthInput(c.measurements['chest']!);
         }
         if (c.measurements.containsKey('biceps')) {
-          _armsController.text = c.measurements['biceps']!.toString();
+          _armsController.text = _lengthInput(c.measurements['biceps']!);
         }
         if (c.measurements.containsKey('hips')) {
-          _hipsController.text = c.measurements['hips']!.toString();
+          _hipsController.text = _lengthInput(c.measurements['hips']!);
         }
         if (c.measurements.containsKey('thigh')) {
-          _thighsController.text = c.measurements['thigh']!.toString();
+          _thighsController.text = _lengthInput(c.measurements['thigh']!);
         }
       }
     }
 
     setState(() {});
   }
+
+  /// A stored kg value as input text (1 decimal in kg, as before).
+  String _weightInput(double kg) =>
+      Units.imperial ? Units.inputText(kg) : kg.toStringAsFixed(1);
+
+  /// A stored cm measurement as input text in the user's unit.
+  String _lengthInput(dynamic cm) =>
+      Units.imperial && cm is num ? Units.lengthInputText(cm.toDouble()) : cm.toString();
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +167,7 @@ class _TransformationWeeklyCheckInScreenState
         ? (completedThisWeek / scheduledDaysInWeek * 100).toInt()
         : 0;
 
-    final currentWeightInput = double.tryParse(_weightController.text);
+    final currentWeightInput = Units.parseToKg(_weightController.text);
     final startingWeight = state.startingWeight;
     final weightDelta = (currentWeightInput != null && startingWeight != null)
         ? currentWeightInput - startingWeight
@@ -247,7 +256,7 @@ class _TransformationWeeklyCheckInScreenState
 
             // 2. Weight Entry & Delta
             Text(
-              'Current Weight (kg)',
+              'Current Weight (${Units.label})',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 14.sp,
@@ -276,8 +285,8 @@ class _TransformationWeeklyCheckInScreenState
                     decoration: InputDecoration(
                       filled: true,
                       fillColor: ColorManager.surface,
-                      hintText: 'e.g. 74.5',
-                      suffixText: 'kg',
+                      hintText: Units.imperial ? 'e.g. 165' : 'e.g. 74.5',
+                      suffixText: Units.label,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12.r),
                         borderSide: BorderSide(color: ColorManager.divider),
@@ -307,7 +316,7 @@ class _TransformationWeeklyCheckInScreenState
                         ),
                         SizedBox(height: 2.h),
                         Text(
-                          '${weightDelta > 0 ? '+' : ''}${weightDelta.toStringAsFixed(1)} kg',
+                          Units.deltaText(weightDelta),
                           style: TextStyle(
                             color: weightDelta <= 0
                                 ? ColorManager.successText
@@ -329,7 +338,7 @@ class _TransformationWeeklyCheckInScreenState
               children: [
                 Expanded(
                   child: Text(
-                    'Body Measurements (Optional, cm)',
+                    'Body Measurements (Optional, ${Units.lengthLabel})',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 14.sp,
@@ -530,28 +539,23 @@ class _TransformationWeeklyCheckInScreenState
 
       if (state == null) return;
 
-      final currentWeight = double.tryParse(_weightController.text);
+      final currentWeight = Units.parseToKg(_weightController.text);
       final startingWeight = state.startingWeight ?? currentWeight;
       final weightChange = (currentWeight != null && startingWeight != null)
           ? currentWeight - startingWeight
           : null;
 
       final measurements = <String, double>{};
-      if (double.tryParse(_waistController.text) != null) {
-        measurements['waist'] = double.parse(_waistController.text);
-      }
-      if (double.tryParse(_chestController.text) != null) {
-        measurements['chest'] = double.parse(_chestController.text);
-      }
-      if (double.tryParse(_armsController.text) != null) {
-        measurements['biceps'] = double.parse(_armsController.text);
-      }
-      if (double.tryParse(_hipsController.text) != null) {
-        measurements['hips'] = double.parse(_hipsController.text);
-      }
-      if (double.tryParse(_thighsController.text) != null) {
-        measurements['thigh'] = double.parse(_thighsController.text);
-      }
+      final waistCm = Units.parseLengthToCm(_waistController.text);
+      if (waistCm != null) measurements['waist'] = waistCm;
+      final chestCm = Units.parseLengthToCm(_chestController.text);
+      if (chestCm != null) measurements['chest'] = chestCm;
+      final bicepsCm = Units.parseLengthToCm(_armsController.text);
+      if (bicepsCm != null) measurements['biceps'] = bicepsCm;
+      final hipsCm = Units.parseLengthToCm(_hipsController.text);
+      if (hipsCm != null) measurements['hips'] = hipsCm;
+      final thighCm = Units.parseLengthToCm(_thighsController.text);
+      if (thighCm != null) measurements['thigh'] = thighCm;
 
       // Compute weekly workouts
       final weekStartDay = (_targetWeek - 1) * 7 + 1;

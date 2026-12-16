@@ -190,7 +190,7 @@ class UpdateService {
     updateReadyNotifier.value = true;
     if (_isWorkoutSessionActive) {
       if (kDebugMode) {
-        print('Workout session is active; deferring flexible update restart prompt.');
+        debugPrint('Workout session is active; deferring flexible update restart prompt.');
       }
       return;
     }
@@ -276,7 +276,7 @@ class UpdateService {
       );
     } catch (e) {
       if (kDebugMode) {
-        print('Failed to save update configuration to cache: $e');
+        debugPrint('Failed to save update configuration to cache: $e');
       }
     }
   }
@@ -292,7 +292,7 @@ class UpdateService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Failed to read cached update configuration: $e');
+        debugPrint('Failed to read cached update configuration: $e');
       }
     }
     return null;
@@ -324,7 +324,7 @@ class UpdateService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Firestore update config fetch failed: $e');
+        debugPrint('Firestore update config fetch failed: $e');
       }
       rethrow;
     }
@@ -341,14 +341,14 @@ class UpdateService {
       final cached = await getCachedConfig();
       if (cached != null) {
         if (kDebugMode) {
-          print('Using cached remote update configuration');
+          debugPrint('Using cached remote update configuration');
         }
         return cached;
       }
 
       // 2. Fallback to hardcoded local minimum safeguard
       if (kDebugMode) {
-        print('No cached update config found; using local hardcoded safeguard');
+        debugPrint('No cached update config found; using local hardcoded safeguard');
       }
       return RemoteUpdateConfig(
         latestVersion: AppUpdateConfig.defaultMinimumRequiredVersion,
@@ -462,7 +462,7 @@ class UpdateService {
       final bool isAndroid = _customIsAndroid ?? (!kIsWeb && Platform.isAndroid);
 
       if (kDebugMode) {
-        print('Current App Version: $currentVersion (Build $currentBuildNumber)');
+        debugPrint('Current App Version: $currentVersion (Build $currentBuildNumber)');
       }
 
       // 2. Fetch remote update configuration (with cache and safeguard fallback)
@@ -487,12 +487,12 @@ class UpdateService {
             playStoreFlexibleAllowed = playInfo.flexibleUpdateAllowed;
             playStoreVersionCode = playInfo.availableVersionCode;
             if (kDebugMode) {
-              print('Google Play In-App Update detected: versionCode=$playStoreVersionCode, immediate=$playStoreImmediateAllowed, flexible=$playStoreFlexibleAllowed');
+              debugPrint('Google Play In-App Update detected: versionCode=$playStoreVersionCode, immediate=$playStoreImmediateAllowed, flexible=$playStoreFlexibleAllowed');
             }
           }
         } catch (e) {
           if (kDebugMode) {
-            print('Google Play In-App Update check skipped or failed: $e');
+            debugPrint('Google Play In-App Update check skipped or failed: $e');
           }
         }
       }
@@ -569,7 +569,7 @@ class UpdateService {
               : 'A new version of Gym Buddy is available on Google Play with new workouts, features, and improvements.');
 
       if (kDebugMode) {
-        print('Update Check Result -> hasUpdate: $hasUpdate, isForceUpdate: $isForceUpdate (latest=${config.latestVersion}, min=${config.minRequiredVersion}, force=${config.forceUpdate}, playStoreHasUpdate=$playStoreHasUpdate)');
+        debugPrint('Update Check Result -> hasUpdate: $hasUpdate, isForceUpdate: $isForceUpdate (latest=${config.latestVersion}, min=${config.minRequiredVersion}, force=${config.forceUpdate}, playStoreHasUpdate=$playStoreHasUpdate)');
       }
 
       return AppUpdateInfo(
@@ -587,7 +587,7 @@ class UpdateService {
       );
     } catch (e) {
       if (kDebugMode) {
-        print('Error in checkForUpdates: $e');
+        debugPrint('Error in checkForUpdates: $e');
       }
       final isAndroid = _customIsAndroid ?? (!kIsWeb && Platform.isAndroid);
       return AppUpdateInfo(
@@ -606,7 +606,7 @@ class UpdateService {
   }) async {
     if (_isImmediateUpdateInProgress) {
       if (kDebugMode) {
-        print('Native immediate update is already in progress, skipping duplicate call.');
+        debugPrint('Native immediate update is already in progress, skipping duplicate call.');
       }
       return play.AppUpdateResult.inAppUpdateFailed;
     }
@@ -626,7 +626,7 @@ class UpdateService {
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('Google Play native immediate update failed or unavailable: $e');
+        debugPrint('Google Play native immediate update failed or unavailable: $e');
       }
       if (fallbackUrl != null && fallbackUrl.isNotEmpty) {
         await openStore(customUrl: fallbackUrl);
@@ -646,7 +646,7 @@ class UpdateService {
   }) async {
     if (_isFlexibleUpdateInProgress) {
       if (kDebugMode) {
-        print('Native flexible update is already in progress, skipping duplicate call.');
+        debugPrint('Native flexible update is already in progress, skipping duplicate call.');
       }
       return play.AppUpdateResult.inAppUpdateFailed;
     }
@@ -677,7 +677,7 @@ class UpdateService {
       return result;
     } catch (e) {
       if (kDebugMode) {
-        print('Google Play native flexible update failed or unavailable: $e');
+        debugPrint('Google Play native flexible update failed or unavailable: $e');
       }
       return play.AppUpdateResult.inAppUpdateFailed;
     } finally {
@@ -689,7 +689,7 @@ class UpdateService {
   Future<bool> completeNativeFlexibleUpdate() async {
     if (_isFlexibleCompletionInProgress) {
       if (kDebugMode) {
-        print('Native flexible update completion already in progress, ignoring duplicate call.');
+        debugPrint('Native flexible update completion already in progress, ignoring duplicate call.');
       }
       return false;
     }
@@ -707,7 +707,7 @@ class UpdateService {
       return true;
     } catch (e) {
       if (kDebugMode) {
-        print('Error completing native flexible update: $e');
+        debugPrint('Error completing native flexible update: $e');
       }
       return false;
     } finally {
@@ -753,13 +753,13 @@ class UpdateService {
           }
         }
         if (kDebugMode) {
-          print('iOS update URL not configured or invalid Google Play URL: $customUrl');
+          debugPrint('iOS update URL not configured or invalid Google Play URL: $customUrl');
         }
         return false;
       }
     } catch (e) {
       if (kDebugMode) {
-        print('Error launching store: $e');
+        debugPrint('Error launching store: $e');
       }
       return false;
     }

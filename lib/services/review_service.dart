@@ -30,11 +30,11 @@ class ReviewService {
       await prefs.setInt(_keyLaunchCount, currentLaunches);
 
       if (kDebugMode) {
-        print('ReviewService: App Launch Count incremented to $currentLaunches');
+        debugPrint('ReviewService: App Launch Count incremented to $currentLaunches');
       }
     } catch (e) {
       if (kDebugMode) {
-        print('ReviewService: Error incrementing launches: $e');
+        debugPrint('ReviewService: Error incrementing launches: $e');
       }
     }
   }
@@ -52,13 +52,13 @@ class ReviewService {
       await prefs.setInt(_keyWorkoutCount, currentWorkouts);
 
       if (kDebugMode) {
-        print('ReviewService: Workouts Logged Count incremented to $currentWorkouts');
+        debugPrint('ReviewService: Workouts Logged Count incremented to $currentWorkouts');
       }
 
       return await _isEligibleForPrompt();
     } catch (e) {
       if (kDebugMode) {
-        print('ReviewService: Error incrementing workouts: $e');
+        debugPrint('ReviewService: Error incrementing workouts: $e');
       }
       return false;
     }
@@ -86,11 +86,11 @@ class ReviewService {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(_keyHasPrompted, true);
       if (kDebugMode) {
-        print('ReviewService: Gated review marked as prompted.');
+        debugPrint('ReviewService: Gated review marked as prompted.');
       }
     } catch (e) {
       if (kDebugMode) {
-        print('ReviewService: Error marking as prompted: $e');
+        debugPrint('ReviewService: Error marking as prompted: $e');
       }
     }
   }
@@ -102,12 +102,12 @@ class ReviewService {
       if (isAvailable) {
         await _inAppReview.requestReview();
         if (kDebugMode) {
-          print('ReviewService: Native In-App Review Prompt triggered successfully.');
+          debugPrint('ReviewService: Native In-App Review Prompt triggered successfully.');
         }
       }
     } catch (e) {
       if (kDebugMode) {
-        print('ReviewService: Error during native review request: $e');
+        debugPrint('ReviewService: Error during native review request: $e');
       }
     }
   }
@@ -123,7 +123,7 @@ class ReviewService {
       }
     } catch (e) {
       if (kDebugMode) {
-        print('ReviewService: Error opening store listing: $e');
+        debugPrint('ReviewService: Error opening store listing: $e');
       }
     }
   }

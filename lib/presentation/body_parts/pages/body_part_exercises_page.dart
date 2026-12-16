@@ -4,6 +4,7 @@ import 'package:fitness_app/widgets/exercise_video_player.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/presentation/widgets/interactive_exercise_detail.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
+import 'package:fitness_app/presentation/interstitial_ads/exercise_browse_ads.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -78,8 +79,10 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
   @override
   Widget build(BuildContext context) {
     final filteredExercises = _filteredExercises;
-    return Scaffold(
+    return ExerciseBrowseExit(
+      child: Scaffold(
       backgroundColor: ColorManager.background,
+      bottomNavigationBar: const ExerciseBrowseBanner(),
       body: CustomScrollView(
         slivers: [
           // Plain app bar: one title, no decoration.
@@ -129,6 +132,7 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
               ),
             ),
         ],
+      ),
       ),
     );
   }
@@ -697,6 +701,7 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
   }
 
   void _showExerciseDetails(BuildContext context, Exercise exercise) {
+    noteExerciseViewed(context);
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,

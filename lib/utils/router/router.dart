@@ -35,6 +35,8 @@ import 'package:fitness_app/presentation/consumption/pages/new_meal_page.dart';
 import 'package:fitness_app/presentation/diet_nutrition/bulking_diet.dart';
 import 'package:fitness_app/presentation/diet_nutrition/cutting_diet/cutting_diet.dart';
 import 'package:fitness_app/presentation/diet_nutrition/diet_main.dart';
+import 'package:fitness_app/presentation/diet_nutrition/meals_today_screen.dart';
+import 'package:fitness_app/presentation/workouts/pages/choose_plan_screen.dart';
 import 'package:fitness_app/presentation/diet_nutrition/maintain_diet/maintain_diet.dart';
 import 'package:fitness_app/presentation/email_verification/email_verify.dart';
 import 'package:fitness_app/presentation/main/pages/main_page.dart';
@@ -83,6 +85,12 @@ class Routes {
   static const String changeEmailRoute = '/changeEmail';
   static const String deleteAccRoute = '/deleteAcc';
   static const String newMealRoute = '/newMeal';
+
+  /// The one place to pick a workout plan (starter, builder, split, programme).
+  static const String choosePlanRoute = '/choosePlan';
+
+  /// The one place for today's food (Pro): totals, today's plan, food log.
+  static const String mealsTodayRoute = '/mealsToday';
   static const String addDataRoute = '/addData';
   static const String planReadyRoute = '/planReady';
   static const String onboardingPaywallRoute = '/onboardingPaywall';
@@ -357,6 +365,16 @@ final GoRouter router = GoRouter(
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey, NewMealPage())),
+    GoRoute(
+        path: Routes.choosePlanRoute,
+        pageBuilder: (context, state) =>
+            PageTransitions.buildPageWithSlideTransition(
+                state.pageKey, const ChoosePlanScreen())),
+    GoRoute(
+        path: Routes.mealsTodayRoute,
+        pageBuilder: (context, state) =>
+            PageTransitions.buildPageWithSlideTransition(
+                state.pageKey, const MealsTodayScreen())),
     GoRoute(
         path: Routes.addDataRoute,
         pageBuilder: (context, state) =>

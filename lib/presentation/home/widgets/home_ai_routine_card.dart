@@ -330,7 +330,8 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
                 ),
               ),
               ElevatedButton.icon(
-                onPressed: () => context.push(Routes.workoutGeneratorRoute),
+                // Re-plan: starter, builder, splits or a programme.
+                onPressed: () => context.push(Routes.choosePlanRoute),
                 icon: Icon(Icons.refresh_rounded, size: 13.sp, color: ColorManager.onMint),
                 label: Text(
                   'Re-plan',
@@ -620,7 +621,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
                       Icon(
                         isCompleted ? Icons.check_circle_rounded : Icons.flash_on_rounded,
                         size: 11.sp,
-                        color: isCompleted ? ColorManager.successText : Colors.white,
+                        color: isCompleted ? const Color(0xFF6EE7B7) : Colors.white,
                       ),
                       SizedBox(width: 4.w),
                       Flexible(
@@ -647,13 +648,13 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
                   child: Text(
                     'Today: $restDayName Rest',
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.blueAccent.shade100, fontSize: 12.sp, fontWeight: FontWeight.w600),
+                    style: TextStyle(color: const Color(0xFFBFDBFE), fontSize: 12.sp, fontWeight: FontWeight.w600),
                   ),
                 )
               else
                 Flexible(
                   child: Text(
-                    '${workouts.length} Exercises · ~45 min',
+                    '${workouts.length} exercises · about 45 min',
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: Colors.white60, fontSize: 12.sp),
                   ),
@@ -675,7 +676,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
               Text(
                 isCompleted
                     ? 'All ${workouts.length} exercises logged. Streak extended! 🔥'
-                    : 'Scheduled full session with animated rest timers & set logs.',
+                    : 'Your exercises for today, with rest timers and set tracking.',
                 style: TextStyle(color: Colors.white70, fontSize: 12.sp),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
@@ -755,13 +756,13 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
                 child: Row(
                   children: [
                     Icon(Icons.history_toggle_off_rounded,
-                        color: ColorManager.warningText, size: 14.sp),
+                        color: const Color(0xFFFDE68A), size: 14.sp),
                     SizedBox(width: 5.w),
                     Expanded(
                       child: Text(
                         'Missed $missedDayName? Tap to resume missed workout',
                         style: TextStyle(
-                          color: Colors.amber.shade200,
+                          color: const Color(0xFFFDE68A),
                           fontSize: 12.sp,
                           fontWeight: FontWeight.w600,
                         ),
@@ -770,7 +771,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
                       ),
                     ),
                     Icon(Icons.chevron_right_rounded,
-                        color: ColorManager.warningText, size: 14.sp),
+                        color: const Color(0xFFFDE68A), size: 14.sp),
                   ],
                 ),
               ),
@@ -803,7 +804,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
               label: Text(
                 isCompleted
                     ? 'Repeat $dayName Workout'
-                    : (isNextUp ? 'Start $dayName Workout Early' : 'Start Workout Session'),
+                    : (isNextUp ? 'Start $dayName Workout Early' : "Start today's workout"),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 12.sp,

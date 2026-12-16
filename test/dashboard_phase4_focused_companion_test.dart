@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:fitness_app/presentation/home/widgets/mini_challenge_cards.dart';
 import 'package:fitness_app/data/transformation_plans_data.dart';
 import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/presentation/consumption/providers/consumption_provider.dart';
@@ -312,6 +313,11 @@ Widget _buildOptionATestDashboard({
                 const Scaffold(body: Text('Workout Generator Screen')),
           ),
           GoRoute(
+            path: Routes.choosePlanRoute,
+            builder: (context, state) =>
+                const Scaffold(body: Text('Choose Plan Screen')),
+          ),
+          GoRoute(
             path: Routes.premiumScreen,
             builder: (context, state) =>
                 const Scaffold(body: Text('Premium Screen')),
@@ -350,6 +356,10 @@ Widget _buildOptionATestDashboard({
             path: Routes.dietRoute,
             builder: (context, state) =>
                 const Scaffold(body: Text('Diet Screen')),
+          ),
+          GoRoute(
+            path: Routes.mealsTodayRoute,
+            builder: (context, state) => const Scaffold(body: Text('Meals Today Screen')),
           ),
           GoRoute(
             path: Routes.transformationNutritionRoute,
@@ -775,7 +785,8 @@ void main() {
       await tester.tap(find.text('Log Meal'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Diet Screen'), findsOneWidget);
+      // Pro users land on the single "Meals today" screen.
+      expect(find.text('Meals Today Screen'), findsOneWidget);
 
       // 3. AI Plan Action
       await tester.pumpWidget(_buildOptionATestDashboard(
@@ -789,11 +800,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Plan Builder'), findsOneWidget);
-      await tester.tap(find.text('Plan Builder'));
+      expect(find.text('Workout plans'), findsOneWidget);
+      await tester.tap(find.text('Workout plans'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Workout Generator Screen'), findsOneWidget);
+      expect(find.text('Choose Plan Screen'), findsOneWidget);
 
       // 4. Log Lift Action
       expect(find.text('Log past workout'), findsOneWidget);
@@ -858,7 +869,8 @@ void main() {
       await tester.tap(find.byKey(const Key('snapshot_calorie_card')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Diet Screen'), findsOneWidget);
+      // Pro users land on the single "Meals today" screen.
+      expect(find.text('Meals Today Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -907,7 +919,8 @@ void main() {
       await tester.tap(find.byKey(const Key('snapshot_calorie_card')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Diet Screen'), findsOneWidget);
+      // Pro users land on the single "Meals today" screen.
+      expect(find.text('Meals Today Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -1014,7 +1027,8 @@ void main() {
       await tester.tap(find.byKey(const Key('snapshot_calorie_card')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Diet Screen'), findsOneWidget);
+      // Pro users land on the single "Meals today" screen.
+      expect(find.text('Meals Today Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -1103,7 +1117,7 @@ void main() {
     // -------------------------------------------------------------------------
     // Test 10: Legacy challenge destinations remain accessible
     // -------------------------------------------------------------------------
-    testWidgets('10. Discovery Shelf renders Six-Pack Challenge and Exercise of the Week',
+    testWidgets('10. Discovery Shelf shows the goal programmes, not Six-Pack or Weekly Technique',
         (tester) async {
       _configureTestViewport(tester, width: 390);
 
@@ -1138,16 +1152,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Six-Pack Challenge card
-      final carouselBoxes = find.byType(CarouselHomeBox);
-      expect(carouselBoxes, findsWidgets);
-      // Recommended programme leads the shelf, so bring the Six-Pack into view
-      await tester.ensureVisible(carouselBoxes.first);
-      await tester.pumpAndSettle();
-      await tester.tap(carouselBoxes.first);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Six Pack Challenge Screen'), findsOneWidget);
+      // Programme cards lead; Six-Pack (not started) and Weekly Technique
+      // are no longer on Home.
+      expect(find.byType(CarouselHomeBox), findsWidgets);
+      expect(find.byType(SixPackChallengeCard), findsNothing);
+      expect(find.byType(ExerciseOfWeekCard), findsNothing);
     });
 
     // -------------------------------------------------------------------------

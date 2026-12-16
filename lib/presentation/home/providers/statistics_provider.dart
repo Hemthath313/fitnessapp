@@ -889,7 +889,7 @@ class StatisticsProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print('Error loading streak data: $e');
+      debugPrint('Error loading streak data: $e');
     }
   }
 
@@ -980,7 +980,7 @@ class StatisticsProvider with ChangeNotifier {
 
       notifyListeners();
     } catch (e) {
-      print('Error updating streak: $e');
+      debugPrint('Error updating streak: $e');
     }
   }
 
@@ -999,7 +999,7 @@ class StatisticsProvider with ChangeNotifier {
       try {
         await task();
       } catch (e) {
-        print('Post-workout task "$label" failed: $e');
+        debugPrint('Post-workout task "$label" failed: $e');
       }
     }
 
@@ -1065,7 +1065,7 @@ class StatisticsProvider with ChangeNotifier {
           return await query.get();
         } catch (e) {
           anyReadFailed = true;
-          print('Error fetching $label: $e');
+          debugPrint('Error fetching $label: $e');
           return null;
         }
       }
@@ -1150,7 +1150,7 @@ class StatisticsProvider with ChangeNotifier {
             await prefs.setInt('weekly_target_count', _dynamicWeeklyTarget);
           }
         } catch (e) {
-          print('Error syncing scheduled workout days: $e');
+          debugPrint('Error syncing scheduled workout days: $e');
         }
       }
 
@@ -1165,7 +1165,7 @@ class StatisticsProvider with ChangeNotifier {
       _completedWorkoutDates = sorted;
       notifyListeners();
     } catch (e) {
-      print('Error fetching completed workout dates: $e');
+      debugPrint('Error fetching completed workout dates: $e');
     }
   }
 
@@ -1193,7 +1193,7 @@ class StatisticsProvider with ChangeNotifier {
           });
         }
       } catch (e) {
-        print('Error saving achievements: $e');
+        debugPrint('Error saving achievements: $e');
       }
     }
   }
@@ -1256,7 +1256,7 @@ class StatisticsProvider with ChangeNotifier {
         'water': totalWater / 7, // Average per day
       };
     } catch (e) {
-      print('Error getting weekly stats: $e');
+      debugPrint('Error getting weekly stats: $e');
       return {'workouts': 0, 'calories': 0, 'water': 0};
     }
   }
