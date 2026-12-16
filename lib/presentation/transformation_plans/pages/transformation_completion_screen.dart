@@ -573,7 +573,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   color: ColorManager.success.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('🎓', style: TextStyle(fontSize: 20.sp)),
+                child: Icon(Icons.school_rounded, color: ColorManager.successText, size: 20.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -686,7 +686,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   color: ColorManager.accent.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('🏆', style: TextStyle(fontSize: 20.sp)),
+                child: Icon(Icons.emoji_events_rounded, color: ColorManager.warningText, size: 20.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -799,7 +799,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   color: ColorManager.info.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('⚡', style: TextStyle(fontSize: 20.sp)),
+                child: Icon(Icons.bolt_rounded, color: ColorManager.infoText, size: 20.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -912,7 +912,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   color: ColorManager.violet.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('🏆', style: TextStyle(fontSize: 20.sp)),
+                child: Icon(Icons.emoji_events_rounded, color: ColorManager.violet, size: 20.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -1023,12 +1023,15 @@ class TransformationCompletionScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Text(
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8.w,
+              runSpacing: 6.h,
+              children: [
+                Text(
                   title,
                   style: TextStyle(
                     color: ColorManager.textPrimary,
@@ -1036,24 +1039,23 @@ class TransformationCompletionScreen extends StatelessWidget {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-              ),
-              SizedBox(width: 8.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: optionColor.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-                child: Text(
-                  tag,
-                  style: TextStyle(
-                    color: optionColor,
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.w600,
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
+                  decoration: BoxDecoration(
+                    color: optionColor.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(6.r),
+                  ),
+                  child: Text(
+                    tag,
+                    style: TextStyle(
+                      color: optionColor,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           SizedBox(height: 4.h),
           Text(

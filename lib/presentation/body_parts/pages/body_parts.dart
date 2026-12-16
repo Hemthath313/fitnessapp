@@ -259,15 +259,19 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                                           const SizedBox(height: 2),
                                           Row(
                                             children: [
-                                              Text(
-                                                'View exercises',
-                                                style: TextStyle(
-                                                  color: ColorManager.textSecondary,
-                                                  fontSize: 12.sp,
-                                                  fontWeight: FontWeight.w500,
+                                              Expanded(
+                                                child: Text(
+                                                  'View exercises',
+                                                  maxLines: 1,
+                                                  overflow: TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    color: ColorManager.textSecondary,
+                                                    fontSize: 12.sp,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
                                                 ),
                                               ),
-                                              const Spacer(),
+                                              SizedBox(width: 4.w),
                                               Container(
                                                 padding: const EdgeInsets.all(4),
                                                 decoration: BoxDecoration(
@@ -488,12 +492,16 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          'Filter Exercises',
-                          style: TextStyle(
-                            color: ColorManager.textPrimary,
-                            fontSize: 18.sp,
-                            fontWeight: FontWeight.bold,
+                        Expanded(
+                          child: Text(
+                            'Filter Exercises',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: ColorManager.textPrimary,
+                              fontSize: 18.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ),
                         TextButton(

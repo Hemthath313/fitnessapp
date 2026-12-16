@@ -1,4 +1,3 @@
-import 'package:fitness_app/data/exercise_data.dart';
 import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
@@ -474,47 +473,54 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
               textColor = ColorManager.textPrimary;
             }
 
-            return InkWell(
-              onTap: () {
-                if (dayToCardIndex.containsKey(day)) {
-                  _pageController.animateToPage(
-                    dayToCardIndex[day]!,
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeInOut,
-                  );
-                }
-              },
-              borderRadius: BorderRadius.circular(8.r),
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 4.h),
-                decoration: BoxDecoration(
-                  color: bgColor,
-                  borderRadius: BorderRadius.circular(8.r),
-                  border: border,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      dayShort,
-                      style: TextStyle(
-                        color: textColor,
-                        fontSize: 12.sp,
-                        fontWeight: isToday || isNext || hasWorkout || isDayDone ? FontWeight.bold : FontWeight.w500,
+            return Expanded(
+              child: InkWell(
+                onTap: () {
+                  if (dayToCardIndex.containsKey(day)) {
+                    _pageController.animateToPage(
+                      dayToCardIndex[day]!,
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeInOut,
+                    );
+                  }
+                },
+                borderRadius: BorderRadius.circular(8.r),
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: border,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          dayShort,
+                          style: TextStyle(
+                            color: textColor,
+                            fontSize: 12.sp,
+                            fontWeight: isToday || isNext || hasWorkout || isDayDone ? FontWeight.bold : FontWeight.w500,
+                          ),
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 2.h),
-                    if (isToday && !hasWorkout)
-                      Text('REST', style: TextStyle(color: ColorManager.infoText, fontSize: 12.sp, fontWeight: FontWeight.bold))
-                    else if (isDayDone)
-                      Text('DONE', style: TextStyle(color: ColorManager.successText, fontSize: 12.sp, fontWeight: FontWeight.bold))
-                    else if (isNext)
-                      Text('NEXT', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold))
-                    else if (hasWorkout)
-                      Text('${grouped[day]!.length}ex', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp))
-                    else
-                      Text('—', style: TextStyle(color: ColorManager.textDisabled, fontSize: 12.sp)),
-                  ],
+                      SizedBox(height: 2.h),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: isToday && !hasWorkout
+                            ? Text('REST', style: TextStyle(color: ColorManager.infoText, fontSize: 12.sp, fontWeight: FontWeight.bold))
+                            : isDayDone
+                                ? Text('DONE', style: TextStyle(color: ColorManager.successText, fontSize: 12.sp, fontWeight: FontWeight.bold))
+                                : isNext
+                                    ? Text('NEXT', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold))
+                                    : hasWorkout
+                                        ? Text('${grouped[day]!.length}ex', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp))
+                                        : Text('—', style: TextStyle(color: ColorManager.textDisabled, fontSize: 12.sp)),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             );
@@ -675,7 +681,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
               SizedBox(height: 2.h),
               Text(
                 isCompleted
-                    ? 'All ${workouts.length} exercises logged. Streak extended! 🔥'
+                    ? 'All ${workouts.length} exercises logged. Streak extended!'
                     : 'Your exercises for today, with rest timers and set tracking.',
                 style: TextStyle(color: Colors.white70, fontSize: 12.sp),
                 maxLines: 1,

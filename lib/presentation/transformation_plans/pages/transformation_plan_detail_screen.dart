@@ -682,7 +682,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                 Text('⚡', style: TextStyle(fontSize: 18.sp)),
+                Icon(Icons.bolt_rounded, color: primaryColor, size: 20.sp),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Column(
@@ -863,7 +863,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                 Text('🥩', style: TextStyle(fontSize: 18.sp)),
+                Icon(Icons.restaurant_rounded, color: ColorManager.calorieText, size: 20.sp),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Column(
@@ -911,7 +911,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                 Text('📈', style: TextStyle(fontSize: 18.sp)),
+                Icon(Icons.trending_up_rounded, color: ColorManager.successText, size: 20.sp),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Column(
@@ -1092,7 +1092,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                 Text('🏆', style: TextStyle(fontSize: 18.sp)),
+                Icon(Icons.emoji_events_rounded, color: ColorManager.warningText, size: 20.sp),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Column(
@@ -1140,7 +1140,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                 Text('📋', style: TextStyle(fontSize: 18.sp)),
+                Icon(Icons.fact_check_rounded, color: primaryColor, size: 20.sp),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Column(

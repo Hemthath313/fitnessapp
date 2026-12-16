@@ -69,7 +69,7 @@ class CarouselHomeBox extends StatelessWidget {
                 Flexible(child: HeroBadge(text: badge.toUpperCase())),
               ],
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 6.h),
             Padding(
               padding: EdgeInsets.only(right: GradientHeroCard.textInset),
               child: Text(
@@ -79,18 +79,18 @@ class CarouselHomeBox extends StatelessWidget {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: AppCardSize.heroTitleSize,
-                  height: 1.2,
+                  height: 1.15,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
             if (subtitle != null) ...[
-              SizedBox(height: 6.h),
+              SizedBox(height: 4.h),
               Padding(
                 padding: EdgeInsets.only(right: GradientHeroCard.textInset),
                 child: Text(
                   subtitle!,
-                  maxLines: 2,
+                  maxLines: progress != null ? 1 : 2,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.88),
@@ -100,7 +100,7 @@ class CarouselHomeBox extends StatelessWidget {
               ),
             ],
             if (progress != null) ...[
-              SizedBox(height: 8.h),
+              SizedBox(height: 6.h),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4.r),
                 child: LinearProgressIndicator(

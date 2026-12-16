@@ -246,38 +246,49 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Top Date and Status Badge Row
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Row(
-                  children: [
-                    Icon(Icons.calendar_today_rounded, size: 14.sp, color: ColorManager.textTertiary),
-                    SizedBox(width: 6.w),
-                    Text(
-                      DateFormat('EEEE, MMM d, yyyy • h:mm a').format(sessionDate),
-                      style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8.w,
+                runSpacing: 6.h,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.calendar_today_rounded, size: 14.sp, color: ColorManager.textTertiary),
+                      SizedBox(width: 6.w),
+                      Flexible(
+                        child: Text(
+                          DateFormat('EEEE, MMM d, yyyy • h:mm a').format(sessionDate),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                    decoration: BoxDecoration(
+                      color: isPartial ? ColorManager.warning.withValues(alpha: 0.15) : ColorManager.success.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(10.r),
+                      border: Border.all(
+                        color: isPartial ? ColorManager.warning.withValues(alpha: 0.4) : ColorManager.success.withValues(alpha: 0.4),
+                      ),
                     ),
-                  ],
-                ),
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: isPartial ? ColorManager.warning.withValues(alpha: 0.15) : ColorManager.success.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10.r),
-                    border: Border.all(
-                      color: isPartial ? ColorManager.warning.withValues(alpha: 0.4) : ColorManager.success.withValues(alpha: 0.4),
+                    child: Text(
+                      isPartial ? 'Partial Session' : 'Completed',
+                      style: TextStyle(
+                        color: isPartial ? ColorManager.warningText : ColorManager.successText,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    isPartial ? 'Partial Session' : 'Completed',
-                    style: TextStyle(
-                      color: isPartial ? ColorManager.warningText : ColorManager.successText,
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
             SizedBox(height: 16.h),
 
@@ -293,25 +304,31 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  _buildSummaryItem(
-                    icon: Icons.timer_outlined,
-                    label: 'Duration',
-                    value: _formatDuration(session.durationSeconds),
-                    color: ColorManager.info,
+                  Expanded(
+                    child: _buildSummaryItem(
+                      icon: Icons.timer_outlined,
+                      label: 'Duration',
+                      value: _formatDuration(session.durationSeconds),
+                      color: ColorManager.infoText,
+                    ),
                   ),
                   Container(width: 1, height: 40.h, color: ColorManager.divider),
-                  _buildSummaryItem(
-                    icon: Icons.fitness_center_rounded,
-                    label: 'Total Volume',
-                    value: '${Units.intOf(session.totalVolume)} ${Units.label}',
-                    color: ColorManager.primary,
+                  Expanded(
+                    child: _buildSummaryItem(
+                      icon: Icons.fitness_center_rounded,
+                      label: 'Total Volume',
+                      value: '${Units.intOf(session.totalVolume)} ${Units.label}',
+                      color: ColorManager.primaryText,
+                    ),
                   ),
                   Container(width: 1, height: 40.h, color: ColorManager.divider),
-                  _buildSummaryItem(
-                    icon: Icons.checklist_rounded,
-                    label: 'Exercises',
-                    value: '${session.exercises.length}',
-                    color: ColorManager.violetText,
+                  Expanded(
+                    child: _buildSummaryItem(
+                      icon: Icons.checklist_rounded,
+                      label: 'Exercises',
+                      value: '${session.exercises.length}',
+                      color: ColorManager.violetText,
+                    ),
                   ),
                 ],
               ),

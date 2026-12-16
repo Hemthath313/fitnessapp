@@ -116,6 +116,7 @@ class NextBadgeBar extends StatelessWidget {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: ColorManager.surface,
+        border: Border.all(color: ColorManager.divider, width: 1),
         boxShadow: ColorManager.cardShadow,
         borderRadius: BorderRadius.circular(AppRadius.card.r),
       ),
@@ -132,7 +133,11 @@ class NextBadgeBar extends StatelessWidget {
                 color: progress.def.color.withValues(alpha: 0.5),
               ),
             ),
-            child: Text('🔒', style: TextStyle(fontSize: 18.sp)),
+            child: Icon(
+              Icons.lock_outline_rounded,
+              color: progress.def.color,
+              size: 20.sp,
+            ),
           ),
           SizedBox(width: 12.w),
           Expanded(

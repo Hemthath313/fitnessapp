@@ -176,13 +176,25 @@ void showAchievementUnlockDialog(
                 .animate(onPlay: (c) => c.repeat(reverse: true))
                 .scaleXY(begin: 0.9, end: 1.1, duration: 800.ms),
             SizedBox(height: 16.h),
-            Text(
-              '🎉 Achievement Unlocked!',
-              style: TextStyle(
-                color: ColorManager.textSecondary,
-                fontSize: 14.sp,
-                letterSpacing: 1.2,
-              ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.emoji_events_rounded,
+                  color: achievement.color,
+                  size: 16.sp,
+                ),
+                SizedBox(width: 6.w),
+                Text(
+                  'Achievement Unlocked!',
+                  style: TextStyle(
+                    color: ColorManager.textSecondary,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 0.6,
+                  ),
+                ),
+              ],
             ),
             SizedBox(height: 8.h),
             Text(

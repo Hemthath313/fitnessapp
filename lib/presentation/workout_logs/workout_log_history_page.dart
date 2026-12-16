@@ -647,19 +647,23 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                         ),
                                         SizedBox(width: 12.w),
                                       ],
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      'Workout History',
-                                      style: TextStyle(
-                                        color: ColorManager.white,
-                                        fontSize: 24.sp,
-                                        fontWeight: FontWeight.bold,
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              'Workout History',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                color: ColorManager.white,
+                                                fontSize: 24.sp,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
                                     ],
                                   ),
                                 ),
@@ -727,8 +731,12 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                               Icon(Icons.fitness_center_rounded,
                                                   color: ColorManager.warningText, size: 18.sp),
                                               SizedBox(width: 10.w),
-                                              Text('Plate calculator',
-                                                  style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp)),
+                                              Flexible(
+                                                child: Text('Plate calculator',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp)),
+                                              ),
                                             ],
                                           ),
                                         ),
@@ -740,8 +748,12 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                               Icon(Icons.file_download_outlined,
                                                   color: ColorManager.primaryText, size: 18.sp),
                                               SizedBox(width: 10.w),
-                                              Text('Export CSV',
-                                                  style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp)),
+                                              Flexible(
+                                                child: Text('Export CSV',
+                                                    maxLines: 1,
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp)),
+                                              ),
                                               if (!subProvider.isPremium) ...[
                                                 SizedBox(width: 8.w),
                                                 Container(
@@ -1261,9 +1273,9 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
       spacing: 16.w,
       runSpacing: 6.h,
       children: [
-        item(Icons.fitness_center_rounded, ColorManager.info, '$sessions', 'sessions'),
-        item(Icons.calendar_today_rounded, ColorManager.success, '$activeDays', 'active days'),
-        item(Icons.local_fire_department_rounded, ColorManager.warning, '$streak', 'day streak'),
+        item(Icons.fitness_center_rounded, ColorManager.infoText, '$sessions', 'sessions'),
+        item(Icons.calendar_today_rounded, ColorManager.successText, '$activeDays', 'active days'),
+        item(Icons.local_fire_department_rounded, ColorManager.calorieText, '$streak', 'day streak'),
       ],
     );
   }
@@ -1309,22 +1321,30 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
         IconButton(
           key: const Key('history_week_prev'),
           tooltip: 'Previous week',
+          padding: EdgeInsets.all(6.w),
+          constraints: BoxConstraints(minWidth: 36.w, minHeight: 36.w),
           icon: Icon(Icons.chevron_left, color: ColorManager.textPrimary, size: 22.sp),
           onPressed: () => setState(
               () => _focusedDay = _focusedDay.subtract(const Duration(days: 7))),
         ),
-        Text(
-          label,
-          key: const Key('history_week_label'),
-          style: TextStyle(
-            color: ColorManager.textPrimary,
-            fontSize: 14.sp,
-            fontWeight: FontWeight.bold,
+        Flexible(
+          child: Text(
+            label,
+            key: const Key('history_week_label'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: ColorManager.textPrimary,
+              fontSize: 14.sp,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
         IconButton(
           key: const Key('history_week_next'),
           tooltip: 'Next week',
+          padding: EdgeInsets.all(6.w),
+          constraints: BoxConstraints(minWidth: 36.w, minHeight: 36.w),
           icon: Icon(
             Icons.chevron_right,
             color: isThisWeek ? ColorManager.textTertiary.withValues(alpha: 0.4) : ColorManager.textPrimary,

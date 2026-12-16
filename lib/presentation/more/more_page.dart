@@ -626,11 +626,18 @@ class _MorePageState extends State<MorePage> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    isUnlocked ? def.emoji : '🔒',
-                    style: TextStyle(fontSize: 24.sp),
-                    textAlign: TextAlign.center,
-                  ),
+                  if (isUnlocked)
+                    Text(
+                      def.emoji,
+                      style: TextStyle(fontSize: 24.sp),
+                      textAlign: TextAlign.center,
+                    )
+                  else
+                    Icon(
+                      Icons.lock_outline_rounded,
+                      color: ColorManager.textTertiary,
+                      size: 24.sp,
+                    ),
                   SizedBox(height: 4.h),
                   Text(
                     def.title,
@@ -743,8 +750,8 @@ class _MorePageState extends State<MorePage> {
               : ColorManager.surface,
           borderRadius: BorderRadius.circular(SizeManager.s16.r),
           border: Border.all(
-            color: isDangerous ? ColorManager.red : color.withValues(alpha: 0.3),
-            width: isDangerous ? 2 : 1,
+            color: isDangerous ? ColorManager.red : ColorManager.divider,
+            width: isDangerous ? 1.5 : 1,
           ),
           boxShadow: isDangerous ? null : ColorManager.cardShadow,
         ),
@@ -753,7 +760,7 @@ class _MorePageState extends State<MorePage> {
             Container(
               padding: EdgeInsets.all(SizeManager.s12.w),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.2),
+                color: color.withValues(alpha: 0.14),
                 borderRadius: BorderRadius.circular(SizeManager.s12.r),
               ),
               child: Icon(
@@ -787,9 +794,9 @@ class _MorePageState extends State<MorePage> {
               ),
             ),
             Icon(
-              Icons.arrow_forward_ios,
-              color: ColorManager.textSecondary,
-              size: SizeManager.s16.sp,
+              Icons.chevron_right_rounded,
+              color: ColorManager.textTertiary,
+              size: SizeManager.s20.sp,
             ),
           ],
         ),

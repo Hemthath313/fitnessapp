@@ -1394,20 +1394,25 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           line('Not sure what weight? Start light: the last 2 reps should '
               'feel hard, not impossible. For push-ups and other bodyweight '
               'moves, leave the weight empty.'),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                key: const Key('session_howto_terms'),
-                onPressed: () => showGymGlossary(context),
-                child: const Text('What do the words mean?'),
-              ),
-              TextButton(
-                key: const Key('session_howto_dismiss'),
-                onPressed: _dismissHowTo,
-                child: const Text('Got it'),
-              ),
-            ],
+          SizedBox(
+            width: double.infinity,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8.w,
+              runSpacing: 4.h,
+              children: [
+                TextButton(
+                  key: const Key('session_howto_terms'),
+                  onPressed: () => showGymGlossary(context),
+                  child: const Text('What do the words mean?'),
+                ),
+                TextButton(
+                  key: const Key('session_howto_dismiss'),
+                  onPressed: _dismissHowTo,
+                  child: const Text('Got it'),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -1468,7 +1473,10 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                           ],
                         ),
                         SizedBox(height: 2.h),
-                        Row(
+                        Wrap(
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8.w,
+                          runSpacing: 4.h,
                           children: [
                             Container(
                               padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
@@ -1485,14 +1493,11 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                                 ),
                               ),
                             ),
-                            SizedBox(width: 8.w),
-                            Flexible(
-                              child: Text(
-                                '${ex.completedSetsCount}/${ex.isCompleted.length} sets completed',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
-                              ),
+                            Text(
+                              '${ex.completedSetsCount}/${ex.isCompleted.length} sets completed',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                             ),
                           ],
                         ),
@@ -2438,7 +2443,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                     'Build your session as you go',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
-                      fontSize: 15.sp,
+                      fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -2576,48 +2581,54 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           children: [
             Icon(Icons.timer_outlined, color: ColorManager.primaryText, size: 20.sp),
             SizedBox(width: 8.w),
-            Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'REST TIMER',
-                  style: TextStyle(color: ColorManager.primaryText, fontSize: 11.sp, fontWeight: FontWeight.bold, letterSpacing: 0.6),
-                ),
-                Text(
-                  _formatTimer(_restSecondsRemaining),
-                  style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold),
-                ),
-              ],
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'REST TIMER',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: ColorManager.primaryText, fontSize: 11.sp, fontWeight: FontWeight.bold, letterSpacing: 0.6),
+                  ),
+                  Text(
+                    _formatTimer(_restSecondsRemaining),
+                    style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
             ),
-            const Spacer(),
             // [-30s]
             TextButton(
               onPressed: () => _adjustRestTimer(-30),
               style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                minimumSize: const Size(40, 36),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 backgroundColor: ColorManager.surfaceDark,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
               ),
               child: Text('-30s', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
             ),
-            SizedBox(width: 6.w),
+            SizedBox(width: 4.w),
             // [+30s]
             TextButton(
               onPressed: () => _adjustRestTimer(30),
               style: TextButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                minimumSize: const Size(40, 36),
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                 backgroundColor: ColorManager.surfaceDark,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
               ),
               child: Text('+30s', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
             ),
-            SizedBox(width: 6.w),
+            SizedBox(width: 4.w),
             // [Skip]
             ElevatedButton(
               onPressed: _skipRestTimer,
               style: ElevatedButton.styleFrom(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+                minimumSize: const Size(44, 36),
+                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
                 backgroundColor: ColorManager.primary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
               ),

@@ -180,6 +180,12 @@ class _HomePageAppBarWidgetState extends State<HomePageAppBarWidget> {
                       ? ColorManager.calorie.withValues(alpha: 0.14)
                       : ColorManager.chipBackground,
                   borderRadius: BorderRadius.circular(AppRadius.pill.r),
+                  border: Border.all(
+                    color: streak > 0
+                        ? ColorManager.calorie.withValues(alpha: 0.35)
+                        : ColorManager.divider,
+                    width: 1,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

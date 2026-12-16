@@ -59,6 +59,7 @@ class WeeklyActivityBars extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 14.h),
             decoration: BoxDecoration(
               color: ColorManager.surface,
+              border: Border.all(color: ColorManager.divider, width: 1),
               boxShadow: ColorManager.cardShadow,
               borderRadius: BorderRadius.circular(AppRadius.card.r),
             ),

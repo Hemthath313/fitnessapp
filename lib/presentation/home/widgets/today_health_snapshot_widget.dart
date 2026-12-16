@@ -42,8 +42,6 @@ class _TodayHealthSnapshotWidgetState extends State<TodayHealthSnapshotWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isDarkMode = Theme.of(context).brightness == Brightness.dark;
-
     return Consumer<ConsumptionProvider>(
       builder: (context, consumptionProvider, _) {
         return FutureBuilder<Map<String, dynamic>>(
@@ -150,6 +148,7 @@ class _TodayHealthSnapshotWidgetState extends State<TodayHealthSnapshotWidget> {
                                 padding: EdgeInsets.all(14.w),
                                 decoration: BoxDecoration(
                                   color: ColorManager.surface,
+                                  border: Border.all(color: ColorManager.divider, width: 1),
                                   boxShadow: ColorManager.cardShadow,
                                   borderRadius: BorderRadius.circular(AppRadius.card.r),
                                 ),
@@ -239,6 +238,20 @@ class _TodayHealthSnapshotWidgetState extends State<TodayHealthSnapshotWidget> {
                                         ),
                                       ),
                                     ),
+                                    SizedBox(height: 8.h),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(AppRadius.pill.r),
+                                      child: LinearProgressIndicator(
+                                        value: caloriePercent,
+                                        minHeight: 4.h,
+                                        backgroundColor: ColorManager.divider,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          hasTarget && remainingCalories <= 0
+                                              ? ColorManager.success
+                                              : ColorManager.calorie,
+                                        ),
+                                      ),
+                                    ),
                                   ],
                                 ),
                               ),
@@ -255,6 +268,7 @@ class _TodayHealthSnapshotWidgetState extends State<TodayHealthSnapshotWidget> {
                                 padding: EdgeInsets.all(14.w),
                                 decoration: BoxDecoration(
                                   color: ColorManager.surface,
+                                  border: Border.all(color: ColorManager.divider, width: 1),
                                   boxShadow: ColorManager.cardShadow,
                                   borderRadius: BorderRadius.circular(AppRadius.card.r),
                                 ),
@@ -352,6 +366,20 @@ class _TodayHealthSnapshotWidgetState extends State<TodayHealthSnapshotWidget> {
                                           provider: consumptionProvider,
                                         ),
                                       ],
+                                    ),
+                                    SizedBox(height: 8.h),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(AppRadius.pill.r),
+                                      child: LinearProgressIndicator(
+                                        value: waterPercent,
+                                        minHeight: 4.h,
+                                        backgroundColor: ColorManager.divider,
+                                        valueColor: AlwaysStoppedAnimation<Color>(
+                                          waterPercent >= 1.0
+                                              ? ColorManager.success
+                                              : ColorManager.water,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),

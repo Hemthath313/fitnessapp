@@ -826,20 +826,20 @@ class TransformationDailyChecklist extends StatelessWidget {
 
     String levelTitle = 'Pending check-in';
     Color levelColor = ColorManager.textSecondary;
-    String emoji = '🛏️';
+    IconData levelIcon = Icons.hotel_rounded;
 
     if (level == 'good') {
       levelTitle = 'Well Rested & Energetic';
       levelColor = ColorManager.success;
-      emoji = '⚡️';
+      levelIcon = Icons.bolt_rounded;
     } else if (level == 'moderate') {
       levelTitle = 'Normal / Moderate';
       levelColor = ColorManager.warning;
-      emoji = '👍';
+      levelIcon = Icons.thumb_up_rounded;
     } else if (level == 'poor') {
       levelTitle = 'High Fatigue / Need Rest';
       levelColor = ColorManager.error;
-      emoji = '😴';
+      levelIcon = Icons.bedtime_rounded;
     }
 
     return Container(
@@ -859,7 +859,7 @@ class TransformationDailyChecklist extends StatelessWidget {
               color: isRecorded ? levelColor.withValues(alpha: 0.15) : ColorManager.surface,
               shape: BoxShape.circle,
             ),
-            child: Text(emoji, style: TextStyle(fontSize: 16.sp)),
+            child: Icon(levelIcon, color: levelColor, size: 18.sp),
           ),
           SizedBox(width: 12.w),
           Expanded(

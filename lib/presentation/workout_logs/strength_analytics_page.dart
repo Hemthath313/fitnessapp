@@ -292,8 +292,12 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
   }
 
   Widget _buildPRCard(int rank, PersonalRecord pr) {
-    final medalIcons = ['🥇', '🥈', '🥉'];
-    final medal = rank < 3 ? medalIcons[rank] : '${rank + 1}.';
+    final medalColors = [
+      ColorManager.premium,
+      ColorManager.textSecondary,
+      ColorManager.calorieText,
+    ];
+    final medalColor = rank < 3 ? medalColors[rank] : ColorManager.textTertiary;
 
     final displayVal = _showEstimated1RM ? pr.estimated1RM : pr.weight;
     final metricLabel = _showEstimated1RM ? 'Est. max' : '${pr.reps} rep${pr.reps > 1 ? 's' : ''}';
@@ -313,16 +317,28 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
         ),
         child: Row(
           children: [
-            SizedBox(
+            Container(
               width: 32.w,
-              child: Text(
-                medal,
-                style: TextStyle(
-                  fontSize: rank < 3 ? 20.sp : 14.sp,
-                  fontWeight: FontWeight.bold,
-                  color: ColorManager.textSecondary,
-                ),
+              height: 32.w,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: medalColor.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
               ),
+              child: rank < 3
+                  ? Icon(
+                      rank == 0 ? Icons.emoji_events_rounded : Icons.military_tech_rounded,
+                      color: medalColor,
+                      size: 18.sp,
+                    )
+                  : Text(
+                      '${rank + 1}',
+                      style: TextStyle(
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.bold,
+                        color: ColorManager.textSecondary,
+                      ),
+                    ),
             ),
             SizedBox(width: 8.w),
             Expanded(

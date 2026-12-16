@@ -378,7 +378,7 @@ class _TransformationRoadmapScreenState
                   color: primaryColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('⚡', style: TextStyle(fontSize: 14.sp)),
+                child: Icon(Icons.bolt_rounded, color: primaryColor, size: 16.sp),
               ),
               SizedBox(width: 8.w),
               Expanded(
@@ -480,7 +480,7 @@ class _TransformationRoadmapScreenState
                   color: primaryColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('⚡', style: TextStyle(fontSize: 14.sp)),
+                child: Icon(Icons.bolt_rounded, color: primaryColor, size: 16.sp),
               ),
               SizedBox(width: 8.w),
               Expanded(
@@ -608,7 +608,7 @@ class _TransformationRoadmapScreenState
                   color: primaryColor.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('🏆', style: TextStyle(fontSize: 14.sp)),
+                child: Icon(Icons.emoji_events_rounded, color: primaryColor, size: 16.sp),
               ),
               SizedBox(width: 8.w),
               Expanded(

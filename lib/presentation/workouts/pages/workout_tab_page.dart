@@ -405,7 +405,7 @@ class _TrainTile extends StatelessWidget {
                               title,
                               style: TextStyle(
                                 color: ColorManager.textPrimary,
-                                fontSize: 15.sp,
+                                fontSize: 14.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -423,7 +423,7 @@ class _TrainTile extends StatelessWidget {
                                 'PRO',
                                 style: TextStyle(
                                   color: ColorManager.primaryText,
-                                  fontSize: 10.sp,
+                                  fontSize: 11.sp,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

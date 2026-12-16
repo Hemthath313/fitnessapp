@@ -837,12 +837,16 @@ class _PremiumScreenState extends State<PremiumScreen> {
                           children: [
                             Icon(Icons.check_rounded, color: ColorManager.successText, size: 14.sp),
                             SizedBox(width: 4.w),
-                            Text(
-                              '${plan.freeTrialDays} days free, cancel anytime',
-                              style: TextStyle(
-                                fontSize: 12.sp,
-                                fontWeight: FontWeight.w600,
-                                color: ColorManager.successText,
+                            Flexible(
+                              child: Text(
+                                '${plan.freeTrialDays} days free, cancel anytime',
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
+                                  color: ColorManager.successText,
+                                ),
                               ),
                             ),
                           ],

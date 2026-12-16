@@ -43,7 +43,7 @@ class _SixPackChallengeSelectionScreenState extends State<SixPackChallengeSelect
 
   Widget _buildLoadError() {
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: EdgeInsets.all(24.w),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -152,10 +152,14 @@ class _SixPackChallengeSelectionScreenState extends State<SixPackChallengeSelect
               Container(
                 padding: EdgeInsets.all(6.w),
                 decoration: BoxDecoration(
-                  color: ColorManager.accent.withValues(alpha: 0.15),
+                  color: ColorManager.calorie.withValues(alpha: 0.16),
                   shape: BoxShape.circle,
                 ),
-                child:  Text('🔥', style: TextStyle(fontSize: 16.sp)),
+                child: Icon(
+                  Icons.local_fire_department_rounded,
+                  color: ColorManager.calorieText,
+                  size: 18.sp,
+                ),
               ),
               SizedBox(width: 10.w),
               Expanded(

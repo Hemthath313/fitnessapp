@@ -436,15 +436,22 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
           : null,
       bottomNavigationBar: SafeArea(
         minimum: EdgeInsets.fromLTRB(16.w, 0, 16.w, 10.h),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(32.r),
-          child: NavigationBar(
-        selectedIndex: _currentIndex,
-        onDestinationSelected: ontap,
-        height: 66.h,
-        backgroundColor: ColorManager.surface,
-        // Active tab: soft blue pill, blue icon and label.
-        indicatorColor: ColorManager.primary.withValues(alpha: 0.14),
+        child: Container(
+          decoration: BoxDecoration(
+            color: ColorManager.surface,
+            borderRadius: BorderRadius.circular(28.r),
+            border: Border.all(color: ColorManager.divider, width: 1),
+            boxShadow: ColorManager.cardShadow,
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28.r),
+            child: NavigationBar(
+              selectedIndex: _currentIndex,
+              onDestinationSelected: ontap,
+              height: 64.h,
+              backgroundColor: Colors.transparent,
+              // Active tab: soft electric-blue pill, high-contrast icon & label.
+              indicatorColor: ColorManager.primary.withValues(alpha: 0.16),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
@@ -485,6 +492,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
             label: 'Profile',
           ),
         ],
+            ),
           ),
         ),
       ),

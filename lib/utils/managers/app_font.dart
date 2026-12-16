@@ -1,13 +1,9 @@
-/// App-wide font family.
-///
-/// `null` uses the platform default font. To switch to a bundled font (for
-/// example Urbanist): add the .ttf files under `assets/fonts/`, declare them in
-/// `pubspec.yaml` under `flutter: fonts:`, then set [family] to the declared
-/// family name, e.g. `'Urbanist'`.
+/// App-wide font families (ui-ux-pro-max Sports/Fitness pairing #49).
 class AppFonts {
   AppFonts._();
 
-  static const String? family = null;
+  static const String? family = 'Barlow';
+  static const String displayFamily = 'BarlowCondensed';
 }
 
 /// The app-wide type scale. Use these (with `.sp`) instead of ad-hoc sizes so

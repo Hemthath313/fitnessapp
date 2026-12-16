@@ -524,20 +524,19 @@ class _TransformationNutritionScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Row(
+                          Wrap(
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            spacing: 6.w,
+                            runSpacing: 4.h,
                             children: [
-                              Flexible(
-                                child: Text(
-                                  food.name,
-                                  style: TextStyle(
-                                    color: ColorManager.textPrimary,
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                  overflow: TextOverflow.ellipsis,
+                              Text(
+                                food.name,
+                                style: TextStyle(
+                                  color: ColorManager.textPrimary,
+                                  fontSize: 12.sp,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                              SizedBox(width: 6.w),
                               Container(
                                 padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
                                 decoration: BoxDecoration(

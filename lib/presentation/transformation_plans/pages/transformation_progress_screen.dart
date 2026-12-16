@@ -1149,7 +1149,7 @@ class TransformationProgressScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                   Text('⚡', style: TextStyle(fontSize: 16.sp)),
+                  Icon(Icons.bolt_rounded, color: ColorManager.primaryText, size: 18.sp),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Column(
@@ -1205,7 +1205,7 @@ class TransformationProgressScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                   Text('🥩', style: TextStyle(fontSize: 16.sp)),
+                  Icon(Icons.restaurant_rounded, color: ColorManager.calorieText, size: 18.sp),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Column(
@@ -1256,7 +1256,7 @@ class TransformationProgressScreen extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                   Text('⚡', style: TextStyle(fontSize: 16.sp)),
+                  Icon(Icons.bolt_rounded, color: ColorManager.primaryText, size: 18.sp),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Column(

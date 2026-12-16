@@ -828,7 +828,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
           color: ColorManager.surface,
           boxShadow: ColorManager.cardShadow,
           borderRadius: BorderRadius.circular(AppRadius.tile.r),
-          border: Border.all(color: color.withValues(alpha: 0.2)),
+          border: Border.all(color: ColorManager.divider),
         ),
         child: Column(
           children: [

@@ -476,12 +476,20 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
         backgroundColor: ColorManager.surface,
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-        title: Center(
-          child: Text(
-            '🎉 Day ${widget.day} Done!',
-            style: TextStyle(
-                color: ColorManager.primaryText, fontWeight: FontWeight.bold),
-          ),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.check_circle_rounded, color: ColorManager.successText, size: 22.sp),
+            SizedBox(width: 8.w),
+            Flexible(
+              child: Text(
+                'Day ${widget.day} Done!',
+                style: TextStyle(
+                    color: ColorManager.primaryText, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
         ),
         content: Text(
           'Keep going! Only ${30 - widget.day} days left for your six-pack transformation.',
@@ -520,11 +528,19 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
         backgroundColor: ColorManager.surface,
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
-        title: Center(
-          child: Text(
-            '🏆 CHALLENGE COMPLETE!',
-            style: TextStyle(color: ColorManager.warningText, fontWeight: FontWeight.bold),
-          ),
+        title: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.emoji_events_rounded, color: ColorManager.warningText, size: 22.sp),
+            SizedBox(width: 8.w),
+            Flexible(
+              child: Text(
+                'CHALLENGE COMPLETE!',
+                style: TextStyle(color: ColorManager.warningText, fontWeight: FontWeight.bold),
+              ),
+            ),
+          ],
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,

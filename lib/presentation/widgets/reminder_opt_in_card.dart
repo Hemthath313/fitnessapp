@@ -201,61 +201,79 @@ class _ReminderOptInCardState extends State<ReminderOptInCard> {
                 ),
               ),
               SizedBox(height: 12.h),
-              Row(
-                children: [
-                  ActionChip(
-                    key: const Key('reminder_time_chip'),
-                    avatar: Icon(Icons.schedule_rounded,
-                        size: 16.sp, color: ColorManager.primaryText),
-                    label: Text(
-                      _time.format(context),
-                      style: TextStyle(
-                        color: ColorManager.textPrimary,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
+              SizedBox(
+                width: double.infinity,
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 6.w,
+                  runSpacing: 8.h,
+                  children: [
+                    ActionChip(
+                      key: const Key('reminder_time_chip'),
+                      avatar: Icon(Icons.schedule_rounded,
+                          size: 16.sp, color: ColorManager.primaryText),
+                      label: Text(
+                        _time.format(context),
+                        style: TextStyle(
+                          color: ColorManager.textPrimary,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
+                      backgroundColor: ColorManager.surfaceLight,
+                      side: BorderSide(color: ColorManager.divider),
+                      onPressed: _pickTime,
                     ),
-                    backgroundColor: ColorManager.surfaceLight,
-                    side: BorderSide(color: ColorManager.divider),
-                    onPressed: _pickTime,
-                  ),
-                  const Spacer(),
-                  TextButton(
-                    key: const Key('reminder_not_now'),
-                    onPressed: _dismiss,
-                    child: Text(
-                      'Not now',
-                      style: TextStyle(
-                        color: ColorManager.textSecondary,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        TextButton(
+                          key: const Key('reminder_not_now'),
+                          onPressed: _dismiss,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 10.w, vertical: 8.h),
+                            minimumSize: const Size(44, 44),
+                          ),
+                          child: Text(
+                            'Not now',
+                            style: TextStyle(
+                              color: ColorManager.textSecondary,
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        SizedBox(width: 4.w),
+                        ElevatedButton(
+                          key: const Key('reminder_enable'),
+                          onPressed: _busy ? null : _enable,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: ColorManager.primary,
+                            foregroundColor: ColorManager.onMint,
+                            elevation: 0,
+                            minimumSize: const Size(44, 44),
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 14.w, vertical: 10.h),
+                            shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.button.r),
+                            ),
+                          ),
+                          child: Text(
+                            'Remind me',
+                            style: TextStyle(
+                              color: ColorManager.onMint,
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  SizedBox(width: 4.w),
-                  ElevatedButton(
-                    key: const Key('reminder_enable'),
-                    onPressed: _busy ? null : _enable,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: ColorManager.primary,
-                      foregroundColor: ColorManager.onMint,
-                      elevation: 0,
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.button.r),
-                      ),
-                    ),
-                    child: Text(
-                      'Remind me',
-                      style: TextStyle(
-                        color: ColorManager.onMint,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),

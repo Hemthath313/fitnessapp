@@ -132,7 +132,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
           _buildOptionTile(
             key: const Key('recovery_option_good'),
             level: 'good',
-            emoji: '⚡️',
+            icon: Icons.bolt_rounded,
             title: 'Well Rested & Energetic',
             subtitle: 'Ready to train, recovered muscles, quality sleep',
             color: ColorManager.success,
@@ -142,7 +142,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
           _buildOptionTile(
             key: const Key('recovery_option_moderate'),
             level: 'moderate',
-            emoji: '👍',
+            icon: Icons.thumb_up_rounded,
             title: 'Moderate / Normal',
             subtitle: 'Slight soreness, balanced energy, manageable fatigue',
             color: ColorManager.warning,
@@ -152,7 +152,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
           _buildOptionTile(
             key: const Key('recovery_option_poor'),
             level: 'poor',
-            emoji: '😴',
+            icon: Icons.bedtime_rounded,
             title: 'High Fatigue / Need Extra Rest',
             subtitle: 'Restless sleep, high muscle soreness, low energy',
             color: ColorManager.error,
@@ -243,7 +243,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
   Widget _buildOptionTile({
     required Key key,
     required String level,
-    required String emoji,
+    required IconData icon,
     required String title,
     required String subtitle,
     required Color color,
@@ -266,7 +266,14 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
         ),
         child: Row(
           children: [
-            Text(emoji, style: TextStyle(fontSize: 20.sp)),
+            Container(
+              padding: EdgeInsets.all(8.w),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: color, size: 20.sp),
+            ),
             SizedBox(width: 12.w),
             Expanded(
               child: Column(
