@@ -232,7 +232,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
       final cta = find.byKey(const Key('plan_detail_bottom_cta'));
       expect(cta, findsOneWidget);
 
@@ -259,7 +259,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       final cta = find.byKey(const Key('plan_detail_bottom_cta'));
       expect(cta, findsOneWidget);
 
@@ -286,7 +286,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
       final cta = find.byKey(const Key('plan_detail_bottom_cta'));
       expect(cta, findsOneWidget);
 
@@ -313,7 +313,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       final cta = find.byKey(const Key('plan_detail_bottom_cta'));
       expect(cta, findsOneWidget);
 
@@ -545,8 +545,8 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
-      await tester.tap(find.text('Start Day 1 workout'));
+      expect(find.text('Start day 1 workout'), findsOneWidget);
+      await tester.tap(find.text('Start day 1 workout'));
       await tester.pumpAndSettle();
 
       // Redirected to paywall!
@@ -562,7 +562,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Roadmap renders cleanly (data preserved)
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
       expect(find.text('Day 1 of 30'), findsOneWidget);
 
       // Tap Day 1 workout card in roadmap

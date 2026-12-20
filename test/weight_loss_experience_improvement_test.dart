@@ -344,18 +344,18 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.text('60 DAYS'), findsOneWidget);
-      expect(find.text('Weight Loss Guide: What to Expect'), findsOneWidget);
+      expect(find.text('Weight loss guide: what to expect'), findsOneWidget);
 
       // Check Weight Loss Guide card contents
       expect(find.byKey(const Key('weight_loss_onboarding_guide_card')), findsOneWidget);
-      expect(find.text('4 Training Days per Week'), findsOneWidget);
-      expect(find.text('3 Dedicated Recovery Days'), findsOneWidget);
-      expect(find.text('Sustainable Energy Deficit'), findsOneWidget);
-      expect(find.text('Daily Hydration Focus'), findsOneWidget);
-      expect(find.text('Holistic Progress Tracking'), findsOneWidget);
-      expect(find.text('Core vs. Fat Loss Reality'), findsOneWidget);
+      expect(find.text('4 training days a week'), findsOneWidget);
+      expect(find.text('3 recovery days'), findsOneWidget);
+      expect(find.text('Steady calorie deficit'), findsOneWidget);
+      expect(find.text('Daily water focus'), findsOneWidget);
+      expect(find.text('Full progress tracking'), findsOneWidget);
+      expect(find.text('Abs need fat loss too'), findsOneWidget);
 
       // Check Six-Pack Companion link
       expect(find.byKey(const Key('explore_six_pack_from_detail_btn')), findsOneWidget);
@@ -449,15 +449,15 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('30 Day Abs Challenge'), findsOneWidget);
+      expect(find.text('30 day abs challenge'), findsOneWidget);
       expect(find.byKey(const Key('sixpack_to_weight_loss_button')), findsOneWidget);
-      expect(find.text('Core vs. Fat Loss Tip'), findsOneWidget);
+      expect(find.text('Core vs. fat loss tip'), findsOneWidget);
     });
 
     testWidgets('15. Graduation Screen renders all 4 Weight Loss progression pathways without auto-enrolment', (tester) async {
       final completedState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: DateTime.now().subtract(const Duration(days: 60)),
         targetEndDate: DateTime.now(),
         currentDay: 60,
@@ -477,24 +477,24 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
-      expect(find.text('Graduate to Your Next Chapter'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
+      expect(find.text('Graduate to your next chapter'), findsOneWidget);
 
       // Verify all 4 pathways for weight loss graduates:
       // 1. General Fitness Maintenance
-      expect(find.text('General Fitness & Lifestyle Maintenance'), findsOneWidget);
+      expect(find.text('General fitness & lifestyle maintenance'), findsOneWidget);
       expect(find.byKey(const Key('graduate_wl_to_maintenance_btn')), findsOneWidget);
 
       // 2. Muscle Building 90
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_wl_to_muscle_btn')), findsOneWidget);
 
       // 3. Strength Building 12-Week
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_wl_to_strength_btn')), findsOneWidget);
 
       // 4. Repeat Weight Loss 60
-      expect(find.text('Repeat 60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('Repeat 60-day weight loss challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_wl_to_repeat_btn')), findsOneWidget);
 
       // Tap Muscle Building CTA -> navigates to plan detail without auto-enrolling
@@ -502,7 +502,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('graduate_wl_to_muscle_btn')));
       await tester.pumpAndSettle();
-      expect(find.text('90-Day Muscle Building Challenge'), findsAtLeastNWidgets(1));
+      expect(find.text('90-day muscle building challenge'), findsAtLeastNWidgets(1));
     });
   });
 }

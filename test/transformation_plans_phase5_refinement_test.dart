@@ -101,7 +101,7 @@ void main() {
       expect(specialisedIds, contains('strength_12_week'));
     });
 
-    test('2. Complete Beginner – 30 Days blueprint has 30 days and 4 phases', () {
+    test('2. Complete beginner – 30 days blueprint has 30 days and 4 phases', () {
       final plan = TransformationPlansData.beginnerFitness30;
 
       expect(plan.id, equals('beginner_fitness_30'));
@@ -187,29 +187,29 @@ void main() {
       await tester.pumpAndSettle();
 
       // Section titles
-      expect(find.text('Primary Programmes (3)'), findsOneWidget);
+      expect(find.text('Primary programmes (3)'), findsOneWidget);
 
       // The long intro / recommendation banners were removed to reduce noise.
       expect(find.text('Personalized Coaching Curriculums'), findsNothing);
       expect(find.text('Recommended for You: Complete Beginner'), findsNothing);
 
       // Primary programme 1: Complete Beginner
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
-      expect(find.text('RECOMMENDED FOR NEW USERS'), findsOneWidget);
-      expect(find.text('30 Days'), findsOneWidget);
-      expect(find.text('Habits & Form'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
+      expect(find.text('GOOD FOR NEW USERS'), findsOneWidget);
+      expect(find.text('30 days'), findsOneWidget);
+      expect(find.text('Habits and form'), findsOneWidget);
 
       // Scroll to 60-Day Weight Loss
-      await tester.scrollUntilVisible(find.text('60-Day Weight Loss Challenge'), 300);
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
-      expect(find.text('POPULAR FAT LOSS'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('60-day weight loss challenge'), 300);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
+      expect(find.text('POPULAR FOR FAT LOSS'), findsOneWidget);
 
       // Scroll to Specialised section
-      await tester.scrollUntilVisible(find.text('Specialised Programmes (1)'), 300);
-      expect(find.text('Specialised Programmes (1)'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('Specialised programmes (1)'), 300);
+      expect(find.text('Specialised programmes (1)'), findsOneWidget);
 
-      await tester.scrollUntilVisible(find.text('12-Week Strength Building Challenge'), 300);
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text('12-week strength building challenge'), 300);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       expect(find.text('STRENGTH SPECIALISATION'), findsOneWidget);
     });
   });
@@ -222,7 +222,7 @@ void main() {
       final now = DateTime.now();
       final completedState = UserTransformationState(
         planId: 'beginner_fitness_30',
-        planTitle: 'Complete Beginner – 30 Days',
+        planTitle: 'Complete beginner – 30 days',
         startDate: now.subtract(const Duration(days: 30)),
         targetEndDate: now,
         completedAt: now,
@@ -235,7 +235,7 @@ void main() {
         milestones: const [
           TransformationMilestone(
             id: 'beg_day_30',
-            title: '30-Day Fitness Graduate',
+            title: '30-day fitness graduate',
             description: 'Foundation complete!',
             triggerDay: 30,
             isAchieved: true,
@@ -255,14 +255,14 @@ void main() {
       await tester.pumpAndSettle();
 
       // Completion Hero
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
 
       // Graduation card recommendations
       await tester.scrollUntilVisible(
-        find.text('Graduate to Your Next Programme'),
+        find.text('Graduate to your next programme'),
         300,
       );
-      expect(find.text('Graduate to Your Next Programme'), findsOneWidget);
+      expect(find.text('Graduate to your next programme'), findsOneWidget);
 
       // Two next-programme pathways
       expect(find.byKey(const Key('graduate_to_weight_loss_btn')), findsOneWidget);
@@ -286,7 +286,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Step 1: Profile & Metrics
-      expect(find.text('Profile & Metrics'), findsOneWidget);
+      expect(find.text('Profile & metrics'), findsOneWidget);
 
       // Tap Next to navigate to Step 2: Training Environment
       final nextButton = find.byKey(const Key('onboarding_next_or_confirm_button'));
@@ -294,10 +294,10 @@ void main() {
       await tester.tap(nextButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Workout Environment'), findsOneWidget);
+      expect(find.text('Workout environment'), findsOneWidget);
 
       // Check default schedule: 3 days per week and 30 min duration
-      expect(find.text('Available Training Days per Week: 3 Days'), findsOneWidget);
+      expect(find.text('Available training days per week: 3 Days'), findsOneWidget);
       expect(find.text('Beginner'), findsOneWidget);
       expect(find.text('30 m'), findsOneWidget);
     });

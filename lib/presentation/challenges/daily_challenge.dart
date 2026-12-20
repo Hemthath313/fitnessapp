@@ -138,7 +138,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                 style: TextStyle(fontSize: 16.sp, color: ColorManager.white)),
             SizedBox(height: 10.h),
             Text(
-              'Sets & Reps:',
+              'Sets & reps:',
               style: TextStyle(
                   fontSize: 18.sp,
                   fontWeight: FontWeight.bold,
@@ -154,7 +154,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                 style: ElevatedButton.styleFrom(
                     backgroundColor: ColorManager.primary),
                 onPressed: () => Navigator.pop(context),
-                child: const Text(
+                child: Text(
                   'Close',
                   style: TextStyle(color: ColorManager.onMint),
                 ),
@@ -177,11 +177,9 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
     final accessAllowed = !needsPro;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
-        backgroundColor: ColorManager.background,
-        title: Text('Day ${widget.day} - 3 Workouts',
+        title: Text('Day ${widget.day} - 3 workouts',
             style: TextStyle(color: ColorManager.textPrimary)),
       ),
       body: Stack(
@@ -484,7 +482,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
             SizedBox(width: 8.w),
             Flexible(
               child: Text(
-                'Day ${widget.day} Done!',
+                'Day ${widget.day} done!',
                 style: TextStyle(
                     color: ColorManager.primaryText, fontWeight: FontWeight.bold),
               ),
@@ -511,7 +509,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                 unawaited(InterstitialAdService.showIfDueAfterWorkout(
                     isPremium: isPremium));
               },
-              child: const Text('Great!', style: TextStyle(color: ColorManager.onMint)),
+              child: Text('Great!', style: TextStyle(color: ColorManager.onMint)),
             ),
           ),
         ],
@@ -536,7 +534,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
             SizedBox(width: 8.w),
             Flexible(
               child: Text(
-                'CHALLENGE COMPLETE!',
+                'Challenge complete!',
                 style: TextStyle(color: ColorManager.warningText, fontWeight: FontWeight.bold),
               ),
             ),
@@ -546,7 +544,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Unbelievable! You\'ve crushed the 30-Day Six-Pack Challenge. We\'d love to hear your story!',
+              'Unbelievable! You\'ve crushed the 30-day six-pack challenge. We\'d love to hear your story!',
               textAlign: TextAlign.center,
               style: TextStyle(color: ColorManager.textPrimary),
             ),
@@ -594,7 +592,7 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
                 unawaited(InterstitialAdService.showIfDueAfterWorkout(
                     isPremium: isPremium));
               },
-              child: const Text('Submit & Finish',
+              child: const Text('Submit & finish',
                   style: TextStyle(color: Colors.black)),
             ),
           ),
@@ -646,10 +644,10 @@ class _DailyExercisePageState extends State<DailyExercisePage> {
               ),
               SizedBox(height: SizeManager.s24.h),
               Text(
-                'Premium Day',
+                'Premium day',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 24.sp,
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
                   color: ColorManager.textPrimary,
                 ),

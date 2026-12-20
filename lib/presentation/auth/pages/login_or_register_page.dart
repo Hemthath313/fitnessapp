@@ -139,7 +139,7 @@ class _LoginPageState extends State<LoginPage> {
             end: Alignment.bottomCenter,
             colors: [
               ColorManager.background,
-              ColorManager.backgroundDark,
+              ColorManager.background,
             ],
           ),
         ),
@@ -164,8 +164,8 @@ class _LoginPageState extends State<LoginPage> {
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              ColorManager.primary.withValues(alpha: 0.2),
-                              ColorManager.secondary.withValues(alpha: 0.1),
+                              ColorManager.primarySoft,
+                              ColorManager.primarySoft,
                             ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -180,10 +180,10 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       SizedBox(height: 16.h),
                       Text(
-                        isLoginView ? 'Welcome Back!' : 'Create Account',
+                        isLoginView ? 'Welcome back!' : 'Create account',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
-                          fontSize: 24.sp,
+                          fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
                           letterSpacing: 0.5,
                         ),
@@ -222,7 +222,7 @@ class _LoginPageState extends State<LoginPage> {
                         context.push(Routes.forgotPasswordRoute);
                       },
                       child: Text(
-                        'Forgot Password?',
+                        'Forgot password?',
                         style: TextStyle(
                           color: ColorManager.primaryText,
                           fontWeight: FontWeight.w600,
@@ -242,7 +242,7 @@ class _LoginPageState extends State<LoginPage> {
                     gradient: LinearGradient(
                       colors: [
                         ColorManager.primary,
-                        ColorManager.primaryDark,
+                        ColorManager.primary,
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,

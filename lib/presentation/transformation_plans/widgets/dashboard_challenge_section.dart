@@ -106,7 +106,7 @@ class DashboardChallengeSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 1. Header with Title and "View All" CTA
+        // 1. Header with Title and "See all" CTA
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w),
           child: Row(
@@ -145,7 +145,7 @@ class DashboardChallengeSection extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        'View All',
+                        'View all',
                         style: TextStyle(
                           color: ColorManager.primaryText,
                           fontSize: 13.sp,
@@ -187,11 +187,11 @@ class DashboardChallengeSection extends StatelessWidget {
                   context,
                   featured,
                   badge: personalised
-                      ? 'RECOMMENDED FOR YOU'
-                      : 'FEATURED PROGRAMME',
+                      ? 'Recommended for you'
+                      : 'Featured programme',
                   cardKey: const Key('featured_challenge_card'),
                   ctaKey: const Key('explore_challenge_cta'),
-                  ctaLabel: 'Explore Challenge',
+                  ctaLabel: 'Explore challenge',
                 );
 
             // The shelf is three programme cards: the recommended one first,
@@ -214,7 +214,7 @@ class DashboardChallengeSection extends StatelessWidget {
                       p,
                       badge: _categoryFor(p).$1.toUpperCase(),
                       cardKey: Key('shelf_programme_${p.id}'),
-                      ctaLabel: 'Explore Programme',
+                      ctaLabel: 'Explore programme',
                     ),
               ];
             }
@@ -277,9 +277,9 @@ class DashboardChallengeSection extends StatelessWidget {
     if (plan.id == TransformationPlansData.beginnerFitness30.id) {
       return ('Foundation', Icons.spa_rounded);
     } else if (plan.id == TransformationPlansData.weightLoss60.id) {
-      return ('Fat Loss', Icons.local_fire_department_rounded);
+      return ('Fat loss', Icons.local_fire_department_rounded);
     } else if (plan.id == TransformationPlansData.muscleBuilding90.id) {
-      return ('Muscle Mass', Icons.fitness_center_rounded);
+      return ('Muscle mass', Icons.fitness_center_rounded);
     } else if (plan.id == TransformationPlansData.strength12Week.id) {
       return ('Strength', Icons.bolt_rounded);
     }
@@ -385,17 +385,17 @@ class DashboardChallengeSection extends StatelessWidget {
                 );
               },
               icon: Icon(Icons.arrow_forward_rounded,
-                  size: 16.sp, color: ColorManager.inkOnLight),
+                  size: 16.sp, color: Colors.white),
               label: Text(
                 ctaLabel,
                 style: TextStyle(
-                  color: ColorManager.inkOnLight,
+                  color: Colors.white,
                   fontSize: 14.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: ColorManager.brand,
                 padding: EdgeInsets.symmetric(
                     vertical: AppCardSize.heroButtonPadding),
                 shape: RoundedRectangleBorder(
@@ -450,14 +450,14 @@ class DashboardChallengeSection extends StatelessWidget {
                       Container(
                         width: 7.w,
                         height: 7.w,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: ColorManager.primary,
                           shape: BoxShape.circle,
                         ),
                       ),
                       SizedBox(width: 6.w),
                       Text(
-                        'ACTIVE CHALLENGE',
+                        'Active challenge',
                         style: TextStyle(
                           color: ColorManager.primaryText,
                           fontSize: 11.sp,
@@ -525,7 +525,7 @@ class DashboardChallengeSection extends StatelessWidget {
                 value: state.completionPercentage,
                 minHeight: 8.h,
                 backgroundColor: ColorManager.surfaceDark,
-                valueColor: const AlwaysStoppedAnimation<Color>(ColorManager.primary),
+                valueColor: AlwaysStoppedAnimation<Color>(ColorManager.primary),
               ),
             ),
             SizedBox(height: 12.h),
@@ -548,7 +548,7 @@ class DashboardChallengeSection extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        'Next Milestone: ${nextMilestone.title} (Day ${nextMilestone.triggerDay})',
+                        'Next milestone: ${nextMilestone.title} (Day ${nextMilestone.triggerDay})',
                         style: TextStyle(
                           color: ColorManager.textSecondary,
                           fontSize: 12.sp,
@@ -589,7 +589,7 @@ class DashboardChallengeSection extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.play_arrow_rounded, size: 18, color: ColorManager.onMint),
+                        Icon(Icons.play_arrow_rounded, size: 18, color: ColorManager.onMint),
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
@@ -677,7 +677,7 @@ class DashboardChallengeSection extends StatelessWidget {
                       Icon(Icons.emoji_events_rounded, color: ColorManager.successText, size: 13),
                       SizedBox(width: 5.w),
                       Text(
-                        'PROGRAMME COMPLETED',
+                        'Programme completed',
                         style: TextStyle(
                           color: ColorManager.successText,
                           fontSize: 12.sp,
@@ -748,7 +748,7 @@ class DashboardChallengeSection extends StatelessWidget {
                         SizedBox(width: 4.w),
                         Flexible(
                           child: Text(
-                            'View Results',
+                            'View results',
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 13.sp,
@@ -775,7 +775,7 @@ class DashboardChallengeSection extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                      'Explore Plans',
+                      'Explore plans',
                       style: TextStyle(
                         fontSize: 13.sp,
                         fontWeight: FontWeight.bold,

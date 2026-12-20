@@ -30,7 +30,7 @@ class _BoardingPageState extends State<BoardingPage> {
   ];
 
   List<String> textList = [
-    "Welcome to Gym Buddy — Your Ultimate Fitness Companion!",
+    "Welcome to Gym Buddy, your fitness companion",
     "Track your daily calories and personalized diet plans.",
     "Achieve your fitness goals with personalized plans.",
     "Access multiple workout splits tailored to your fitness goals!",
@@ -58,7 +58,6 @@ class _BoardingPageState extends State<BoardingPage> {
     }
     final height = MediaQuery.of(context).size.height;
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: Stack(
         children: [
           PageView.builder(

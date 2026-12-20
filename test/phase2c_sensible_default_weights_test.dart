@@ -307,7 +307,7 @@ void main() {
           );
           expect(rec.hasRecommendedWeight, isFalse);
           expect(rec.formattedWeight, equals(''));
-          expect(rec.badgeLabel, equals('SELECT LOAD'));
+          expect(rec.badgeLabel, equals('Select load'));
           expect(rec.targetSummary, equals('Target: Select load × 8-12'));
           expect(rec.targetSummary, isNot(contains('15')));
         }
@@ -340,7 +340,7 @@ void main() {
           );
           expect(rec.hasRecommendedWeight, isFalse);
           expect(rec.formattedWeight, equals(''));
-          expect(rec.badgeLabel, equals('SELECT LOAD'));
+          expect(rec.badgeLabel, equals('Select load'));
           expect(rec.targetSummary, equals('Target: Select load × 8-12'));
           expect(rec.targetSummary, isNot(contains('15')));
         }
@@ -506,7 +506,7 @@ void main() {
         await tester.tap(find.byKey(const Key('open_detail_sheet_btn')));
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Log Set'));
+        await tester.tap(find.text('Log set'));
         await tester.pumpAndSettle();
 
         final weightField0 = tester.widget<TextField>(
@@ -531,7 +531,7 @@ void main() {
 
         await tester.tap(find.byKey(const Key('open_detail_sheet_btn')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Log Set'));
+        await tester.tap(find.text('Log set'));
         await tester.pumpAndSettle();
 
         expect(
@@ -558,7 +558,7 @@ void main() {
 
         await tester.tap(find.byKey(const Key('open_detail_sheet_btn')));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Log Set'));
+        await tester.tap(find.text('Log set'));
         await tester.pumpAndSettle();
 
         expect(
@@ -638,6 +638,8 @@ void main() {
         );
 
         // 2. Barbell Bench Press (with history 70 kg x 8) gets progression recommendation '72.5'
+        // One exercise is open at a time: open it from its row first.
+        await _openSessionExercise(tester, 1);
         expect(
           tester
               .widget<TextField>(find.byKey(const Key('session_weight_input_1_0')))
@@ -647,12 +649,7 @@ void main() {
         );
 
         // 3. Lever Pec Dec Fly (known machine external resistance, no history) gets safe neutral fallback '15'
-        await tester.scrollUntilVisible(
-          find.byKey(const Key('session_weight_input_2_0')),
-          150,
-          scrollable: find.byType(Scrollable).first,
-        );
-        await tester.pump();
+        await _openSessionExercise(tester, 2);
         expect(
           tester
               .widget<TextField>(find.byKey(const Key('session_weight_input_2_0')))
@@ -662,6 +659,7 @@ void main() {
         );
 
         // User edits Barbell Bench Press Set 1 weight to '77.5' in active session
+        await _openSessionExercise(tester, 1);
         await tester.ensureVisible(find.byKey(const Key('session_exercise_tap_1')));
         await tester.pump();
         await tester.enterText(
@@ -674,7 +672,7 @@ void main() {
         await tester.tap(find.byKey(const Key('session_exercise_tap_1')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.text('Log Set'));
+        await tester.tap(find.text('Log set'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
 
@@ -708,10 +706,10 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        // Tapping 'Pull-Ups' Quick Chip seeds '0' kg on unedited set
-        await tester.ensureVisible(find.text('Pull-Ups'));
+        // Tapping the pull-ups quick chip seeds '0' kg on unedited set
+        await tester.ensureVisible(find.text('Pull-ups Wide Back Grip'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Pull-Ups'));
+        await tester.tap(find.text('Pull-ups Wide Back Grip'));
         await tester.pumpAndSettle();
         expect(
           tester
@@ -740,9 +738,9 @@ void main() {
           '80',
         );
         await tester.pump();
-        await tester.ensureVisible(find.text('Deadlift'));
+        await tester.ensureVisible(find.text('Barbell Straight Leg Deadlift'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Deadlift'));
+        await tester.tap(find.text('Barbell Straight Leg Deadlift'));
         await tester.pumpAndSettle();
         expect(
           tester
@@ -799,6 +797,12 @@ void main() {
               .text,
           equals(''),
         );
+        expect(find.textContaining('15.0 kg'), findsNothing);
+        expect(find.text('Select load'), findsOneWidget);
+        expect(find.text('Target: Select load × 8-12'), findsOneWidget);
+
+        // One exercise is open at a time: open the second from its row.
+        await _openSessionExercise(tester, 1);
         expect(
           tester
               .widget<TextField>(find.byKey(const Key('session_weight_input_1_0')))
@@ -807,14 +811,15 @@ void main() {
           equals(''),
         );
         expect(find.textContaining('15.0 kg'), findsNothing);
-        expect(find.text('SELECT LOAD'), findsNWidgets(2));
-        expect(find.text('Target: Select load × 8-12'), findsNWidgets(2));
+        expect(find.text('Select load'), findsOneWidget);
+        expect(find.text('Target: Select load × 8-12'), findsOneWidget);
+        await _openSessionExercise(tester, 0);
 
         // Open exercise detail modal for Donkey Calf Raise -> Log Set tab also starts unconfigured ('')
         await tester.tap(find.byKey(const Key('session_exercise_tap_0')));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.text('Log Set'));
+        await tester.tap(find.text('Log set'));
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 200));
 
@@ -847,3 +852,14 @@ void main() {
     );
   });
 }
+
+/// The workout screen shows one exercise at a time; this opens another one
+/// by tapping its folded row.
+Future<void> _openSessionExercise(WidgetTester tester, int order) async {
+  final row = find.byKey(Key('session_exercise_open_$order'));
+  await tester.ensureVisible(row);
+  await tester.pump();
+  await tester.tap(row);
+  await tester.pump(const Duration(milliseconds: 300));
+}
+

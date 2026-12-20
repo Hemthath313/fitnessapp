@@ -308,7 +308,7 @@ class StrengthService {
         insights.add(ExerciseInsight(
           exerciseName: displayName,
           status: StrengthStatus.newPR,
-          message: 'New PR! +${Units.fmt(weightDiff, 1)} ${Units.label} increase over previous session.',
+          message: 'New personal best! +${Units.fmt(weightDiff, 1)} ${Units.label} increase over previous session.',
           latestWeight: latest.maxWeight,
           latestEstimated1RM: latest.estimated1RM,
           change: weightDiff,
@@ -350,7 +350,7 @@ class StrengthService {
         insights.add(ExerciseInsight(
           exerciseName: displayName,
           status: StrengthStatus.stable,
-          message: 'Down ${Units.fmt(weightDiff.abs(), 1)} ${Units.label} (likely deload or accessory variation).',
+          message: 'Down ${Units.fmt(weightDiff.abs(), 1)} ${Units.label} (likely lighter week or accessory variation).',
           latestWeight: latest.maxWeight,
           latestEstimated1RM: latest.estimated1RM,
           change: weightDiff,

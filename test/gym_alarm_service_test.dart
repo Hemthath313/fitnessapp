@@ -161,7 +161,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Find Daily Gym Alarm tile
-      expect(find.text('Daily Gym Alarm'), findsOneWidget);
+      expect(find.text('Daily gym alarm'), findsOneWidget);
 
       // Find switch for Daily Gym Alarm and toggle it on
       final switchFinder = find.byType(Switch).at(1);
@@ -169,7 +169,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Confirmation snackbar is shown
-      expect(find.textContaining('Daily Gym Alarm set for'), findsOneWidget);
+      expect(find.textContaining('Daily gym alarm set for'), findsOneWidget);
 
       // SharedPreferences updated
       final prefs = await SharedPreferences.getInstance();

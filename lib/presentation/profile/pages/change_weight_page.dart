@@ -416,17 +416,15 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
   Widget build(BuildContext context) {
     final profileProvider = Provider.of<ProfileProvider>(context);
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Log Weight',
+          'Log weight',
           style: TextStyle(
             color: ColorManager.white,
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.white),
       ),
@@ -492,7 +490,7 @@ class _ChangeWeightPageState extends State<ChangeWeightPage> {
                           ],
                           style: TextStyle(
                             color: ColorManager.white,
-                            fontSize: 32.sp,
+                            fontSize: 24.sp,
                             fontWeight: FontWeight.bold,
                           ),
                           decoration: const InputDecoration(

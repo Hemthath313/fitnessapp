@@ -114,7 +114,7 @@ class SummaryCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Daily Calories',
+                'Daily calories',
                 style: TextStyle(
                   color: ColorManager.textSecondary,
                   fontSize: 14.sp,

@@ -5,7 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// What the user picked in Settings → Theme.
 enum ThemeChoice { system, light, dark }
 
-/// App theme: follows the phone by default (System), or a fixed Light/Dark.
+/// App theme: Dark by default (the app is designed dark-first). Users can
+/// pick Light, or System to follow the phone, in Settings.
 ///
 /// [isDarkMode] is always the theme actually on screen, so the rest of the
 /// app (ColorManager, status bar) never has to know about "System".
@@ -15,7 +16,7 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
   static const String _legacyKey = 'theme_mode';
   static const String _choiceKey = 'theme_choice';
 
-  ThemeChoice _choice = ThemeChoice.system;
+  ThemeChoice _choice = ThemeChoice.dark;
   late bool _isDarkMode = _resolveDark();
 
   ThemeProvider() {
@@ -122,12 +123,13 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
       if (saved != null) {
         _choice = ThemeChoice.values.firstWhere(
           (c) => c.name == saved,
-          orElse: () => ThemeChoice.system,
+          orElse: () => ThemeChoice.dark,
         );
       } else if (legacy != null) {
         _choice = legacy ? ThemeChoice.dark : ThemeChoice.light;
       } else {
-        _choice = ThemeChoice.system;
+        // Never picked a theme: dark-first default.
+        _choice = ThemeChoice.dark;
       }
       _apply();
       notifyListeners();

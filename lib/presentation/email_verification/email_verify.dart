@@ -79,13 +79,11 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         title: Padding(
           padding: const EdgeInsets.only(left: 20),
           child: Text(
-            'Verify Your Email',
+            'Verify your email',
             style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold),
           ),
         ),
@@ -112,7 +110,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               ),
               onPressed: () => _checkEmailVerification(context),
               icon: Icon(Icons.verified, color: ColorManager.textPrimary),
-              label: const Text('I Verified My Email'),
+              label: const Text('I verified my email'),
             ),
             const SizedBox(height: 20),
             ElevatedButton.icon(
@@ -130,7 +128,7 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
               label: Text(
                 _isCooldownActive
                     ? 'Resend in $_cooldownSeconds s'
-                    : 'Resend Verification Email',
+                    : 'Resend verification email',
                 style: TextStyle(color: ColorManager.textPrimary),
               ),
             ),

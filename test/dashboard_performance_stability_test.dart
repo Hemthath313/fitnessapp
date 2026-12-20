@@ -155,13 +155,13 @@ Widget _wrapWithHarness({
         initialLocation: '/',
         routes: [
           GoRoute(path: '/', builder: (context, state) => Scaffold(body: child)),
-          GoRoute(path: Routes.strengthAnalyticsRoute, builder: (_, __) => const Scaffold(body: Text('Strength Analytics Screen'))),
-          GoRoute(path: Routes.workoutHistoryRoute, builder: (_, __) => const Scaffold(body: Text('Workout History Screen'))),
+          GoRoute(path: Routes.strengthAnalyticsRoute, builder: (_, __) => const Scaffold(body: Text('Strength analytics Screen'))),
+          GoRoute(path: Routes.workoutHistoryRoute, builder: (_, __) => const Scaffold(body: Text('Workout history Screen'))),
           GoRoute(path: Routes.workoutLogRoute, builder: (_, __) => const Scaffold(body: Text('Workout Log Screen'))),
           GoRoute(path: Routes.premiumScreen, builder: (_, __) => const Scaffold(body: Text('Premium Screen'))),
           GoRoute(path: Routes.addWaterRoute, builder: (_, __) => const Scaffold(body: Text('Add Water Screen'))),
           GoRoute(path: Routes.dayWorkoutSessionRoute, builder: (_, __) => const Scaffold(body: Text('Day Workout Session Screen'))),
-          GoRoute(path: Routes.transformationRoadmapRoute, builder: (_, __) => const Scaffold(body: Text('Transformation Roadmap Screen'))),
+          GoRoute(path: Routes.transformationRoadmapRoute, builder: (_, __) => const Scaffold(body: Text('Transformation roadmap Screen'))),
         ],
       );
 
@@ -280,7 +280,7 @@ void main() {
     // -------------------------------------------------------------------------
     // Test 3: Stream errors display the correct state
     // -------------------------------------------------------------------------
-    testWidgets('3. Stream errors display the correct user-friendly error state with PR Vault link', (tester) async {
+    testWidgets('3. Stream errors display the correct user-friendly error state with Personal bests link', (tester) async {
       _configureTestViewport(tester);
 
       final sessionController = StreamController<List<WorkoutSession>>.broadcast();
@@ -301,7 +301,7 @@ void main() {
       // Verify graceful error UI
       expect(find.textContaining('Unable to load recent personal records'), findsOneWidget);
       expect(find.byIcon(Icons.cloud_off_rounded), findsOneWidget);
-      expect(find.text('PR Vault'), findsOneWidget);
+      expect(find.text('Personal bests'), findsOneWidget);
 
       await sessionController.close();
       await logController.close();
@@ -328,8 +328,8 @@ void main() {
       logController.add(<WorkoutLog>[]);
       await tester.pumpAndSettle();
 
-      expect(find.text('Personal Records'), findsOneWidget);
-      expect(find.textContaining('unlock automatic PR detection'), findsOneWidget);
+      expect(find.text('Personal records'), findsOneWidget);
+      expect(find.textContaining('unlock automatic personal bests'), findsOneWidget);
 
       await sessionController.close();
       await logController.close();
@@ -338,7 +338,7 @@ void main() {
     // -------------------------------------------------------------------------
     // Test 5: PR navigation still works
     // -------------------------------------------------------------------------
-    testWidgets('5. PR Vault header navigation routes to Strength Analytics screen', (tester) async {
+    testWidgets('5. Personal bests header navigation routes to Strength analytics screen', (tester) async {
       _configureTestViewport(tester);
 
       final sessionController = StreamController<List<WorkoutSession>>.broadcast();
@@ -356,13 +356,13 @@ void main() {
       logController.add([]);
       await tester.pumpAndSettle();
 
-      final prVaultBtn = find.text('PR Vault');
+      final prVaultBtn = find.text('Personal bests');
       expect(prVaultBtn, findsOneWidget);
 
       await tester.tap(prVaultBtn);
       await tester.pumpAndSettle();
 
-      expect(find.text('Strength Analytics Screen'), findsOneWidget);
+      expect(find.text('Strength analytics Screen'), findsOneWidget);
 
       await sessionController.close();
       await logController.close();
@@ -495,7 +495,8 @@ void main() {
       // Priority 1 Hero Card is active
       expect(find.text(TransformationPlansData.beginnerFitness30.title), findsOneWidget);
       expect(find.text('DAY 1 OF 30'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      // No subscription in this harness: a free user, so the button says Pro.
+      expect(find.text('Unlock day 1 with Pro'), findsOneWidget);
 
       // Trigger stats and consumption changes (rebuilding siblings)
       stats.setStreak(3);
@@ -504,7 +505,8 @@ void main() {
 
       // Hero card remains rock-solid and responsive
       expect(find.text(TransformationPlansData.beginnerFitness30.title), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      // No subscription in this harness: a free user, so the button says Pro.
+      expect(find.text('Unlock day 1 with Pro'), findsOneWidget);
       expect(find.text('3'), findsOneWidget); // AppBar updated streak
     });
 

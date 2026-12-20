@@ -89,10 +89,8 @@ class _SixPackChallengeSelectionScreenState extends State<SixPackChallengeSelect
     final sub = Provider.of<SubscriptionProvider?>(context);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        title: Text('30 Day Abs Challenge', style: TextStyle(color: ColorManager.textPrimary)),
-        backgroundColor: ColorManager.background,
+        title: Text('30 day abs challenge', style: TextStyle(color: ColorManager.textPrimary)),
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),
@@ -168,7 +166,7 @@ class _SixPackChallengeSelectionScreenState extends State<SixPackChallengeSelect
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Core vs. Fat Loss Tip',
+                      'Core vs. fat loss tip',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 12.sp,
@@ -191,7 +189,7 @@ class _SixPackChallengeSelectionScreenState extends State<SixPackChallengeSelect
                   '${Routes.transformationPlanDetailRoute}?planId=weight_loss_60',
                 ),
                 child: Text(
-                  'Explore 60-Day',
+                  'Explore 60-day',
                   style: TextStyle(color: ColorManager.accentText, fontWeight: FontWeight.bold),
                 ),
               ),

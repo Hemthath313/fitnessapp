@@ -84,7 +84,7 @@ void main() {
         ),
         GoRoute(
           path: Routes.bulkingDietRoute,
-          builder: (context, state) => const Scaffold(body: Text('Bulking Diet Page')),
+          builder: (context, state) => const Scaffold(body: Text('Bulking diet Page')),
         ),
         GoRoute(
           path: Routes.mealsTodayRoute,
@@ -92,7 +92,7 @@ void main() {
         ),
         GoRoute(
           path: Routes.strengthAnalyticsRoute,
-          builder: (context, state) => const Scaffold(body: Text('Strength Analytics Page')),
+          builder: (context, state) => const Scaffold(body: Text('Strength analytics Page')),
         ),
         GoRoute(
           path: Routes.mainRoute,
@@ -137,7 +137,7 @@ void main() {
       expect(mbPlan.highlights.any((h) => h.contains('4-5 Day Hypertrophy Split')), isTrue);
       expect(mbPlan.highlights.any((h) => h.contains('10-15% Clean Caloric Surplus')), isTrue);
       expect(mbPlan.highlights.any((h) => h.contains('Progressive Overload Tracking')), isTrue);
-      expect(mbPlan.highlights.any((h) => h.contains('Scheduled Deload Weeks')), isTrue);
+      expect(mbPlan.highlights.any((h) => h.contains('Planned lighter weeks')), isTrue);
     });
 
     test('2. Total days across all 13 weeks equals exactly 90 days without ghost days', () {
@@ -376,20 +376,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
       expect(find.text('90 DAYS'), findsOneWidget);
-      expect(find.text('Muscle Gain Guide: What to Expect'), findsOneWidget);
+      expect(find.text('Muscle gain guide: what to expect'), findsOneWidget);
 
       // Verify Muscle Gain Guide Card exists
       final guideCardFinder = find.byKey(const Key('muscle_gain_onboarding_guide_card'));
       expect(guideCardFinder, findsOneWidget);
 
       // Verify guidance points
-      expect(find.text('90-Day Hypertrophy: Science & Overload Guidelines'), findsOneWidget);
-      expect(find.text('4–5 Training Days per Week'), findsOneWidget);
-      expect(find.text('Progressive Overload Principle'), findsOneWidget);
-      expect(find.text('Scheduled Deload Weeks'), findsOneWidget);
-      expect(find.text('Clean Caloric Surplus (10–15%)'), findsOneWidget);
+      expect(find.text('90-day muscle growth: science & overload guidelines'), findsOneWidget);
+      expect(find.text('4–5 training days a week'), findsOneWidget);
+      expect(find.text('Add weight over time'), findsOneWidget);
+      expect(find.text('Planned lighter weeks'), findsOneWidget);
+      expect(find.text('Small calorie surplus (10–15%)'), findsOneWidget);
 
       // Verify companion action buttons
       expect(find.byKey(const Key('explore_bulking_diet_from_detail_btn')), findsOneWidget);
@@ -424,7 +424,7 @@ void main() {
       await tester.pumpAndSettle();
       // Verify orientation banner
       expect(find.byKey(const Key('muscle_gain_roadmap_orientation_banner')), findsOneWidget);
-      expect(find.textContaining('Hypertrophy Rule: Progressive Overload'), findsOneWidget);
+      expect(find.textContaining('Muscle rule: add weight over time'), findsOneWidget);
 
       // Scroll to Progressive Overload Advisory Card
       final overloadCard = find.byKey(const Key('muscle_gain_progressive_overload_card'));
@@ -437,11 +437,11 @@ void main() {
       expect(find.byKey(const Key('nutrition_bar_meals_today_btn')), findsOneWidget);
       expect(find.byKey(const Key('nutrition_bar_log_water_btn')), findsOneWidget);
       // One food destination: "Meals today" (no separate Bulking Diet links).
-      expect(find.text('Bulking Diet'), findsNothing);
+      expect(find.text('Bulking diet'), findsNothing);
       expect(find.text('Meals today'), findsNWidgets(2));
     });
 
-    testWidgets('14. Progress Screen renders hypertrophic nutrition targets and Bulking Diet bridge', (tester) async {
+    testWidgets('14. Progress Screen renders hypertrophic nutrition targets and Bulking diet bridge', (tester) async {
       final provider = TransformationProvider(autoLoad: false);
       provider.userIdOverrideForTesting = 'hypertrophy_tester';
       provider.activeDocSaverForTesting = (uid, data) async {};
@@ -466,7 +466,7 @@ void main() {
       final nutritionCard = find.byKey(const Key('transformation_nutrition_hydration_card'));
       await tester.scrollUntilVisible(nutritionCard, 300);
       expect(nutritionCard, findsOneWidget);
-      expect(find.textContaining('Personalized targets to support lean muscle hypertrophy'), findsOneWidget);
+      expect(find.textContaining('Your targets for building lean muscle'), findsOneWidget);
 
       // Verify Bulking Diet bridge
       final bulkingDietBtn = find.byKey(const Key('progress_muscle_fuel_btn'));
@@ -484,7 +484,7 @@ void main() {
 
       final completedState = UserTransformationState(
         planId: 'muscle_building_90',
-        planTitle: '90-Day Muscle Building Challenge',
+        planTitle: '90-day muscle building challenge',
         startDate: DateTime.now().subtract(const Duration(days: 90)),
         targetEndDate: DateTime.now(),
         currentDay: 90,
@@ -506,19 +506,19 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify 4 graduation pathways exist
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
-      expect(find.text('Graduate to Your Next Chapter'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
+      expect(find.text('Graduate to your next chapter'), findsOneWidget);
 
-      expect(find.text('Repeat 90-Day Hypertrophy Cycle'), findsOneWidget);
+      expect(find.text('Repeat 90-day muscle growth cycle'), findsOneWidget);
       expect(find.byKey(const Key('graduate_mb_to_repeat_btn')), findsOneWidget);
 
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_mb_to_strength_btn')), findsOneWidget);
 
-      expect(find.text('General Fitness & Muscle Maintenance'), findsOneWidget);
+      expect(find.text('General fitness & muscle maintenance'), findsOneWidget);
       expect(find.byKey(const Key('graduate_mb_to_maintenance_btn')), findsOneWidget);
 
-      expect(find.text('60-Day Fat Loss & Cutting Challenge'), findsOneWidget);
+      expect(find.text('60-day fat loss & cutting challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_mb_to_cut_btn')), findsOneWidget);
 
       // Verify user is NOT auto-enrolled

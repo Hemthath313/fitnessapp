@@ -41,8 +41,7 @@ class TransformationCompletionScreen extends StatelessWidget {
 
     if (state == null) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
-        appBar: AppBar(title: const Text('Programme Completion')),
+        appBar: AppBar(title: const Text('Programme completion')),
         body: const Center(child: Text('No transformation record found.')),
       );
     }
@@ -68,9 +67,8 @@ class TransformationCompletionScreen extends StatelessWidget {
     final completedWorkouts = state.completedDayIndices.length;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        title: const Text('Programme Completed'),
+        title: const Text('Programme completed'),
         backgroundColor: ColorManager.surface,
         elevation: 0,
         centerTitle: true,
@@ -123,7 +121,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20.r),
                     ),
                     child: Text(
-                      'ACHIEVEMENT UNLOCKED',
+                      'Achievement unlocked',
                       style: TextStyle(
                         color: ColorManager.successText,
                         fontSize: 11.sp,
@@ -144,7 +142,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    'Completed on $dateStr • ${state.totalDays} Days Journey',
+                    'Completed on $dateStr • ${state.totalDays} days journey',
                     style: TextStyle(
                       color: ColorManager.textSecondary,
                       fontSize: 12.sp,
@@ -169,7 +167,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Transformation Summary',
+                    'Transformation summary',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 16.sp,
@@ -191,7 +189,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                       if (startingWeight != null) ...[
                         Expanded(
                           child: _buildMetricTile(
-                            label: 'Start Weight',
+                            label: 'Start weight',
                             value: Units.weightText(startingWeight),
                             subtext: 'Day 1',
                             icon: Icons.monitor_weight_outlined,
@@ -201,7 +199,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                       if (finalWeight != null) ...[
                         Expanded(
                           child: _buildMetricTile(
-                            label: 'Final Weight',
+                            label: 'Final weight',
                             value: Units.weightText(finalWeight),
                             subtext: 'Completed',
                             icon: Icons.check_circle_outline_rounded,
@@ -211,7 +209,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                       if (weightChange != null) ...[
                         Expanded(
                           child: _buildMetricTile(
-                            label: 'Net Change',
+                            label: 'Net change',
                             value: Units.deltaText(weightChange),
                             subtext: weightChange <= 0 ? 'Lost' : 'Gained',
                             icon: Icons.trending_down_rounded,
@@ -248,7 +246,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Milestones Earned (${state.milestones.length})',
+                    'Milestones earned (${state.milestones.length})',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 14.sp,
@@ -335,10 +333,10 @@ class TransformationCompletionScreen extends StatelessWidget {
                 key: const Key('completion_explore_another_cta'),
                 onPressed: () =>
                     context.pushReplacement(Routes.transformationPlansRoute),
-                icon: const Icon(Icons.explore_rounded,
+                icon: Icon(Icons.explore_rounded,
                     size: 18, color: ColorManager.onMint),
                 label: Text(
-                  'Explore Another Challenge',
+                  'Explore another challenge',
                   style: TextStyle(
                     color: ColorManager.onMint,
                     fontSize: 14.sp,
@@ -370,7 +368,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Return to Dashboard',
+                  'Return to dashboard',
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w600,
@@ -444,7 +442,7 @@ class TransformationCompletionScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Body Measurement Evolution',
+            'Body measurement evolution',
             style: TextStyle(
               color: ColorManager.textPrimary,
               fontSize: 14.sp,
@@ -581,7 +579,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Graduate to Your Next Programme',
+                      'Graduate to your next programme',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 14.sp,
@@ -606,9 +604,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 1: Muscle Building 90
           _buildGraduationOptionCard(
             context: context,
-            title: '90-Day Muscle Building Challenge',
+            title: '90-day muscle building challenge',
             subtitle: 'Pack on dense lean mass, increase size & progressive strength',
-            tag: 'Goal: Build Muscle & Size',
+            tag: 'Goal: build muscle & size',
             colorHex: '0xFF2F6BFF',
             planId: 'muscle_building_90',
             buttonKey: const Key('graduate_to_muscle_building_btn'),
@@ -618,9 +616,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 2: Weight Loss 60
           _buildGraduationOptionCard(
             context: context,
-            title: '60-Day Weight Loss Challenge',
+            title: '60-day weight loss challenge',
             subtitle: 'Burn body fat, sculpt athletic definition & build conditioning',
-            tag: 'Goal: Lose Body Fat',
+            tag: 'Goal: lose body fat',
             colorHex: '0xFFFF5E36',
             planId: 'weight_loss_60',
             buttonKey: const Key('graduate_to_weight_loss_btn'),
@@ -630,9 +628,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 3: Strength Building 12-Week
           _buildGraduationOptionCard(
             context: context,
-            title: '12-Week Strength Building Challenge',
-            subtitle: 'Skyrocket your compound lifts and build dense tendon strength',
-            tag: 'Goal: Raw Compound Strength',
+            title: '12-week strength building challenge',
+            subtitle: 'Skyrocket your big lifts and build dense tendon strength',
+            tag: 'Goal: strength on the big lifts',
             colorHex: '0xFF9B51E0',
             planId: 'strength_12_week',
             buttonKey: const Key('graduate_to_strength_btn'),
@@ -642,13 +640,13 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 4: Continued General Fitness
           _buildGraduationOptionCard(
             context: context,
-            title: 'Continued General Fitness',
+            title: 'Continued general fitness',
             subtitle: 'Maintain your newly built habit with flexible custom splits & logging',
-            tag: 'Goal: Active Lifestyle',
+            tag: 'Goal: active lifestyle',
             colorHex: '0xFF00B074',
             planId: 'general_fitness',
             buttonKey: const Key('graduate_to_maintenance_btn'),
-            actionLabel: 'Return to Dashboard',
+            actionLabel: 'Return to dashboard',
             onActionPressed: () => context.go(Routes.mainRoute),
           ),
         ],
@@ -694,7 +692,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Graduate to Your Next Chapter',
+                      'Graduate to your next chapter',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 14.sp,
@@ -719,13 +717,13 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 1: Continue General Fitness & Maintenance
           _buildGraduationOptionCard(
             context: context,
-            title: 'General Fitness & Lifestyle Maintenance',
+            title: 'General fitness & lifestyle maintenance',
             subtitle: 'Sustain your newly transformed physique with flexible splits and calorie balance',
-            tag: 'Goal: Sustain Results',
+            tag: 'Goal: sustain results',
             colorHex: '0xFF00B074',
             planId: 'general_fitness',
             buttonKey: const Key('graduate_wl_to_maintenance_btn'),
-            actionLabel: 'Return to Dashboard',
+            actionLabel: 'Return to dashboard',
             onActionPressed: () => context.go(Routes.mainRoute),
           ),
           SizedBox(height: 12.h),
@@ -733,9 +731,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 2: 90-Day Muscle Building Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: '90-Day Muscle Building Challenge',
-            subtitle: 'Transition from fat loss to lean muscle hypertrophy with a slight caloric surplus',
-            tag: 'Goal: Build Muscle & Size',
+            title: '90-day muscle building challenge',
+            subtitle: 'Transition from fat loss to lean muscle growth with a slight calorie surplus',
+            tag: 'Goal: build muscle & size',
             colorHex: '0xFF2F6BFF',
             planId: 'muscle_building_90',
             buttonKey: const Key('graduate_wl_to_muscle_btn'),
@@ -745,9 +743,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 3: 12-Week Strength Building Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: '12-Week Strength Building Challenge',
-            subtitle: 'Skyrocket your compound lifts (Squat, Bench, Deadlift) and dense tendon power',
-            tag: 'Goal: Raw Compound Strength',
+            title: '12-week strength building challenge',
+            subtitle: 'Skyrocket your big lifts (squat, bench, deadlift) and dense tendon power',
+            tag: 'Goal: strength on the big lifts',
             colorHex: '0xFF9B51E0',
             planId: 'strength_12_week',
             buttonKey: const Key('graduate_wl_to_strength_btn'),
@@ -757,9 +755,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 4: Repeat 60-Day Weight Loss Cycle
           _buildGraduationOptionCard(
             context: context,
-            title: 'Repeat 60-Day Weight Loss Challenge',
+            title: 'Repeat 60-day weight loss challenge',
             subtitle: 'Take a 1–2 week maintenance break, then launch another focused fat loss wave',
-            tag: 'Goal: Additional Fat Loss',
+            tag: 'Goal: additional fat loss',
             colorHex: '0xFFFF5E36',
             planId: 'weight_loss_60',
             buttonKey: const Key('graduate_wl_to_repeat_btn'),
@@ -807,7 +805,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Graduate to Your Next Chapter',
+                      'Graduate to your next chapter',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 14.sp,
@@ -832,9 +830,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 1: Continue Hypertrophy Progression (Repeat 90-Day Hypertrophy Cycle)
           _buildGraduationOptionCard(
             context: context,
-            title: 'Repeat 90-Day Hypertrophy Cycle',
-            subtitle: 'Take a 1-week deload, recalculate your maintenance calories, and target new muscle volume records',
-            tag: 'Goal: Hypertrophy',
+            title: 'Repeat 90-day muscle growth cycle',
+            subtitle: 'Take a lighter week, recalculate your maintenance calories, and target new muscle volume records',
+            tag: 'Goal: muscle growth',
             colorHex: '0xFF2F6BFF',
             planId: 'muscle_building_90',
             buttonKey: const Key('graduate_mb_to_repeat_btn'),
@@ -844,9 +842,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 2: 12-Week Strength Building Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: '12-Week Strength Building Challenge',
-            subtitle: 'Convert your new muscle mass into maximal 1RM compound strength across Squat, Bench & Deadlift',
-            tag: 'Goal: Raw Strength',
+            title: '12-week strength building challenge',
+            subtitle: 'Convert your new muscle mass into maximum big-lift strength across squat, bench & deadlift',
+            tag: 'Goal: raw strength',
             colorHex: '0xFF9B51E0',
             planId: 'strength_12_week',
             buttonKey: const Key('graduate_mb_to_strength_btn'),
@@ -856,13 +854,13 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 3: General Fitness & Muscle Maintenance
           _buildGraduationOptionCard(
             context: context,
-            title: 'General Fitness & Muscle Maintenance',
+            title: 'General fitness & muscle maintenance',
             subtitle: 'Sustain your newly built muscle with flexible training splits at maintenance calories',
-            tag: 'Goal: Retain & Maintain',
+            tag: 'Goal: retain & maintain',
             colorHex: '0xFF00B074',
             planId: 'general_fitness',
             buttonKey: const Key('graduate_mb_to_maintenance_btn'),
-            actionLabel: 'Return to Dashboard',
+            actionLabel: 'Return to dashboard',
             onActionPressed: () => context.go(Routes.mainRoute),
           ),
           SizedBox(height: 12.h),
@@ -870,9 +868,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 4: 60-Day Fat Loss & Cutting Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: '60-Day Fat Loss & Cutting Challenge',
+            title: '60-day fat loss & cutting challenge',
             subtitle: 'Strip body fat while preserving your new muscle mass to reveal peak vascular definition',
-            tag: 'Goal: Cut & Definition',
+            tag: 'Goal: cut & definition',
             colorHex: '0xFFFF5E36',
             planId: 'weight_loss_60',
             buttonKey: const Key('graduate_mb_to_cut_btn'),
@@ -890,12 +888,12 @@ class TransformationCompletionScreen extends StatelessWidget {
         color: ColorManager.surface,
         borderRadius: BorderRadius.circular(AppRadius.card.r),
         border: Border.all(
-          color: ColorManager.violet.withValues(alpha: 0.5),
+          color: ColorManager.primary.withValues(alpha: 0.5),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: ColorManager.violet.withValues(alpha: 0.1),
+            color: ColorManager.primary.withValues(alpha: 0.1),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -909,10 +907,10 @@ class TransformationCompletionScreen extends StatelessWidget {
               Container(
                 padding: EdgeInsets.all(8.w),
                 decoration: BoxDecoration(
-                  color: ColorManager.violet.withValues(alpha: 0.2),
+                  color: ColorManager.primary.withValues(alpha: 0.2),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.emoji_events_rounded, color: ColorManager.violet, size: 20.sp),
+                child: Icon(Icons.emoji_events_rounded, color: ColorManager.primaryText, size: 20.sp),
               ),
               SizedBox(width: 10.w),
               Expanded(
@@ -920,7 +918,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Graduate to Your Next Chapter',
+                      'Graduate to your next chapter',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 14.sp,
@@ -945,9 +943,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 1: Repeat 12-Week Strength Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: 'Repeat 12-Week Strength Challenge',
-            subtitle: 'Take a 1-week deload, recalculate your 1RM starting baselines, and initiate a new linear wave',
-            tag: 'Goal: Compound Strength',
+            title: 'Repeat 12-week strength challenge',
+            subtitle: 'Take a lighter week, recalculate your estimated max starting baselines, and initiate a new linear wave',
+            tag: 'Goal: big-lift strength',
             colorHex: '0xFF9B51E0',
             planId: 'strength_12_week',
             buttonKey: const Key('graduate_sb_to_repeat_btn'),
@@ -957,9 +955,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 2: 90-Day Muscle Building Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: '90-Day Muscle Building Challenge',
-            subtitle: 'Leverage your new strength numbers to lift heavier volume in a dedicated hypertrophy split',
-            tag: 'Goal: Hypertrophy & Size',
+            title: '90-day muscle building challenge',
+            subtitle: 'Leverage your new strength numbers to lift heavier volume in a dedicated muscle-building split',
+            tag: 'Goal: muscle growth & size',
             colorHex: '0xFF2F6BFF',
             planId: 'muscle_building_90',
             buttonKey: const Key('graduate_sb_to_muscle_btn'),
@@ -969,13 +967,13 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 3: General Fitness & Strength Maintenance
           _buildGraduationOptionCard(
             context: context,
-            title: 'General Fitness & Strength Maintenance',
-            subtitle: 'Maintain your baseline compound lifts with flexible training splits at maintenance energy',
-            tag: 'Goal: Retain & Maintain',
+            title: 'General fitness & strength maintenance',
+            subtitle: 'Maintain your baseline big lifts with flexible training splits at maintenance energy',
+            tag: 'Goal: retain & maintain',
             colorHex: '0xFF00B074',
             planId: 'general_fitness',
             buttonKey: const Key('graduate_sb_to_maintenance_btn'),
-            actionLabel: 'Return to Dashboard',
+            actionLabel: 'Return to dashboard',
             onActionPressed: () => context.go(Routes.mainRoute),
           ),
           SizedBox(height: 12.h),
@@ -983,9 +981,9 @@ class TransformationCompletionScreen extends StatelessWidget {
           // Option 4: 60-Day Fat Loss & Cutting Challenge
           _buildGraduationOptionCard(
             context: context,
-            title: '60-Day Fat Loss & Cutting Challenge',
+            title: '60-day fat loss & cutting challenge',
             subtitle: 'Preserve your newly gained tendon power and dense muscle while shedding body fat',
-            tag: 'Goal: Cut & Definition',
+            tag: 'Goal: cut & definition',
             colorHex: '0xFFFF5E36',
             planId: 'weight_loss_60',
             buttonKey: const Key('graduate_sb_to_cut_btn'),
@@ -1003,7 +1001,7 @@ class TransformationCompletionScreen extends StatelessWidget {
     required String colorHex,
     required String planId,
     required Key buttonKey,
-    String actionLabel = 'Explore Programme',
+    String actionLabel = 'See programme',
     VoidCallback? onActionPressed,
   }) {
     Color optionColor;
@@ -1132,7 +1130,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   Icon(Icons.fitness_center_rounded, color: ColorManager.warningText, size: 22),
                   SizedBox(width: 8.w),
                   Text(
-                    'Strength Achievements',
+                    'Strength achievements',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 16.sp,
@@ -1158,7 +1156,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   SizedBox(width: 8.w),
                   Expanded(
                     child: _buildMetricTile(
-                      label: 'PRs Set',
+                      label: 'Personal bests set',
                       value: '${summary.prsAchieved.length}',
                       subtext: 'Records',
                       icon: Icons.emoji_events_rounded,
@@ -1168,7 +1166,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                   SizedBox(width: 8.w),
                   Expanded(
                     child: _buildMetricTile(
-                      label: '1RM Gain',
+                      label: 'Estimated max gain',
                       value: '+${Units.weightText(summary.totalEstimated1RMGain)}',
                       subtext: 'Estimated',
                       icon: Icons.trending_up_rounded,
@@ -1181,7 +1179,7 @@ class TransformationCompletionScreen extends StatelessWidget {
               if (summary.exerciseProgressions.isNotEmpty) ...[
                 SizedBox(height: 14.h),
                 Text(
-                  'Most Improved Exercises',
+                  'Most improved exercises',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 12.sp,
@@ -1215,7 +1213,7 @@ class TransformationCompletionScreen extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                               ),
                               Text(
-                                'Baseline: ${Units.weightText(p.startingWeight)} → Final: ${Units.weightText(p.latestWeight)}',
+                                'Baseline: ${Units.weightText(p.startingWeight)} → final: ${Units.weightText(p.latestWeight)}',
                                 style: TextStyle(
                                   color: ColorManager.textSecondary,
                                   fontSize: 12.sp,

@@ -138,7 +138,7 @@ class _ReminderOptInCardState extends State<ReminderOptInCard> {
               SizedBox(width: 10.w),
               Expanded(
                 child: Text(
-                  'Reminder set for ${_time.format(context)}. Change it any time in Profile.',
+                  'Reminder set for ${_time.format(context)}. Change it any time in profile.',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,

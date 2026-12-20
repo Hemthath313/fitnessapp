@@ -23,6 +23,28 @@ class ConsumptionProvider with ChangeNotifier {
   /// from the day's mealRecords document).
   int _planConsumedCalories = 0;
 
+  /// When a Transformation Programme is active, meals are logged directly to
+  /// `meals/{uid}/mealData` (`manualCaloriesToday`), so stale legacy
+  /// `mealRecords` calories must not be double-counted.
+  bool _ignoreLegacyPlanCalories = false;
+
+  bool get ignoreLegacyPlanCalories => _ignoreLegacyPlanCalories;
+
+  void setIgnoreLegacyPlanCalories(bool value) {
+    if (_ignoreLegacyPlanCalories == value) return;
+    _ignoreLegacyPlanCalories = value;
+    _recomputeConsumed();
+    notifyListeners();
+  }
+
+  /// Effective consumed calories for today given whether a Transformation
+  /// Programme is active (safe to call during build without notifying).
+  int effectiveConsumedCalories({required bool hasActiveProgramme}) {
+    final includeLegacy = !hasActiveProgramme && !_ignoreLegacyPlanCalories;
+    return (includeLegacy ? _planConsumedCalories : 0) +
+        manualCaloriesToday.round();
+  }
+
   static bool _isSameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -41,18 +63,26 @@ class ConsumptionProvider with ChangeNotifier {
   double get manualFatsToday =>
       todaysMeals.fold(0.0, (total, m) => total + m.fats);
 
-  /// Today's total: plan meals ticked off + meals logged by hand. This is the
-  /// number the Home calorie ring shows.
+  /// Today's total: plan meals ticked off + meals logged by hand (or only the
+  /// unified `mealData` ledger when a Transformation Programme is active).
+  /// This is the number the Home calorie ring shows.
   void _recomputeConsumed() {
-    consumedCalories = _planConsumedCalories + manualCaloriesToday.round();
+    consumedCalories =
+        (_ignoreLegacyPlanCalories ? 0 : _planConsumedCalories) +
+            manualCaloriesToday.round();
   }
 
   @visibleForTesting
-  void setMealsForTesting(List<MealModel> meals, {int planCalories = 0}) {
+  void setMealsForTesting(
+    List<MealModel> meals, {
+    int planCalories = 0,
+    bool ignoreLegacyPlanCalories = false,
+  }) {
     _meals
       ..clear()
       ..addAll(meals);
     _planConsumedCalories = planCalories;
+    _ignoreLegacyPlanCalories = ignoreLegacyPlanCalories;
     _recomputeConsumed();
   }
 

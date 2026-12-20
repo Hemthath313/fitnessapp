@@ -35,7 +35,7 @@ Future<void> _pumpSplit(WidgetTester tester, Widget page) async {
 }
 
 void main() {
-  group('Workout Splits: Use this split', () {
+  group('Workout splits: Use this split', () {
     // The day count is what picks the plan template in the Plan Builder:
     // 3 full body, 4 upper/lower, 5 bro split, 6 push/pull/legs.
     final cases = <(String, Widget, int)>[
@@ -46,7 +46,7 @@ void main() {
     ];
 
     for (final (name, page, days) in cases) {
-      testWidgets('$name opens the Plan Builder for $days days', (tester) async {
+      testWidgets('$name opens the Plan builder for $days days', (tester) async {
         await _pumpSplit(tester, page);
         await tester.tap(find.byKey(const Key('use_this_split_button')));
         await tester.pumpAndSettle();

@@ -38,7 +38,7 @@ void main() {
             ExerciseData.triceps.length +
             ExerciseData.abs.length,
       );
-      expect(ExerciseData.all.length, 145);
+      expect(ExerciseData.all.length, 146);
     });
 
     test('Canonical exercise search matches exact, substring, multi-word tokens, and legacy aliases', () {
@@ -362,7 +362,7 @@ void main() {
 
       expect(find.text('Dumbbell Arnold Press'), findsOneWidget);
       expect(find.text('Dumbbells'), findsOneWidget);
-      expect(find.text('Showing 1 of 135 exercises'), findsOneWidget);
+      expect(find.text('Showing 1 of 136 exercises'), findsOneWidget);
 
       // Clearing all filters returns to the muscle-group category grid
       await tester.tap(find.byKey(const Key('clear_body_parts_filters_button')));

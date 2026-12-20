@@ -97,7 +97,7 @@ class _MuscleActivationChartState extends State<MuscleActivationChart> {
           Padding(
             padding: EdgeInsets.only(left: 8.w, bottom: 8.h),
             child: Text(
-              'Training Distribution (Muscle Groups)',
+              'Training distribution (muscle groups)',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 16.sp,
@@ -294,7 +294,7 @@ class _MuscleActivationChartState extends State<MuscleActivationChart> {
                                 Icon(Icons.lock_rounded, color: ColorManager.warningText, size: 26.sp),
                                 SizedBox(height: 8.h),
                                 Text(
-                                  'Muscle Training Breakdown',
+                                  'Muscle training breakdown',
                                   style: TextStyle(
                                     color: ColorManager.textPrimary,
                                     fontSize: 14.sp,

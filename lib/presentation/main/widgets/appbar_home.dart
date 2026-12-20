@@ -4,6 +4,7 @@ import 'package:fitness_app/presentation/home/providers/statistics_provider.dart
 import 'package:fitness_app/presentation/profile/profile_data.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
+import 'package:fitness_app/presentation/progress/progress_hub_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -32,9 +33,9 @@ class _HomePageAppBarWidgetState extends State<HomePageAppBarWidget> {
 
   String _getGreeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good Morning';
-    if (hour < 17) return 'Good Afternoon';
-    return 'Good Evening';
+    if (hour < 12) return 'Good morning';
+    if (hour < 17) return 'Good afternoon';
+    return 'Good evening';
   }
 
   @override
@@ -100,7 +101,7 @@ class _HomePageAppBarWidgetState extends State<HomePageAppBarWidget> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [ColorManager.primaryDark, ColorManager.primary],
+                  colors: [ColorManager.primary, ColorManager.primary],
                 ),
               ),
               child: Center(
@@ -163,6 +164,7 @@ class _HomePageAppBarWidgetState extends State<HomePageAppBarWidget> {
           onTap: () {
             // Switch to the History tab rather than stacking a second copy.
             if (MainPage.isShowing) {
+              ProgressHubPage.sectionRequest.value = ProgressHubPage.activity;
               MainPage.tabRequest.value = MainPage.historyTab;
             } else {
               context.push(Routes.workoutHistoryRoute);
@@ -242,20 +244,7 @@ class _HomePageAppBarWidgetState extends State<HomePageAppBarWidget> {
           ),
         )),
         ),
-        SizedBox(width: 8.w),
-        // Premium
-        IconButton(tooltip: 'Go Premium', 
-          onPressed: () => context.push(Routes.premiumScreen),
-          style: IconButton.styleFrom(
-            backgroundColor: ColorManager.premium.withValues(alpha: 0.16),
-            minimumSize: Size(44.w, 44.w),
-          ),
-          icon: Icon(
-            Icons.workspace_premium_rounded,
-            color: ColorManager.warningText,
-            size: 22.sp,
-          ),
-        ),
+        // Pro lives in Me › Gym Buddy Pro, not in the Today header.
         SizedBox(width: 20.w),
       ],
     ).animate().fadeIn(duration: 500.ms);

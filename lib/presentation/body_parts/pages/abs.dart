@@ -8,8 +8,8 @@ class AbsExercisesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BodyPartExercisesPage(
-      title: 'Abs Workouts',
-      tagline: 'Build a Strong Core',
+      title: 'Abs workouts',
+      tagline: 'Build a strong core',
       exercises: ExerciseData.abs,
       category: 'Abs',
     );

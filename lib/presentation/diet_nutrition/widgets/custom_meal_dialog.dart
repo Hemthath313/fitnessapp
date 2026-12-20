@@ -21,7 +21,7 @@ class CustomMealInput {
   final int fats;
 }
 
-/// Shows the "Add Custom Meal" dialog. Returns null when cancelled.
+/// Shows the "Add custom meal" dialog. Returns null when cancelled.
 Future<CustomMealInput?> showCustomMealDialog(BuildContext context) {
   return showDialog<CustomMealInput>(
     context: context,
@@ -145,7 +145,7 @@ class _CustomMealDialogState extends State<_CustomMealDialog> {
         borderRadius: BorderRadius.circular(AppRadius.card),
       ),
       title: Text(
-        'Add Custom Meal',
+        'Add custom meal',
         textAlign: TextAlign.center,
         style: TextStyle(
           fontSize: AppType.headline,
@@ -159,7 +159,7 @@ class _CustomMealDialogState extends State<_CustomMealDialog> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              _field(_name, 'Meal Name', validator: CustomMealValidation.name),
+              _field(_name, 'Meal name', validator: CustomMealValidation.name),
               _field(_calories, 'Calories',
                   validator: CustomMealValidation.calories,
                   numeric: true,

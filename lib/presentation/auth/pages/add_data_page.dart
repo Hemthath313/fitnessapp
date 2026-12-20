@@ -302,9 +302,7 @@ class _AddDataPageState extends State<AddDataPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         elevation: SizeManager.s0,
       ),
       body: SafeArea(
@@ -344,7 +342,7 @@ class _AddDataPageState extends State<AddDataPage> {
                         value: _progress,
                         minHeight: 6.h,
                         backgroundColor: ColorManager.divider,
-                        valueColor: const AlwaysStoppedAnimation<Color>(
+                        valueColor: AlwaysStoppedAnimation<Color>(
                             ColorManager.primary),
                       ),
                     ),

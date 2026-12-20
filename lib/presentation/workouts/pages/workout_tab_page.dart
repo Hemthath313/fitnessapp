@@ -1,11 +1,12 @@
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
-import 'package:fitness_app/presentation/journal/widgets/weekly_schedule_widget.dart';
 import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
 import 'package:fitness_app/utils/managers/asset_manager.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
+import 'package:fitness_app/utils/managers/app_font.dart';
+import 'package:fitness_app/presentation/workouts/widgets/train_sections.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -75,206 +76,190 @@ class _WorkoutTabPageState extends State<WorkoutTabPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         bottom: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title (Home already greets the user by name).
-            Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 12.h),
-              child: Text(
-                'Workouts',
+        // Train: everything for doing workouts in one scroll. Rows for
+        // lists, a grid for the library, chips for tools; the only solid
+        // action-colour button is today's Start in "This week".
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Change / edit / reset plan live in the week's ⋯ menu.
+              Text(
+                'TRAIN',
                 style: TextStyle(
+                  fontFamily: AppFonts.displayFamily,
                   color: ColorManager.textPrimary,
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.bold,
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
                 ),
               ),
-            ),
+              SizedBox(height: 16.h),
+              // Today's workout comes first.
+              const TrainWeekPlan(),
+              SizedBox(height: 12.h),
+              // Two quiet ways to train off-plan, under the plan.
+              Row(
+                children: [
+                  Expanded(
+                    child: _QuietButton(
+                      key: const Key('workouts_start_workout_button'),
+                      icon: Icons.add_rounded,
+                      label: 'Empty workout',
+                      onTap: () =>
+                          DayWorkoutSessionPage.startQuickWorkout(context),
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  Expanded(
+                    child: _QuietButton(
+                      key: const Key('workouts_log_past_button'),
+                      icon: Icons.history_rounded,
+                      label: 'Log past workout',
+                      onTap: () => context.push(Routes.workoutLogRoute),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 28.h),
 
-            // One main action: start a live workout. Logging after the fact
-            // is a quiet secondary link, so only one blue button competes.
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: ElevatedButton.icon(
-                key: const Key('workouts_start_workout_button'),
-                onPressed: () => DayWorkoutSessionPage.startQuickWorkout(context),
-                icon: Icon(Icons.play_arrow_rounded, size: 22.sp, color: ColorManager.onMint),
-                label: Text('Start workout',
-                    style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.bold)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorManager.primary,
-                  foregroundColor: ColorManager.onMint,
-                  elevation: 0,
-                  minimumSize: Size.fromHeight(50.h),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.button.r),
+              // Exercise library: every body part at once.
+              TrainSectionLabel(
+                'Exercise library',
+                trailing: TextButton(
+                  onPressed: () => context.push(Routes.bodypartsPage),
+                  child: Text(
+                    'See all',
+                    style: TextStyle(
+                      color: ColorManager.primaryText,
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Center(
-              child: TextButton(
-                key: const Key('workouts_log_past_button'),
-                onPressed: () => context.push(Routes.workoutLogRoute),
-                child: Text.rich(
-                  TextSpan(
-                    text: 'or ',
-                    style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
-                    children: [
-                      TextSpan(
-                        text: 'log a past workout',
-                        style: TextStyle(
-                          color: ColorManager.primaryText,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 4.h),
+              SizedBox(height: 8.h),
+              _LibraryGrid(categories: _categories),
+              SizedBox(height: 24.h),
 
-            // One scroll, no hidden sub-tabs: plan, exercise library, then
-            // everything that used to sit behind "Explore".
-            Expanded(child: _WorkoutsBody(categories: _categories)),
-          ],
+              PremiumAwareBannerAd(
+                pageName: 'workouts',
+                framed: true,
+                margin: EdgeInsets.only(bottom: 24.h),
+              ),
+
+              const TrainProgrammes(),
+              SizedBox(height: 24.h),
+              const TrainTools(),
+              SizedBox(height: 96.h), // Space above the bottom bar
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _WorkoutsBody extends StatelessWidget {
-  final List<Map<String, dynamic>> categories;
-  const _WorkoutsBody({required this.categories});
+/// Outlined, quiet button (secondary action).
+class _QuietButton extends StatelessWidget {
+  const _QuietButton({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: 8.h),
-          // My plan for the week.
-          const WeeklyScheduleWidget(),
-          SizedBox(height: 28.h),
-
-          // Exercise Library Categories
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                'Exercise Library',
-                style: TextStyle(
-                  color: ColorManager.textPrimary,
-                  fontSize: 18.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              GestureDetector(
-                onTap: () => context.push(Routes.bodypartsPage),
-                child: Text(
-                  'See all',
-                  style: TextStyle(
-                    color: ColorManager.primaryText,
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 12.h),
-
-          SizedBox(
-            height: 96.h,
-            child: ListView.separated(
-              key: const Key('workouts_exercise_library_strip'),
-              scrollDirection: Axis.horizontal,
-              clipBehavior: Clip.none,
-              itemCount: categories.length,
-              separatorBuilder: (_, __) => SizedBox(width: 10.w),
-              itemBuilder: (context, index) {
-                final cat = categories[index];
-                final imageAsset = cat['image'] as String?;
-                return InkWell(
-                  onTap: () => context.push(cat['route'] as String),
-                  borderRadius: BorderRadius.circular(AppRadius.tile.r),
-                  child: Container(
-                    width: 90.w,
-                    padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 8.h),
-                    decoration: BoxDecoration(
-                      color: ColorManager.surface,
-                      boxShadow: ColorManager.cardShadow,
-                      borderRadius: BorderRadius.circular(AppRadius.tile.r),
-                      border: Border.all(color: ColorManager.divider),
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (imageAsset != null)
-                          Image.asset(
-                            imageAsset,
-                            width: 40.w,
-                            height: 40.h,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) => Icon(
-                              cat['icon'] as IconData,
-                              color: ColorManager.primaryText,
-                              size: 24.sp,
-                            ),
-                          )
-                        else
-                          Icon(
-                            cat['icon'] as IconData,
-                            color: ColorManager.primaryText,
-                            size: 24.sp,
-                          ),
-                        SizedBox(height: 6.h),
-                        Text(
-                          cat['label'] as String,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: ColorManager.textPrimary,
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          SizedBox(height: 20.h),
-
-          PremiumAwareBannerAd(
-            pageName: 'workouts',
-            framed: true,
-            margin: EdgeInsets.only(bottom: 20.h),
-          ),
-
-          // Used to be the hidden "Explore" sub-tab.
-          Text(
-            'More ways to train',
-            style: TextStyle(
-              color: ColorManager.textPrimary,
-              fontSize: 18.sp,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-          SizedBox(height: 12.h),
-          const MoreWaysToTrain(),
-          SizedBox(height: 80.h), // Safe spacing for bottom navigation
-        ],
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 18.sp),
+      label: Text(
+        label,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
       ),
+      style: OutlinedButton.styleFrom(
+        foregroundColor: ColorManager.textPrimary,
+        side: BorderSide(color: ColorManager.divider, width: 1.5),
+        minimumSize: Size.fromHeight(40.h),
+        padding: EdgeInsets.symmetric(horizontal: 8.w),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.button.r),
+        ),
+      ),
+    );
+  }
+}
+
+/// All eight body parts in a 4 × 2 grid (no sideways scrolling).
+class _LibraryGrid extends StatelessWidget {
+  const _LibraryGrid({required this.categories});
+
+  final List<Map<String, dynamic>> categories;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.count(
+      key: const Key('workouts_exercise_library_strip'),
+      crossAxisCount: 4,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      mainAxisSpacing: 8.w,
+      crossAxisSpacing: 8.w,
+      childAspectRatio: 0.95,
+      children: categories.map((cat) {
+        final imageAsset = cat['image'] as String?;
+        final radius = BorderRadius.circular(AppRadius.tile.r);
+        return Material(
+          color: ColorManager.surface,
+          borderRadius: radius,
+          child: InkWell(
+            onTap: () => context.push(cat['route'] as String),
+            borderRadius: radius,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (imageAsset != null)
+                  Image.asset(
+                    imageAsset,
+                    width: 34.w,
+                    height: 34.w,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => Icon(
+                      cat['icon'] as IconData,
+                      color: ColorManager.primaryText,
+                      size: 24.sp,
+                    ),
+                  )
+                else
+                  Icon(cat['icon'] as IconData,
+                      color: ColorManager.primaryText, size: 24.sp),
+                SizedBox(height: 6.h),
+                Text(
+                  cat['label'] as String,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: ColorManager.textPrimary,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      }).toList(),
     );
   }
 }

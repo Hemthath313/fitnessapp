@@ -44,7 +44,8 @@ void main() {
   test('raw fills fail as text, which is why text uses the *Text tokens', () {
     ColorManager.updateTheme(false);
     expect(_contrast(Colors.green, ColorManager.surface), lessThan(4.5));
-    ColorManager.updateTheme(true);
-    expect(_contrast(ColorManager.primary, ColorManager.surface), lessThan(4.5));
+    // The light-blue text token is for dark surfaces only: on white it is
+    // too faint, which is why light mode uses the deep blue primaryText.
+    expect(_contrast(ColorManager.brandTextDark, ColorManager.surface), lessThan(4.5));
   });
 }

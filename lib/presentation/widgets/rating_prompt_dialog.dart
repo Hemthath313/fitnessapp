@@ -77,7 +77,7 @@ class _RatingPromptDialogState extends State<RatingPromptDialog> {
             
             // Title
             Text(
-              'Enjoying GymBuddy?',
+              'Enjoying Gym Buddy?',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 18.sp,
@@ -154,7 +154,7 @@ class _RatingPromptDialogState extends State<RatingPromptDialog> {
                 TextButton(
                   onPressed: () => Navigator.of(context).pop(), // Closes without saving flagged state
                   child: Text(
-                    'Maybe Later',
+                    'Maybe later',
                     style: TextStyle(
                       color: ColorManager.textSecondary,
                       fontSize: 14.sp,

@@ -1,4 +1,3 @@
-import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -26,17 +25,15 @@ class TransformationHubScreen extends StatelessWidget {
     final specialisedPlans = TransformationPlansData.specialisedPlans;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Transformation Plans',
+          'Transformation plans',
           style: TextStyle(
             color: ColorManager.textPrimary,
-            fontSize: AppText.appBarTitle,
+            fontSize: 18.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(tooltip: 'Back', 
@@ -66,10 +63,10 @@ class TransformationHubScreen extends StatelessWidget {
                 SizedBox(height: 18.h),
               ],
 
-              _buildSectionTitle('Primary Programmes (${primaryPlans.length})'),
+              _buildSectionTitle('Primary programmes (${primaryPlans.length})'),
               SizedBox(height: 12.h),
               ...primaryPlans.map((plan) => Padding(
-                    padding: EdgeInsets.only(bottom: 16.h),
+                    padding: EdgeInsets.only(bottom: 12.h),
                     child: _buildProgrammeCard(
                       context,
                       plan,
@@ -80,21 +77,21 @@ class TransformationHubScreen extends StatelessWidget {
 
               SizedBox(height: 8.h),
               _buildSectionTitle(
-                  'Specialised Programmes (${specialisedPlans.length})'),
+                  'Specialised programmes (${specialisedPlans.length})'),
               SizedBox(height: 12.h),
               ...specialisedPlans.map((plan) => Padding(
-                    padding: EdgeInsets.only(bottom: 16.h),
+                    padding: EdgeInsets.only(bottom: 12.h),
                     child: _buildProgrammeCard(
                       context,
                       plan,
                       isActivePlan(plan),
-                      categoryBadge: 'Strength Specialisation',
+                      categoryBadge: 'Strength specialisation',
                       tone: HeroTone.purple,
                     ),
                   )),
 
               SizedBox(height: 8.h),
-              _buildSectionTitle('Mini Challenges (2)'),
+              _buildSectionTitle('Mini challenges (2)'),
               SizedBox(height: 12.h),
               // Same cards as the dashboard shelf, so View All really lists
               // every challenge.
@@ -121,7 +118,7 @@ class TransformationHubScreen extends StatelessWidget {
       text,
       style: TextStyle(
         color: ColorManager.textPrimary,
-        fontSize: 18.sp,
+        fontSize: 16.sp,
         fontWeight: FontWeight.bold,
       ),
     );
@@ -137,10 +134,8 @@ class TransformationHubScreen extends StatelessWidget {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            ColorManager.primary.withValues(alpha: 0.2),
-            ColorManager.surface,
-          ],
+          // Flat tint: no gradients.
+          colors: [ColorManager.primarySoft, ColorManager.primarySoft],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -165,7 +160,7 @@ class TransformationHubScreen extends StatelessWidget {
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    'CURRENTLY ENROLLED',
+                    'Currently enrolled',
                     style: TextStyle(
                       color: ColorManager.successText,
                       fontSize: 11.sp,
@@ -190,7 +185,7 @@ class TransformationHubScreen extends StatelessWidget {
             activeState.planTitle,
             style: TextStyle(
               color: ColorManager.textPrimary,
-              fontSize: 16.sp,
+              fontSize: 14.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -201,7 +196,7 @@ class TransformationHubScreen extends StatelessWidget {
               value: activeState.completionPercentage,
               minHeight: 6.h,
               backgroundColor: ColorManager.surfaceDark,
-              valueColor: const AlwaysStoppedAnimation<Color>(ColorManager.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(ColorManager.primary),
             ),
           ),
           SizedBox(height: 10.h),
@@ -226,7 +221,7 @@ class TransformationHubScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        'View Roadmap',
+                        'View roadmap',
                         style: TextStyle(
                           color: ColorManager.primaryText,
                           fontSize: 12.sp,
@@ -311,7 +306,7 @@ class TransformationHubScreen extends StatelessWidget {
                       'PRO',
                       style: TextStyle(
                         color: Colors.white,
-                        fontSize: 12.sp,
+                        fontSize: 11.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -330,7 +325,7 @@ class TransformationHubScreen extends StatelessWidget {
                     'ACTIVE',
                     style: TextStyle(
                       color: ColorManager.inkOnLight,
-                      fontSize: 12.sp,
+                      fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -338,7 +333,7 @@ class TransformationHubScreen extends StatelessWidget {
               ],
             ],
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 10.h),
           Padding(
             padding: EdgeInsets.only(right: GradientHeroCard.textInset),
             child: Text(
@@ -347,20 +342,20 @@ class TransformationHubScreen extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 color: Colors.white,
-                fontSize: 20.sp,
+                fontSize: 16.sp,
                 height: 1.2,
                 fontWeight: FontWeight.bold,
               ),
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 8.h),
           Wrap(
             spacing: 6.w,
             runSpacing: 6.h,
             children: [
               HeroMetaChip(
                 icon: Icons.calendar_today_rounded,
-                text: '${plan.durationDays} Days',
+                text: '${plan.durationDays} days',
               ),
               HeroMetaChip(
                 icon: Icons.trending_up_rounded,
@@ -368,7 +363,7 @@ class TransformationHubScreen extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 12.h),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -383,19 +378,19 @@ class TransformationHubScreen extends StatelessWidget {
                     ? Icons.map_rounded
                     : Icons.arrow_forward_rounded,
                 size: 16.sp,
-                color: ColorManager.inkOnLight,
+                color: Colors.white,
               ),
               label: Text(
-                isCurrentActive ? 'View Active Roadmap' : 'Explore Programme',
+                isCurrentActive ? 'View your plan' : 'See programme',
                 style: TextStyle(
-                  color: ColorManager.inkOnLight,
-                  fontSize: 14.sp,
+                  color: Colors.white,
+                  fontSize: 13.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 13.h),
+                backgroundColor: ColorManager.brand,
+                padding: EdgeInsets.symmetric(vertical: 10.h),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppRadius.button.r),
                 ),
@@ -411,13 +406,13 @@ class TransformationHubScreen extends StatelessWidget {
   String _getObjective(TransformationPlanBlueprint plan) {
     switch (plan.id) {
       case 'beginner_fitness_30':
-        return 'Habits & Form';
+        return 'Habits and form';
       case 'weight_loss_60':
-        return 'Fat Loss';
+        return 'Fat loss';
       case 'muscle_building_90':
-        return 'Hypertrophy';
+        return 'Muscle';
       case 'strength_12_week':
-        return 'Strength & 1RM';
+        return 'Strength';
       default:
         return 'Fitness';
     }
@@ -426,11 +421,11 @@ class TransformationHubScreen extends StatelessWidget {
   String _getBadge(TransformationPlanBlueprint plan) {
     switch (plan.id) {
       case 'beginner_fitness_30':
-        return 'Recommended for New Users';
+        return 'Good for new users';
       case 'weight_loss_60':
-        return 'Popular Fat Loss';
+        return 'Popular for fat loss';
       case 'muscle_building_90':
-        return 'Flagship Hypertrophy';
+        return 'Best for muscle';
       default:
         return 'Featured';
     }

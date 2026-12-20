@@ -87,7 +87,7 @@ class LegacyWorkoutLogCard extends StatelessWidget {
                 ),
                 IconButton(
                   icon: Icon(Icons.analytics_outlined, color: ColorManager.primaryText, size: 20.sp),
-                  tooltip: 'View Progression',
+                  tooltip: 'View progression',
                   onPressed: () => context.push(
                     '${Routes.exerciseTracker}?exerciseName=${Uri.encodeComponent(cleanName)}',
                   ),

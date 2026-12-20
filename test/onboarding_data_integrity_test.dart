@@ -382,7 +382,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(navigatedToHome, isFalse);
-      expect(find.text('Failed to save data: Exception: Network connection timed out'), findsOneWidget);
+      // The app shows a plain message, not the raw error.
+      expect(find.textContaining("Couldn't save your"), findsOneWidget);
       // User is still on onboarding page
       expect(find.text(StringsManager.enterData), findsOneWidget);
     });
@@ -506,7 +507,7 @@ void main() {
 
       expect(attempts, 1);
       expect(navigatedToHome, isFalse);
-      expect(find.text('Failed to save data: Exception: First attempt failed'), findsOneWidget);
+      expect(find.textContaining("Couldn't save your"), findsOneWidget);
 
       // Form inputs MUST be preserved
       final textFields = find.byType(TextField);

@@ -93,13 +93,13 @@ Widget _wrapWithScreenUtil({
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  group('Transformation Progress Tracking & Programme Completion Tests', () {
+  group('Transformation progress Tracking & Programme completion Tests', () {
     test('1. Intelligent Programme Progression generates transparent insights', () {
       final now = DateTime.now();
       // Case A: High consistency (completed 12 of 14 days)
       final activeStateHigh = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now.subtract(const Duration(days: 14)),
         targetEndDate: now.add(const Duration(days: 46)),
         currentDay: 14,
@@ -115,12 +115,12 @@ void main() {
         currentWeight: 83.5,
       );
       expect(insightsHigh.any((i) => i.type == 'progression'), isTrue);
-      expect(insightsHigh.first.title, 'Optimal Training Consistency');
+      expect(insightsHigh.first.title, 'Optimal training consistency');
 
       // Case B: Rapid weight drop (> 1.2 kg / week alert)
       final activeStateFastDrop = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now.subtract(const Duration(days: 14)),
         targetEndDate: now.add(const Duration(days: 46)),
         currentDay: 14,
@@ -161,7 +161,7 @@ void main() {
       final now = DateTime.now();
       final activeState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now.subtract(const Duration(days: 14)),
         targetEndDate: now.add(const Duration(days: 46)),
         currentDay: 14,
@@ -191,7 +191,7 @@ void main() {
         milestones: [
           TransformationMilestone(
             id: 'm1',
-            title: 'Week 1 Survivor',
+            title: 'Week 1 survivor',
             description: 'Completed 7 full days',
             triggerDay: 7,
             isAchieved: true,
@@ -221,20 +221,20 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header verification
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.text('Day 14 of 60'), findsOneWidget);
       expect(find.text('Workouts'), findsWidgets);
       expect(find.text('8 Done'), findsOneWidget); // 8 completed days
 
       // Weight Journey verification
-      expect(find.text('Weight Journey'), findsOneWidget);
+      expect(find.text('Weight journey'), findsOneWidget);
       expect(find.text('85.0 kg'), findsOneWidget); // Starting
       expect(find.text('82.5 kg'), findsOneWidget); // Current from mock
       expect(find.text('78.0 kg'), findsOneWidget); // Target
       expect(find.text('-2.5 kg'), findsOneWidget); // Net Change
 
       // Body Measurements verification
-      expect(find.text('Body Measurements'), findsOneWidget);
+      expect(find.text('Body measurements'), findsOneWidget);
       expect(find.text('Waist'), findsOneWidget);
       expect(find.text('90.0 cm'), findsOneWidget); // Start waist
       expect(find.text('86.0 cm'), findsOneWidget); // Current waist from mock
@@ -244,11 +244,11 @@ void main() {
       expect(find.text('Progress Photos'), findsNothing);
 
       // Milestones verification
-      expect(find.text('Week 1 Survivor'), findsOneWidget);
+      expect(find.text('Week 1 survivor'), findsOneWidget);
       expect(find.text('14-Day Consistency'), findsOneWidget);
     });
 
-    testWidgets('3. Weekly Check-In screen validates and saves actual check-in data',
+    testWidgets('3. Weekly check-in screen validates and saves actual check-in data',
         (tester) async {
       _configureTestViewport(tester);
 
@@ -257,7 +257,7 @@ void main() {
 
       final activeState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now.subtract(const Duration(days: 7)),
         targetEndDate: now.add(const Duration(days: 53)),
         currentDay: 7,
@@ -284,8 +284,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Week 1 Check-In'), findsOneWidget);
-      expect(find.text('Workouts completed: 5 of 7 scheduled days (Days 1–7)'), findsOneWidget);
+      expect(find.text('Week 1 check-in'), findsOneWidget);
+      expect(find.text('Workouts completed: 5 of 7 scheduled days (days 1–7)'), findsOneWidget);
 
       // Enter weight and notes
       await tester.enterText(find.byKey(const Key('weekly_weight_input')), '83.8');
@@ -346,7 +346,7 @@ void main() {
       await tester.tap(find.byKey(const Key('trigger_celebration_test')));
       await tester.pumpAndSettle();
 
-      expect(find.text('MILESTONE UNLOCKED!'), findsOneWidget);
+      expect(find.text('Milestone unlocked!'), findsOneWidget);
       expect(find.text('Halfway Hero'), findsOneWidget);
       expect(find.text('Completed 30 transformation days'), findsOneWidget);
 
@@ -355,7 +355,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(celebrated, isTrue);
-      expect(find.text('MILESTONE UNLOCKED!'), findsNothing);
+      expect(find.text('Milestone unlocked!'), findsNothing);
     });
 
     testWidgets('5. TransformationCompletionScreen renders summary and preserves history',
@@ -365,7 +365,7 @@ void main() {
       final now = DateTime.now();
       final completedState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now.subtract(const Duration(days: 60)),
         targetEndDate: now,
         currentDay: 60,
@@ -405,13 +405,13 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('ACHIEVEMENT UNLOCKED'), findsOneWidget);
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('Achievement unlocked'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.text('Workouts'), findsOneWidget);
       expect(find.text('60'), findsOneWidget); // 60 workouts
-      expect(find.text('Start Weight'), findsOneWidget);
+      expect(find.text('Start weight'), findsOneWidget);
       expect(find.text('85.0 kg'), findsOneWidget);
-      expect(find.text('Final Weight'), findsOneWidget);
+      expect(find.text('Final weight'), findsOneWidget);
       expect(find.text('82.5 kg'), findsOneWidget); // From mock userData
       expect(find.text('Transformation Legend'), findsOneWidget);
       expect(find.byKey(const Key('completion_explore_another_cta')), findsOneWidget);
@@ -427,7 +427,7 @@ void main() {
       // State A: Active Challenge
       final activeState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now,
         targetEndDate: now.add(const Duration(days: 60)),
         currentDay: 5,

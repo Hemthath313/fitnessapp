@@ -5,11 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('nextBadgeProgress', () {
-    test('new user: First Flame is next and asks for one workout', () {
+    test('new user: First flame is next and asks for one workout', () {
       final p = nextBadgeProgress(
           unlocked: const [], totalWorkouts: 0, currentStreak: 0)!;
       expect(p.def.id, 'First Workout');
-      expect(p.message, 'Finish one workout to earn First Flame');
+      expect(p.message, 'Finish one workout to earn First flame');
       expect(p.fraction, 0);
     });
 
@@ -32,7 +32,7 @@ void main() {
         currentStreak: 6,
       )!;
       expect(p.def.id, '7 Day Streak');
-      expect(p.message, '1 more day in a row to unlock 7-Day Warrior');
+      expect(p.message, '1 more day in a row to unlock 7-day warrior');
     });
 
     test('skips badges whose goal is met but not yet recorded', () {

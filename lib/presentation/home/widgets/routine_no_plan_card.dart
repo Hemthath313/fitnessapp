@@ -25,13 +25,12 @@ class NoPlanCard extends StatelessWidget {
 
     final String title = hasOnboardingGoal
         ? 'Activate 3-Day $userGoal Plan'
-        : 'Build Your Workout Plan';
+        : 'Build your workout plan';
     final String subtitle = hasOnboardingGoal
         ? 'Start with a free 3-day plan for your goal ($userGoal), or build your own.'
         : 'Start free with 3 full-body days a week, or build your own with 3 to 6 days.';
     // One button: every way to get a plan lives on "Choose your plan".
     const String buttonLabel = 'Choose a plan';
-    const Color onLight = ColorManager.inkOnLight;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -46,8 +45,8 @@ class NoPlanCard extends StatelessWidget {
           children: [
             HeroBadge(
               text: hasOnboardingGoal
-                  ? 'PERSONALIZED FOR YOU'
-                  : 'WORKOUT ROUTINE',
+                  ? 'Made for you'
+                  : 'Workout routine',
               icon: Icons.auto_awesome,
             ),
             SizedBox(height: 14.h),
@@ -100,17 +99,17 @@ class NoPlanCard extends StatelessWidget {
               child: ElevatedButton.icon(
                 key: const Key('no_plan_choose_plan_button'),
                 onPressed: () => context.push(Routes.choosePlanRoute),
-                icon: const Icon(Icons.auto_awesome, size: 18, color: onLight),
+                icon: const Icon(Icons.auto_awesome, size: 18, color: Colors.white),
                 label: Text(
                   buttonLabel,
                   style: TextStyle(
-                    color: onLight,
+                    color: Colors.white,
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
+                  backgroundColor: ColorManager.brand,
                   padding: EdgeInsets.symmetric(vertical: 13.h),
                   shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(AppRadius.button.r)),

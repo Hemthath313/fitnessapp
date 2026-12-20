@@ -16,7 +16,10 @@ import 'package:provider/provider.dart';
 /// loaded, so tapping never leads to a spinner or an empty promise.
 /// Renders nothing otherwise.
 class StreakFreezeRewardCard extends StatefulWidget {
-  const StreakFreezeRewardCard({super.key});
+  /// False when the parent already adds the page gutter (Progress tab).
+  final bool padded;
+
+  const StreakFreezeRewardCard({super.key, this.padded = true});
 
   @override
   State<StreakFreezeRewardCard> createState() => _StreakFreezeRewardCardState();
@@ -88,7 +91,7 @@ class _StreakFreezeRewardCardState extends State<StreakFreezeRewardCard> {
     } else if (outcome == RewardedAdOutcome.failed) {
       messenger.showSnackBar(
         const SnackBar(
-          content: Text("Couldn't play the video ad. Please try again in a moment."),
+          content: Text("Couldn't play the video ad. please try again in a moment."),
         ),
       );
     }
@@ -114,7 +117,8 @@ class _StreakFreezeRewardCardState extends State<StreakFreezeRewardCard> {
           return const SizedBox.shrink();
         }
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(
+              horizontal: widget.padded ? 20.w : 0, vertical: 4.h),
           child: Container(
             key: const Key('streak_freeze_reward_card'),
             padding: EdgeInsets.all(14.w),

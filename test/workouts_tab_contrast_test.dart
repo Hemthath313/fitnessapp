@@ -17,7 +17,7 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
-  test('text on the blue primary passes WCAG AA', () {
+  test('text on the action colour passes WCAG AA', () {
     expect(_contrast(ColorManager.onMint, ColorManager.primary),
         greaterThanOrEqualTo(4.5));
     for (final c in ColorManager.mintGradient.colors) {
@@ -34,6 +34,21 @@ void main() {
     ]) {
       expect(_contrast(Colors.white, c), greaterThanOrEqualTo(4.5));
     }
+  });
+
+  test('light-mode programme tints keep dark text and blue accents readable', () {
+    for (final c in [
+      ColorManager.heroTealSoft,
+      ColorManager.coralSoft,
+      ColorManager.heroGreenSoft,
+      ColorManager.heroPurpleSoft,
+    ]) {
+      expect(_contrast(ColorManager.lightTextPrimary, c), greaterThanOrEqualTo(7));
+      expect(_contrast(ColorManager.lightTextSecondary, c), greaterThanOrEqualTo(4.5));
+      expect(_contrast(ColorManager.brandTextLight, c), greaterThanOrEqualTo(4.5));
+    }
+    expect(ColorManager.softTone(ColorManager.heroTealStart), ColorManager.heroTealSoft);
+    expect(ColorManager.softTone(ColorManager.coralStart), ColorManager.coralSoft);
   });
 
   test('muted secondary text is readable on surface', () {

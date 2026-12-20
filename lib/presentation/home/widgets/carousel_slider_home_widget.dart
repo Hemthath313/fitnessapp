@@ -78,7 +78,7 @@ class _CarouselSliderHomeWidgetState extends State<CarouselSliderHomeWidget> {
     const sixPack = SixPackChallengeCard();
     final List<Widget> carouselCards = widget.sixPackOnlyWhenStarted
         ? [
-            // In progress: the first thing to see, so "Continue Day N" is
+            // In progress: the first thing to see, so "Continue day N" is
             // one tap away.
             if (_sixPackStarted) sixPack,
             ...widget.leading,

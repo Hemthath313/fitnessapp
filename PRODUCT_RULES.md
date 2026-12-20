@@ -48,17 +48,22 @@ be changed by accident. Update this file when a rule changes.
 
 ## Theme
 
-- **System / Light / Dark** in Settings > Preferences. New installs use
-  System (follows the phone, including automatic night mode). People who
-  had flipped the old Dark mode switch keep that choice.
+- **System / Light / Dark** in Settings > Preferences. The app is designed
+  dark-first: new installs (and anyone who never picked a theme) start in
+  **Dark**. People who picked a theme, or flipped the old Dark mode switch,
+  keep that choice.
+- Colour: **Brand Blue `#2563EB`** (the app icon's blue) is the one action
+  colour, with white text on it. Accent text is `#60A5FA` on dark and
+  `#1D4ED8` on light. No gradients. Full tokens:
+  `design-system/gym-buddy/MASTER.md`.
 
 - Water is stored and displayed in **liters** (`waterADay`, quick add 0.2 / 0.5 /
   1.0). Convert before comparing with millilitre values.
 
 ## Ads (free users only; Pro never sees ads)
 
-- **Banners** sit between content in an "Ad" card (Home, Workouts, Progress,
-  History feed, session detail) or anchored with a gap at the bottom of a
+- **Banners** sit between content in an "Ad" card (Today, Train, Progress ›
+  Body, the Activity history feed, session detail) or anchored with a gap at the bottom of a
   browsing screen (exercise lists, Cardio, Pain relief): never directly next
   to the bottom nav, a text field, a button or the keyboard.
 - **Interstitials** only at natural breaks, never mid-workout, never when the
@@ -88,8 +93,8 @@ be changed by accident. Update this file when a rule changes.
 - "Choose your plan" (`ChoosePlanScreen`, `/choosePlan`) lists every way to
   get a plan: the free 3-day starter plan, Build your own (Plan Builder),
   a proven split (Workout Splits) and a guided programme.
-- Every "no plan yet" card, "Re-plan" and the Home "Workout plans" quick
-  action open it. Don't add new plan buttons elsewhere; add options here.
+- Every "no plan yet" card and "Re-plan" (Home workout hero) open it.
+  Don't add new plan buttons elsewhere; add options here.
 - Starting the free plan over an existing plan asks first and replaces it
   (`activateFreeStarterPlan(replaceExisting: true)`), so old and new days never mix.
 
@@ -103,13 +108,65 @@ be changed by accident. Update this file when a rule changes.
 - Don't sell Pro on iOS until a server verifies App Store purchases and
   writes these fields.
 
-## Workouts tab
+## Train tab
 
-- One scroll, no hidden sub-tabs: Start workout, this week's plan, the
-  exercise library, then "More ways to train" (Workout splits, 30-day
-  six-pack challenge, Exercise of the week, Pain relief & mobility, Diet &
-  nutrition). The old "Explore" sub-tab is gone; anything that was only
-  reachable there must stay on this tab.
+- One scroll, no sub-tabs. "TRAIN", then **This week**: today's workout
+  first in a soft blue frame (the only solid Start on the screen; "Today ·
+  N exercises"), then the other training days in week order. Done days get a
+  tick and "Done", skipped days a grey "Missed", later days only a chevron
+  (tap to preview; Start lives in the preview). On a rest day the framed
+  row says "Rest day today · Next: Thu · Push" with "Train anyway". Change
+  plan, Edit plan and Reset plan all live in the week's ⋯ menu.
+- Under the plan: two quiet buttons (Empty workout, Log past workout); the
+  exercise library as a 4 × 2 grid; programmes and the six-pack challenge
+  as a sideways shelf of picture cards (a running programme shows "Day X of
+  Y" and a progress bar), then Workout splits with its PRO tag; "Tools and
+  guides" chips (Plate calculator, Estimated max, Pain relief, Exercise of
+  the week).
+- Diet is not on Train: food lives on the Food screen.
+
+## Navigation: four tabs
+
+- **Today** · **Train** · **Progress** · **Me**. History is not a tab: it is
+  Progress › Activity. Food is one screen (`FoodScreen`, `/food`) reached from
+  Today (Meal and Water quick actions, the water and calorie tiles).
+- The streak chip in the Today header opens Progress › Activity.
+
+## Today
+
+- Answers one question: what do I do now? Top to bottom: the workout hero
+  (status line with Re-plan and a ⋯ menu, big workout name, one action
+  button, the week as day dots), quick actions, water and calorie tiles,
+  the banner ad (free users), then one row to programmes (in Train).
+- Quick actions are one row of 4 round icons, not cards: Water, Meal,
+  Weight, Past workout. Starting a workout is the hero's job.
+- Water and calorie tiles show one number each with its target, said once
+  (no "left", no "% of goal", no goal chips). Free users see their calorie
+  target only (no lock, no "eaten" number).
+- Plate calculator, estimated max, personal bests and "Reset plan" live in
+  the hero's ⋯ menu, never as extra cards or icons on Today.
+- No Pro crown in the header and no floating Pro banner anywhere. Pro lives
+  in Me › Gym Buddy Pro and on locked features.
+
+## Progress
+
+- One switch at the top: **Activity** (streak, workouts and hours this
+  month, calendar, history rows with a search icon; export in ⋯), **Body**
+  (weight and measurements) and **Strength** (personal bests, estimated
+  max, insights, muscle balance).
+- Activity opens with the "your week" review on Sunday and Monday, then the
+  three numbers, then the last workout with a Repeat button, then history.
+- Body shows only the get-started card until something is logged; no empty
+  chart or empty measurement rows.
+- Strength is one scrolling page, never a second row of tabs: top 5 lifts
+  (best set and estimated max), one progress chart with an exercise picker,
+  up to 3 "What to do next" insights, then Muscle balance. "See all" opens
+  the full strength page with its tabs; the "?" explains gym words.
+
+## Me
+
+- Profile header, stats, the next badge, then settings as flat rows in
+  sentence case. "Delete account" sits in Account (no "Danger Zone").
 
 ## Home challenges shelf
 
@@ -146,3 +203,100 @@ be changed by accident. Update this file when a rule changes.
   exercises first, with each exercise's level.
 - Touch targets in the set table: the - / + buttons are 22 x 28 inside a
   28 x 44 tap area; inputs are 36 tall.
+
+## Wording
+All UI text is sentence case and plain English. Exercise, workout-day and badge names are names and stay as written. Gym jargon (1RM, PR Vault, TDEE, hypertrophy, deload, RPE, CNS) is not shown to users; see the writing rules table in `design-system/gym-buddy/MASTER.md`.
+
+
+## Live workout screen
+- One exercise at a time. Only the current exercise is open with its sets; done exercises fold into a ticked row ("4 sets · 88 lb × 6", tap Edit to reopen) and the rest wait as short rows with their target. The next one is tagged "Up next".
+- Ticking the last set of an exercise folds it and opens the next one automatically, scrolling it into view. Tapping any row opens that exercise instead.
+- If the same workout was logged earlier today, a note says so at the top. When that earlier session was unfinished, its done exercises start ticked so the user carries on with the rest; finishing still saves only the new sets.
+- Guide and Swap are icon buttons; the open card uses 14 titles and 12 helper text.
+
+## Plan builder and splits
+
+- Plans come from hand-written day templates (`lib/data/plan_templates.dart`),
+  never from list order or name keywords: 3 days full body A/B/C, 4 days
+  upper/lower A/B, 5 days bro split, 6 days push/pull/legs A/B with
+  different A and B days. Every week covers chest, back, shoulders (presses
+  and raises), legs with a hinge and hamstrings, calves, arms and core. No
+  behind-the-neck pressing. Each slot has a gym exercise and a home swap;
+  the home hinge is the Dumbbell Romanian deadlift (also the programme home
+  swap for both deadlifts).
+- The goal sets the reps: Strength main lifts 5 × 5, Muscle 4 × 6-10, Fat
+  loss 3 × 10-15 plus a real cardio finisher (bike at the gym, jumping jacks
+  or burpees at home), General 3 × 8-12. Beginners do a set less on big
+  lifts, advanced a set more on the main lift.
+- The Workout splits pages show every day's real exercises (Gym / Home
+  switch) and "Use this split" opens the builder with that day count.
+
+## Done means done
+
+- A finished plan day stays ticked after the app restarts and on other
+  devices: the marks are rebuilt from finished workout sessions and a small
+  list on the phone (last two weeks). Today, Train and the "Missed" tags all
+  read the same marks.
+
+## Notifications
+
+- Alarms the user sets (workout-day reminders, gym alarm, water) always fire.
+- The app's own nudges are limited to two a day; when a day is full the most
+  useful wins (programme day > streak at risk > check-in = mid-week >
+  milestone = streak).
+- Programme users get a weekly check-in reminder (6 pm on the last day of
+  the plan week) and a heads-up the evening before a milestone.
+- Thursday 6:30 pm mid-week nudge ("2 of 4 workouts done, 2 to go") only
+  while the week's target isn't met.
+
+## Logging a workout
+
+- Live workouts: one exercise open at a time (see Live workout screen).
+- Log past workout: "Which workout was it?" lists this week's plan days that
+  aren't done yet plus "Something else". A plan day fills in its exercises
+  (planned sets and reps, last weights); untick what was skipped, fix any
+  numbers, Save. It is saved as that day, so the day ticks off everywhere.
+- "Something else": quick picks show your recent exercises first, then
+  popular lifts, all by their real names. Category is set automatically
+  (cardio or strength); notes sit behind "Add a note".
+- Missed plan days offer "I already did this" (Train preview, and "Already
+  did it" on Today's missed line): it opens the pre-filled log dated that day.
+- Programme days that are due offer "I already did this" under Start: one
+  confirm marks the day done (start the workout instead to save weights).
+- Workouts logged together are titled by what was trained ("Chest and back"),
+  never "Logged workout". Save errors are plain: "Couldn't save. Check your
+  connection and try again."
+
+## Sharing a workout
+- The reward screen after a workout has a **Share** button next to Done. It opens a preview of a 4:5 picture (workout name, time, sets, volume, first new personal best, streak, Gym Buddy logo) and shares it with the phone's share sheet, with a one-line caption (Play Store link on Android).
+- The picture always uses the dark brand look, whatever the app theme, so shared posts look the same.
+- Code: `lib/presentation/custom_workouts/widgets/workout_share.dart`.
+
+## Home-screen widget (Android)
+- Shows today only: status (Today / Rest day / Done today ✓), the workout name, its size or the next workout, and the streak.
+- The Today card pushes the values (`HomeWidgetSync.pushAfterFrame`, sent only when they change). Programme days use the programme's day; a weekly plan uses today's plan day; no plan says "No plan yet".
+- Values carry the date they were written for; the next day the widget shows "Open Gym Buddy" until the app updates it, so a stale "Done today" never shows. It refreshes every 30 minutes.
+- Tapping the widget opens the app on the Today tab.
+
+## Today tab: "Your progress"
+- One small card under water and calories (under the ad for free users), above the programmes row: last workout (name + "Today" / "Yesterday" / "3 days ago"), latest personal best, weight change over 30 days (or latest weight).
+- Real data only. Hidden until the first workout; each fact hides when it has no data. Tap opens the Progress tab.
+- It never repeats the week progress, water or calories already shown above it.
+
+## Plan builder: goals, reps and cardio
+- Goals: General fitness, Muscle build, Strength, Fat loss. ("Full body" is only the 3-day split's name, never a goal.)
+- Each saved plan exercise keeps the plan's reps as written (`WorkoutModel.reps`: "8-12", "5", "10 min"). The live workout target uses that range ("× 5" for strength, "× 12-15" for fat loss). Plans saved before this have no reps text and keep the old defaults (6-8 big lifts, 8-12 others) until saved again.
+- Timed cardio (the fat-loss finisher, "10 min") shows as minutes with − / + and one done tick: no weight, reps, target or add set. Older plans that saved it as 1 set of a cardio exercise are treated the same way.
+
+## New user details (profile setup)
+- One question per screen, 7 steps: name → gender → age (wheel) → height (ruler + growing figure, cm / ft) → weight (ruler, kg / lb) → goal → activity, then "Building your plan" (~1.5 s) and the plan-ready screen.
+- Gender and goal move on by themselves after a tap; every step has Continue, a back arrow and "N of 7".
+- Saves exactly the old fields and values (Male/Female, LOSE/MAINTAIN/GAIN, LOW…VERY HIGH, cm, kg). Code: `lib/presentation/auth/pages/profile_setup_flow.dart`. The old one-page form (`add_data_page.dart`) is no longer used.
+- TEMP debug hook: `lib/config/debug_flags.dart` + the "DEBUG TEST HOOK" block in `auth_page.dart` show the flow once after signing in (dry run, nothing saved). Remove both after testing.
+
+## Food: one place to log
+- **Food screen = log.** Calories card → **Meals today** → water → guide rows. "Meals today" lists today's plan meals (the programme's day, or the goal plan: bulking / cutting / maintenance) with one tick each, then **Other food** (logged by hand) with **Add food**. Every tick and entry updates the calories card.
+- Ticks are the same data as before: goal-plan ticks in `users/{uid}/mealRecords/{date}` (`GoalMealPlanStore`), programme meals as food-log entries titled "Transformation <meal>" (unticking removes that entry). Programme meals are not listed again under Other food.
+- **Nutrition hub and the meal plan screens = guide.** Goal, full plan (read, swap, add a custom meal), estimator, tips, food library. No ticks there: a note links to Food. The programme nutrition screen shows "Tick it off in Food" for today's meals.
+- `Routes.mealsTodayRoute` opens the Food screen, so every "Meals today" / "Meal" button lands in the one place.
+- Pro-only as before: free users see the calories target, water and one "Track your meals" row (opens Pro).

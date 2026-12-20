@@ -112,14 +112,14 @@ Widget _wrapWidget({
           ),
           GoRoute(path: Routes.transformationRoadmapRoute, builder: (_, __) => const TransformationRoadmapScreen()),
           GoRoute(path: Routes.transformationProgressRoute, builder: (_, __) => const TransformationProgressScreen()),
-          GoRoute(path: Routes.transformationPlansRoute, builder: (_, __) => const Scaffold(body: Text('Transformation Plans Screen'))),
+          GoRoute(path: Routes.transformationPlansRoute, builder: (_, __) => const Scaffold(body: Text('Transformation plans Screen'))),
           GoRoute(path: Routes.newMealRoute, builder: (_, __) => const Scaffold(body: Text('Calorie Tracker Screen'))),
           GoRoute(path: Routes.addWaterRoute, builder: (_, __) => const Scaffold(body: Text('Water Tracker Screen'))),
           GoRoute(path: Routes.dietRoute, builder: (_, __) => const Scaffold(body: Text('Diet Plans Screen'))),
-          GoRoute(path: Routes.bulkingDietRoute, builder: (_, __) => const Scaffold(body: Text('Bulking Diet Screen'))),
+          GoRoute(path: Routes.bulkingDietRoute, builder: (_, __) => const Scaffold(body: Text('Bulking diet Screen'))),
           GoRoute(path: Routes.transformationNutritionRoute, builder: (_, __) => const Scaffold(body: Text('Transformation Nutrition Screen'))),
-          GoRoute(path: Routes.strengthAnalyticsRoute, builder: (_, __) => const Scaffold(body: Text('Strength Analytics Screen'))),
-          GoRoute(path: Routes.workoutHistoryRoute, builder: (_, __) => const Scaffold(body: Text('Workout History Screen'))),
+          GoRoute(path: Routes.strengthAnalyticsRoute, builder: (_, __) => const Scaffold(body: Text('Strength analytics Screen'))),
+          GoRoute(path: Routes.workoutHistoryRoute, builder: (_, __) => const Scaffold(body: Text('Workout history Screen'))),
           GoRoute(path: Routes.sixPackChallengeRoute, builder: (_, __) => const Scaffold(body: Text('Six Pack Challenge Screen'))),
           GoRoute(path: Routes.mainRoute, builder: (_, __) => const Scaffold(body: Text('Main Screen'))),
         ],
@@ -270,7 +270,7 @@ void main() {
       final now = DateTime.now();
       final savedStateMap = {
         'planId': 'muscle_building_90',
-        'planTitle': '90-Day Muscle Building Challenge',
+        'planTitle': '90-day muscle building challenge',
         'startDate': now.subtract(const Duration(days: 10)),
         'targetEndDate': now.add(const Duration(days: 80)),
         'currentDay': 11,
@@ -538,7 +538,7 @@ void main() {
                   ),
                   ElevatedButton(
                     onPressed: () => context.push(Routes.bulkingDietRoute),
-                    child: const Text('Go Bulking Diet'),
+                    child: const Text('Go Bulking diet'),
                   ),
                   ElevatedButton(
                     onPressed: () => context.push(Routes.transformationNutritionRoute),
@@ -546,7 +546,7 @@ void main() {
                   ),
                   ElevatedButton(
                     onPressed: () => context.push(Routes.strengthAnalyticsRoute),
-                    child: const Text('Go Strength Analytics'),
+                    child: const Text('Go Strength analytics'),
                   ),
                 ],
               ),
@@ -555,9 +555,9 @@ void main() {
           GoRoute(path: Routes.newMealRoute, builder: (_, __) => const Scaffold(body: Text('Calorie Tracker Destination'))),
           GoRoute(path: Routes.addWaterRoute, builder: (_, __) => const Scaffold(body: Text('Water Tracker Destination'))),
           GoRoute(path: Routes.dietRoute, builder: (_, __) => const Scaffold(body: Text('Diet Plans Destination'))),
-          GoRoute(path: Routes.bulkingDietRoute, builder: (_, __) => const Scaffold(body: Text('Bulking Diet Destination'))),
+          GoRoute(path: Routes.bulkingDietRoute, builder: (_, __) => const Scaffold(body: Text('Bulking diet Destination'))),
           GoRoute(path: Routes.transformationNutritionRoute, builder: (_, __) => const Scaffold(body: Text('Transformation Nutrition Destination'))),
-          GoRoute(path: Routes.strengthAnalyticsRoute, builder: (_, __) => const Scaffold(body: Text('Strength Analytics Destination'))),
+          GoRoute(path: Routes.strengthAnalyticsRoute, builder: (_, __) => const Scaffold(body: Text('Strength analytics Destination'))),
         ],
       );
 
@@ -591,9 +591,9 @@ void main() {
       // Back and test Bulking Diet
       router.go('/');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Go Bulking Diet'));
+      await tester.tap(find.text('Go Bulking diet'));
       await tester.pumpAndSettle();
-      expect(find.text('Bulking Diet Destination'), findsOneWidget);
+      expect(find.text('Bulking diet Destination'), findsOneWidget);
 
       // Back and test Transformation Nutrition
       router.go('/');
@@ -605,9 +605,9 @@ void main() {
       // Back and test Strength Analytics
       router.go('/');
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Go Strength Analytics'));
+      await tester.tap(find.text('Go Strength analytics'));
       await tester.pumpAndSettle();
-      expect(find.text('Strength Analytics Destination'), findsOneWidget);
+      expect(find.text('Strength analytics Destination'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -707,10 +707,10 @@ void main() {
 
         // Verifies the programme title, celebration badge and graduation options
         expect(find.text(bp.title), findsOneWidget);
-        expect(find.text('ACHIEVEMENT UNLOCKED'), findsOneWidget);
-        expect(find.text('Transformation Summary'), findsOneWidget);
+        expect(find.text('Achievement unlocked'), findsOneWidget);
+        expect(find.text('Transformation summary'), findsOneWidget);
 
-        final graduationHeader = find.textContaining('Graduate to Your Next');
+        final graduationHeader = find.textContaining('Graduate to your next');
         await tester.scrollUntilVisible(graduationHeader, 300);
         expect(graduationHeader, findsOneWidget);
       }
@@ -724,7 +724,7 @@ void main() {
 
       final completedState = UserTransformationState(
         planId: TransformationPlansData.beginnerFitness30.id,
-        planTitle: 'Complete Beginner – 30 Days',
+        planTitle: 'Complete beginner – 30 days',
         startDate: DateTime.now().subtract(const Duration(days: 30)),
         targetEndDate: DateTime.now(),
         currentDay: 30,
@@ -784,7 +784,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // The active transformation card renders
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
 
       await tester.drag(find.byType(SingleChildScrollView), const Offset(0, -300));
       await tester.pumpAndSettle();

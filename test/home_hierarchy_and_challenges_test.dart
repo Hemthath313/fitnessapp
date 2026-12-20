@@ -1,3 +1,5 @@
+import 'package:fitness_app/presentation/home/widgets/today_quick_actions.dart';
+import 'package:fitness_app/presentation/home/widgets/today_programme_line.dart';
 import 'package:fitness_app/presentation/home/pages/home_page.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
@@ -16,6 +18,7 @@ import 'package:fitness_app/presentation/consumption/providers/consumption_provi
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
 import 'package:fitness_app/utils/managers/string_manager.dart';
+import 'package:fitness_app/presentation/home/widgets/today_progress_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,7 +104,7 @@ void main() {
   });
 
   group('Home Screen Hierarchy and Challenges Verification', () {
-    testWidgets('1. CarouselSliderHomeWidget removes Workout Splits card and displays genuine challenges only', (tester) async {
+    testWidgets('1. CarouselSliderHomeWidget removes Workout splits card and displays genuine challenges only', (tester) async {
       _configureTestViewport(tester);
 
       await tester.pumpWidget(
@@ -127,7 +130,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(StringsManager.exerciseOfWeek), findsOneWidget);
-      expect(find.text('WEEKLY TECHNIQUE'), findsOneWidget);
+      expect(find.text('Weekly technique'), findsOneWidget);
     });
 
     testWidgets('2. CarouselHomeBox renders compact height, badges, subtitle, and progress bar cleanly', (tester) async {
@@ -139,7 +142,7 @@ void main() {
             deviceWidth: 430,
             image: 'assets/images/abs_workout.jpg',
             title: '30-Day Core Challenge',
-            badge: 'ACTIVE CHALLENGE',
+            badge: 'Active challenge',
             subtitle: '12 of 30 days completed',
             progress: 0.4,
             actionText: 'Continue Day 13',
@@ -150,7 +153,7 @@ void main() {
       await tester.pump();
 
       expect(find.text('30-Day Core Challenge'), findsOneWidget);
-      expect(find.text('ACTIVE CHALLENGE'), findsOneWidget);
+      expect(find.text('Active challenge'), findsOneWidget);
       expect(find.text('12 of 30 days completed'), findsOneWidget);
       expect(find.text('Continue Day 13'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
@@ -165,12 +168,12 @@ void main() {
       await tester.pump();
 
       // Header row
-      expect(find.text('Personal Records'), findsOneWidget);
-      expect(find.text('PR Vault'), findsOneWidget);
+      expect(find.text('Personal records'), findsOneWidget);
+      expect(find.text('Personal bests'), findsOneWidget);
 
       // Clean, motivating empty state
       expect(
-        find.text('Log your sets during workouts to unlock automatic PR detection, estimated 1RMs, and strength curves.'),
+        find.text('Log your sets during workouts to unlock automatic personal bests, estimated maxes, and strength curves.'),
         findsOneWidget,
       );
     });
@@ -183,11 +186,14 @@ void main() {
       );
       await tester.pump();
 
-      // Home: compact quick actions at top, workout plan, today, programmes.
-      expect(find.byType(QuickActionsWidget), findsOneWidget);
+      // Today tab: workout hero, quick actions (icon row), water/calorie
+      // tiles, then one row to programmes (the full shelf lives in Train).
+      expect(find.byType(QuickActionsWidget), findsNothing);
       expect(find.byType(HomeAiRoutineCard), findsOneWidget);
+      expect(find.byType(TodayQuickActions), findsOneWidget);
       expect(find.byType(TodayHealthSnapshotWidget), findsOneWidget);
-      expect(find.byType(DashboardChallengeSection), findsOneWidget);
+      expect(find.byType(TodayProgrammeLine), findsOneWidget);
+      expect(find.byType(DashboardChallengeSection), findsNothing);
 
       // Weekly activity bars, recap, and next badge live on the Progress tab.
       expect(find.byType(WeeklyActivityBars), findsNothing);
@@ -195,12 +201,16 @@ void main() {
       expect(find.byType(NextBadgeCard), findsNothing);
 
       double y(Type t) => tester.getTopLeft(find.byType(t)).dy;
-      expect(y(QuickActionsWidget) < y(HomeAiRoutineCard), isTrue,
-          reason: 'Compact quick actions sit at the top');
-      expect(y(HomeAiRoutineCard) < y(TodayHealthSnapshotWidget), isTrue,
-          reason: 'The workout plan comes above today snapshot');
-      expect(y(TodayHealthSnapshotWidget) < y(DashboardChallengeSection), isTrue,
+      expect(y(HomeAiRoutineCard) < y(TodayQuickActions), isTrue,
+          reason: 'The workout comes first');
+      expect(y(TodayQuickActions) < y(TodayHealthSnapshotWidget), isTrue,
+          reason: 'Quick actions sit right under the workout');
+      expect(y(TodayHealthSnapshotWidget) < y(TodayProgrammeLine), isTrue,
           reason: 'Programmes come last');
+      // "Your progress" sits under water and calories, above programmes.
+      expect(find.byType(TodayProgressCard), findsOneWidget);
+      expect(y(TodayHealthSnapshotWidget) < y(TodayProgressCard), isTrue);
+      expect(y(TodayProgressCard) <= y(TodayProgrammeLine), isTrue);
     });
 
     testWidgets('5. FitnessDataWidget does not render SpinKitSpinningLines loader', (tester) async {

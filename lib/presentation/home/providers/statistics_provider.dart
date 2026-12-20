@@ -881,6 +881,12 @@ class StatisticsProvider with ChangeNotifier {
         } else {
           await NotificationService().cancelStreakAtRiskReminder();
         }
+        // Thursday evening: "2 of 4 done, 2 to go" while the week can
+        // still be saved.
+        await NotificationService().scheduleMidWeekNudge(
+          done: workoutsCompletedThisWeek,
+          target: weeklyTarget,
+        );
       } catch (_) {}
 
       // 5. Update home widget
@@ -1021,6 +1027,8 @@ class StatisticsProvider with ChangeNotifier {
             scheduledDays: scheduledNames);
         await notifications.scheduleWaterReminder();
         await notifications.scheduleReEngagementNotifications();
+        // Updates (or cancels, once the target is met) the Thursday nudge.
+        await notifications.scheduleMidWeekNudge(done: weeklyDone, target: target);
       }),
       safely('home widget', () async {
         await HomeWidget.saveWidgetData<int>('streak', currentStreak);

@@ -19,7 +19,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 class ProgressPage extends StatefulWidget {
-  const ProgressPage({super.key});
+  /// True inside the Progress tab's "Body" section: shows only weight and
+  /// body measurements (streaks, strength and badges have their own homes).
+  final bool bodyOnly;
+
+  const ProgressPage({super.key, this.bodyOnly = false});
 
   @override
   State<ProgressPage> createState() => _ProgressPageState();
@@ -99,9 +103,13 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
     final WeightSummary? summary = ProgressData.summarize(rangeWeights);
     final goalRaw = userData['goalWeight'];
     final double? goalWeight = goalRaw is num && goalRaw > 0 ? goalRaw.toDouble() : null;
+    // Nothing logged yet: show only the get-started card, not an empty chart
+    // and empty measurement rows.
+    final bool firstRun = !_loading &&
+        allWeights.isEmpty &&
+        history.values.every((list) => list.isEmpty);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         bottom: false,
         child: SingleChildScrollView(
@@ -110,50 +118,52 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Title & Subtitle
-              Text(
+              if (!widget.bodyOnly) Text(
                 'Progress',
                 style: TextStyle(
-                  color: ColorManager.white,
-                  fontSize: 24.sp,
+                  color: ColorManager.textPrimary,
+                  fontSize: 20.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: 4.h),
-              Text(
+              if (!widget.bodyOnly) SizedBox(height: 4.h),
+              if (!widget.bodyOnly) Text(
                 'Visualize your transformation and celebrate every win.',
                 style: TextStyle(
                   color: ColorManager.textSecondary,
                   fontSize: 14.sp,
                 ),
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: widget.bodyOnly ? 4.h : 24.h),
 
               // First-run guidance: nothing logged yet
-              if (!_loading &&
-                  allWeights.isEmpty &&
-                  history.values.every((list) => list.isEmpty)) ...[
+              if (firstRun) ...[
                 _buildGetStartedCard(),
                 SizedBox(height: 20.h),
               ],
 
-              // Sunday/Monday week in review (renders nothing other days).
-              const WeeklyRecapCard(padded: false),
+              // Full page only: inside the Progress tab these live in
+              // Activity (streak, week), Strength and Me (badges).
+              if (!widget.bodyOnly) ...[
+                // Sunday/Monday week in review (renders nothing other days).
+                const WeeklyRecapCard(padded: false),
 
-              // 5-Second Rule: Adaptive Strength Snapshot (What did I do? Am I getting stronger? What should I do next?)
-              const AdaptiveStrengthSummaryCard(),
-              SizedBox(height: 20.h),
+                // 5-Second Rule: Adaptive Strength Snapshot (What did I do? Am I getting stronger? What should I do next?)
+                const AdaptiveStrengthSummaryCard(),
+                SizedBox(height: 20.h),
 
-              // Weekly Consistency & Activity Bars
-              const WeeklyActivityBars(padded: false),
-              SizedBox(height: 16.h),
+                // Weekly Consistency & Activity Bars
+                const WeeklyActivityBars(padded: false),
+                SizedBox(height: 16.h),
 
-              // Streak Calendar
-              const StreakCalendarWidget(),
-              SizedBox(height: 12.h),
+                // Streak Calendar
+                const StreakCalendarWidget(),
+                SizedBox(height: 12.h),
 
-              // Next badge: a near goal, next to the streak it builds on.
-              const NextBadgeCard(padded: false),
-              SizedBox(height: 20.h),
+                // Next badge: a near goal, next to the streak it builds on.
+                const NextBadgeCard(padded: false),
+                SizedBox(height: 20.h),
+              ],
 
               // Ad (free users only), between the streak and weight sections.
               PremiumAwareBannerAd(
@@ -162,6 +172,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                 margin: EdgeInsets.only(bottom: 20.h),
               ),
 
+              if (!firstRun) ...[
               // Timeframe Tabs selector
               Container(
                 height: 46.h,
@@ -224,8 +235,8 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                                 Text(
                                   displayWeight != null ? Units.fmt(displayWeight) : '—',
                                   style: TextStyle(
-                                    color: ColorManager.white,
-                                    fontSize: 32.sp,
+                                    color: ColorManager.textPrimary,
+                                    fontSize: 24.sp,
                                     fontWeight: FontWeight.w800,
                                   ),
                                 ),
@@ -396,8 +407,8 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                                   show: true,
                                   gradient: LinearGradient(
                                     colors: [
-                                      ColorManager.primary.withValues(alpha: 0.25),
-                                      ColorManager.primary.withValues(alpha: 0.0),
+                                      ColorManager.primary.withValues(alpha: 0.12),
+                                      ColorManager.primary.withValues(alpha: 0.12),
                                     ],
                                     begin: Alignment.topCenter,
                                     end: Alignment.bottomCenter,
@@ -423,12 +434,12 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                 children: [
                   Expanded(
                     child: Text(
-                      'Body Measurements',
+                      'Body measurements',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        color: ColorManager.white,
-                        fontSize: 18.sp,
+                        color: ColorManager.textPrimary,
+                        fontSize: 16.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -495,12 +506,16 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                     ),
               SizedBox(height: 24.h),
 
-              // Deep Dive Analytics Section
+              ],
+
+              // Deep Dive Analytics Section (full page only: the Progress tab
+              // has its own Strength section).
+              if (!widget.bodyOnly) ...[
               Text(
                 'Analytics',
                 style: TextStyle(
-                  color: ColorManager.white,
-                  fontSize: 18.sp,
+                  color: ColorManager.textPrimary,
+                  fontSize: 16.sp,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -512,14 +527,14 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                     child: _buildDeepDiveCard(
                       title: 'Strength',
                       icon: Icons.bar_chart_rounded,
-                      color: ColorManager.violetText,
+                      color: ColorManager.primaryText,
                       onTap: () => context.push(Routes.strengthAnalyticsRoute),
                     ),
                   ),
                   SizedBox(width: 12.w),
                   Expanded(
                     child: _buildDeepDiveCard(
-                      title: 'Muscle Stats',
+                      title: 'Muscle stats',
                       icon: Icons.pie_chart_rounded,
                       color: ColorManager.accentText,
                       onTap: () => context.push(Routes.muscleAnalyticsRoute),
@@ -527,6 +542,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
                   ),
                 ],
               ),
+              ],
               SizedBox(height: 80.h), // Safe spacing for bottom navigation
             ],
           ),
@@ -640,7 +656,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
             'Start tracking your progress',
             style: TextStyle(
               color: ColorManager.textPrimary,
-              fontSize: 18.sp,
+              fontSize: 16.sp,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -797,7 +813,7 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
           Text(
             value > 0 ? Units.lengthText(value) : 'N/A',
             style: TextStyle(
-              color: ColorManager.white,
+              color: ColorManager.textPrimary,
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
             ),
@@ -828,7 +844,6 @@ class _ProgressPageState extends State<ProgressPage> with SingleTickerProviderSt
           color: ColorManager.surface,
           boxShadow: ColorManager.cardShadow,
           borderRadius: BorderRadius.circular(AppRadius.tile.r),
-          border: Border.all(color: ColorManager.divider),
         ),
         child: Column(
           children: [

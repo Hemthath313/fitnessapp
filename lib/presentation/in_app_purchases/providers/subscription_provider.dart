@@ -57,7 +57,36 @@ class SubscriptionProvider with ChangeNotifier {
   StreamSubscription<PurchaseDetails>? _purchaseSubscription;
   StreamSubscription<User?>? _authSubscription;
 
-  bool get isPremium => _isPremium;
+  /// Debug builds only: act as Pro to test Pro screens without buying.
+  /// Always off in release and profile builds (kDebugMode is false there).
+  bool _debugSimulatePro = false;
+  static const String debugSimulateProKey = 'debug_simulate_pro';
+
+  bool get debugSimulatePro => kDebugMode && _debugSimulatePro;
+
+  bool get isPremium => _isPremium || debugSimulatePro;
+
+  Future<void> setDebugSimulatePro(bool on) async {
+    if (!kDebugMode) return;
+    _debugSimulatePro = on;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool(debugSimulateProKey, on);
+    } catch (_) {}
+  }
+
+  Future<void> _loadDebugSimulatePro() async {
+    if (!kDebugMode) return;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final on = prefs.getBool(debugSimulateProKey) ?? false;
+      if (on != _debugSimulatePro) {
+        _debugSimulatePro = on;
+        notifyListeners();
+      }
+    } catch (_) {}
+  }
   bool get isLifetime => _isLifetime;
   bool get isLoading => _isLoading;
   String? get error => _error;
@@ -128,6 +157,7 @@ class SubscriptionProvider with ChangeNotifier {
   }) : _iapService = iapService {
     if (autoInitialize) {
       _init();
+      _loadDebugSimulatePro();
     }
   }
 

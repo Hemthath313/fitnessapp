@@ -84,9 +84,7 @@ class ChoosePlanScreen extends StatelessWidget {
         : null;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
         title: Text(

@@ -39,7 +39,7 @@ class LimeGreenRoundedButtonWidget extends StatelessWidget {
                   width: 20.w,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    valueColor: const AlwaysStoppedAnimation<Color>(ColorManager.onMint),
+                    valueColor: AlwaysStoppedAnimation<Color>(ColorManager.onMint),
                   ),
                 )
               : Text(

@@ -26,19 +26,19 @@ class AppText {
   AppText._();
 
   /// Title in a pushed screen's app bar.
-  static double get appBarTitle => AppType.headline.sp;
+  static double get appBarTitle => AppType.title.sp;
 
   /// Big heading at the top of a page ("Progress", "Body Focus").
-  static double get pageTitle => AppType.display.sp;
+  static double get pageTitle => AppType.headline.sp;
 
   /// Heading of a section on a page ("Workout Plan", "Challenges").
-  static double get sectionTitle => AppType.title.sp;
+  static double get sectionTitle => AppType.bodyLarge.sp;
 
   /// Title inside a card.
-  static double get cardTitle => AppType.bodyLarge.sp;
+  static double get cardTitle => AppType.body.sp;
 
   /// Body text.
-  static double get body => AppType.body.sp;
+  static double get body => AppType.small.sp;
 
   /// Secondary text and metadata.
   static double get secondary => AppType.caption.sp;

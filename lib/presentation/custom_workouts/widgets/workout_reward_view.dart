@@ -5,6 +5,7 @@ import 'package:fitness_app/model/workout_session_model.dart';
 import 'package:fitness_app/presentation/home/widgets/achievements_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
 import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
+import 'package:fitness_app/presentation/custom_workouts/widgets/workout_share.dart';
 import 'package:fitness_app/presentation/widgets/reminder_opt_in_card.dart';
 import 'package:fitness_app/services/session_reward_service.dart';
 import 'package:fitness_app/utils/haptics.dart';
@@ -101,7 +102,6 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
     final isPartial = session.isPartial;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -154,8 +154,41 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
               ),
             Padding(
               padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 16.h),
-              child: SizedBox(
-                width: double.infinity,
+              child: Row(
+                children: [
+                  // Share a picture of the workout (WhatsApp, Instagram…).
+                  OutlinedButton.icon(
+                    key: const Key('reward_share_button'),
+                    onPressed: () => WorkoutShareSheet.open(
+                      context,
+                      WorkoutShareData.fromSession(
+                        widget.session,
+                        streak: widget.data.streakAfter,
+                        newPRs: widget.data.newPRs,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 16.w, vertical: 14.h),
+                      side: BorderSide(color: ColorManager.divider),
+                      shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppRadius.button.r),
+                      ),
+                    ),
+                    icon: Icon(Icons.ios_share_rounded,
+                        color: ColorManager.primaryText, size: 18.sp),
+                    label: Text(
+                      'Share',
+                      style: TextStyle(
+                        color: ColorManager.primaryText,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 10.w),
+                  Expanded(
                 child: ElevatedButton(
                   key: const Key('reward_done_button'),
                   onPressed: widget.onDone,
@@ -176,6 +209,8 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
                     ),
                   ),
                 ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -219,11 +254,11 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
         ),
         SizedBox(height: 16.h),
         Text(
-          isPartial ? 'Workout Saved Early!' : 'Workout Complete! 🔥',
+          isPartial ? 'Workout saved early!' : 'Workout complete! 🔥',
           textAlign: TextAlign.center,
           style: TextStyle(
             color: ColorManager.white,
-            fontSize: 24.sp,
+            fontSize: 20.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -231,7 +266,7 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
         Text(
           isPartial
               ? 'All completed sets and volume have been saved to your logbook.'
-              : 'Crushed every set on ${widget.dayName}.',
+              : 'You finished every set on ${widget.dayName}.',
           textAlign: TextAlign.center,
           style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
         ),
@@ -278,7 +313,7 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
                         key: const Key('reward_streak_value'),
                         style: TextStyle(
                           color: ColorManager.textPrimary,
-                          fontSize: 32.sp,
+                          fontSize: 24.sp,
                           fontWeight: FontWeight.w900,
                           height: 1,
                         ),
@@ -347,7 +382,7 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
-          _metric('Total Volume', '${Units.fmt(session.totalVolume, 0)} ${Units.label}',
+          _metric('Total volume', '${Units.fmt(session.totalVolume, 0)} ${Units.label}',
               Icons.fitness_center),
           _metric('Time', _formatTimer(session.durationSeconds), Icons.timer),
           _metric('Exercises', '${session.exercises.length}',
@@ -467,7 +502,7 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'THIS WEEK',
+                  'This week',
                   style: TextStyle(
                     color: ColorManager.textTertiary,
                     fontSize: 11.sp,
@@ -533,7 +568,7 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [def.color.withValues(alpha: 0.2), ColorManager.surface],
+          colors: [def.color.withValues(alpha: 0.14), def.color.withValues(alpha: 0.14)],
         ),
         borderRadius: BorderRadius.circular(22.r),
         border: Border.all(color: def.color.withValues(alpha: 0.6), width: 1.5),
@@ -547,7 +582,7 @@ class _WorkoutRewardViewState extends State<WorkoutRewardView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'BADGE UNLOCKED',
+                  'Badge unlocked',
                   style: TextStyle(
                     color: def.color,
                     fontSize: 11.sp,

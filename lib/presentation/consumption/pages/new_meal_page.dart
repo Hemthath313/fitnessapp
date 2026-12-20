@@ -35,7 +35,32 @@ class _NewMealPageState extends State<NewMealPage> {
   );
 
   @override
+  void initState() {
+    super.initState();
+    _mealCalloriesController.addListener(_onNutritionChanged);
+    _mealProteinsController.addListener(_onNutritionChanged);
+    _mealCarbsController.addListener(_onNutritionChanged);
+    _mealFatsController.addListener(_onNutritionChanged);
+  }
+
+  void _onNutritionChanged() {
+    if (mounted) setState(() {});
+  }
+
+  int get _estimatedCaloriesFromMacros {
+    final p = _value(_mealProteinsController);
+    final c = _value(_mealCarbsController);
+    final f = _value(_mealFatsController);
+    if (p <= 0 && c <= 0 && f <= 0) return 0;
+    return (p * 4 + c * 4 + f * 9).round();
+  }
+
+  @override
   void dispose() {
+    _mealCalloriesController.removeListener(_onNutritionChanged);
+    _mealProteinsController.removeListener(_onNutritionChanged);
+    _mealCarbsController.removeListener(_onNutritionChanged);
+    _mealFatsController.removeListener(_onNutritionChanged);
     _mealTitleController.dispose();
     _mealCalloriesController.dispose();
     _mealAmountController.dispose();
@@ -47,7 +72,7 @@ class _NewMealPageState extends State<NewMealPage> {
 
   double _value(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
 
-  // Same rules as "Add Custom Meal" on the plan screens (one meal form).
+  // Same rules as "Add custom meal" on the plan screens (one meal form).
   String? _requiredText(String? v) => CustomMealValidation.name(v);
 
   String? _calories(String? v) {
@@ -146,7 +171,6 @@ class _NewMealPageState extends State<NewMealPage> {
         ),
         child: const NewMealPageAppBar(),
       ),
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         bottom: true,
         child: SingleChildScrollView(
@@ -243,16 +267,68 @@ class _NewMealPageState extends State<NewMealPage> {
                     ),
                   ],
                 ),
-                Padding(
-                  padding: EdgeInsets.only(left: 4.w, top: 8.h),
-                  child: Text(
-                    'Protein, carbs and fats are optional.',
-                    style: TextStyle(
-                      color: ColorManager.textTertiary,
-                      fontSize: 12.sp,
+                Builder(builder: (context) {
+                  final estimated = _estimatedCaloriesFromMacros;
+                  final entered = _value(_mealCalloriesController).round();
+                  final showHint =
+                      estimated > 0 && (entered == 0 || (entered - estimated).abs() > 25);
+                  if (!showHint) {
+                    return Padding(
+                      padding: EdgeInsets.only(left: 4.w, top: 8.h),
+                      child: Text(
+                        'Protein, carbs and fats are optional.',
+                        style: TextStyle(
+                          color: ColorManager.textTertiary,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    );
+                  }
+                  return Padding(
+                    padding: EdgeInsets.only(left: 4.w, top: 8.h),
+                    child: Row(
+                      key: const Key('new_meal_macro_calorie_hint'),
+                      children: [
+                        Icon(
+                          Icons.info_outline_rounded,
+                          size: 16.sp,
+                          color: ColorManager.warningText,
+                        ),
+                        SizedBox(width: 6.w),
+                        Expanded(
+                          child: Text(
+                            entered == 0
+                                ? 'Macros equal ~$estimated kcal.'
+                                : 'Macros equal ~$estimated kcal (entered $entered kcal).',
+                            style: TextStyle(
+                              color: ColorManager.textSecondary,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ),
+                        TextButton(
+                          key: const Key('new_meal_use_calculated_calories'),
+                          onPressed: () {
+                            _mealCalloriesController.text = '$estimated';
+                          },
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.symmetric(horizontal: 8.w),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: Text(
+                            'Use $estimated',
+                            style: TextStyle(
+                              color: ColorManager.primaryText,
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
+                  );
+                }),
                 SizedBox(height: 24.h),
                 SizedBox(
                   width: double.infinity,
@@ -270,7 +346,7 @@ class _NewMealPageState extends State<NewMealPage> {
                       ),
                     ),
                     child: Text(
-                      'Add Meal',
+                      'Add meal',
                       style: TextStyle(
                         fontSize: 16.sp,
                         fontWeight: FontWeight.w700,

@@ -30,9 +30,7 @@ class ProFeatureGate extends StatelessWidget {
     if (subscription == null || subscription.isPremium) return child;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),
@@ -89,7 +87,7 @@ class ProFeatureGate extends StatelessWidget {
                   ),
                 ),
                 child: const Text(
-                  'Go Premium',
+                  'Go premium',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
               ),

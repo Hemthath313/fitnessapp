@@ -412,8 +412,8 @@ void main() {
       );
       await tester.pump();
 
-      // Goal should show 'Not Set' instead of fake BMR
-      expect(find.text('Not Set'), findsOneWidget);
+      // Goal should show 'Not set' instead of fake BMR
+      expect(find.text('Not set'), findsOneWidget);
       // Center circle should show '/ -- kcal'
       expect(find.text('/ -- kcal'), findsOneWidget);
       // Remaining should show '--'
@@ -425,10 +425,10 @@ void main() {
       expect(indicator.percent, 0.0);
 
       // Honest setup state banner / prompt should be visible
-      expect(find.text('Set daily calorie target in Profile'), findsOneWidget);
+      expect(find.text('Set daily calorie target in profile'), findsOneWidget);
 
       // Tapping prompt navigates to profile setup
-      await tester.tap(find.text('Set daily calorie target in Profile'));
+      await tester.tap(find.text('Set daily calorie target in profile'));
       await tester.pumpAndSettle();
       expect(find.text('Profile Setup Screen'), findsOneWidget);
     });
@@ -469,7 +469,7 @@ void main() {
     });
   });
 
-  group('Phase 1 — Data Accuracy: Dynamic Water Goal', () {
+  group('Phase 1 — Data Accuracy: Dynamic Water goal', () {
     testWidgets('Uses active transformation dailyWaterTargetMl dynamically', (tester) async {
       _configureTestViewport(tester);
       final tp = _MockTransformationProvider();
@@ -574,8 +574,8 @@ void main() {
       await tester.pump();
 
       // Find Diet Plans action and tap it
-      expect(find.text('Diet Plans'), findsOneWidget);
-      await tester.tap(find.text('Diet Plans'));
+      expect(find.text('Diet plans'), findsOneWidget);
+      await tester.tap(find.text('Diet plans'));
       await tester.pumpAndSettle();
 
       // Every user who can log meals lands on "Meals today"; it shows the
@@ -597,8 +597,8 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text('Diet Plans'), findsOneWidget);
-      await tester.tap(find.text('Diet Plans'));
+      expect(find.text('Diet plans'), findsOneWidget);
+      await tester.tap(find.text('Diet plans'));
       await tester.pumpAndSettle();
 
       // Same single place without a programme.

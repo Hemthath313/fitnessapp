@@ -322,7 +322,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Barbell Plate Math',
+                              'Barbell plate math',
                               style: TextStyle(
                                 color: ColorManager.textPrimary,
                                 fontSize: 18.sp,
@@ -330,7 +330,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                               ),
                             ),
                             Text(
-                              'Visual Olympic plate calculator per side',
+                              'Visual olympic plate calculator per side',
                               style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -366,11 +366,11 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceAround,
                 children: [
-                  Expanded(child: _buildStatItem('Total Weight', '${_formatWeight(_targetWeight)} ${_isKg ? 'kg' : 'lbs'}', ColorManager.primaryText)),
+                  Expanded(child: _buildStatItem('Total weight', '${_formatWeight(_targetWeight)} ${_isKg ? 'kg' : 'lbs'}', ColorManager.primaryText)),
                   Container(height: 30.h, width: 1, color: ColorManager.divider),
-                  Expanded(child: _buildStatItem('Bar Weight', '${_formatWeight(_barWeight)} ${_isKg ? 'kg' : 'lbs'}', ColorManager.textPrimary)),
+                  Expanded(child: _buildStatItem('Bar weight', '${_formatWeight(_barWeight)} ${_isKg ? 'kg' : 'lbs'}', ColorManager.textPrimary)),
                   Container(height: 30.h, width: 1, color: ColorManager.divider),
-                  Expanded(child: _buildStatItem('Per Side', '${_formatWeight(weightPerSide > 0 ? weightPerSide : 0)} ${_isKg ? 'kg' : 'lbs'}', ColorManager.warningText)),
+                  Expanded(child: _buildStatItem('Per side', '${_formatWeight(weightPerSide > 0 ? weightPerSide : 0)} ${_isKg ? 'kg' : 'lbs'}', ColorManager.warningText)),
                 ],
               ),
             ),
@@ -379,7 +379,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
             // Plate count breakdown pills
             if (platesPerSide.isNotEmpty) ...[
               Text(
-                'Plates Per Side (Inside → Outside):',
+                'Plates per side (inside → outside):',
                 style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp, fontWeight: FontWeight.w600),
               ),
               SizedBox(height: 8.h),
@@ -431,14 +431,14 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                     textAlign: TextAlign.center,
                     style: TextStyle(color: ColorManager.textPrimary, fontSize: 24.sp, fontWeight: FontWeight.bold),
                     decoration: InputDecoration(
-                      labelText: 'Total Target Weight',
+                      labelText: 'Total target weight',
                       labelStyle: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
                       suffixText: _isKg ? 'kg' : 'lbs',
                       suffixStyle: TextStyle(color: ColorManager.primaryText, fontWeight: FontWeight.bold, fontSize: 16.sp),
                       filled: true,
                       fillColor: ColorManager.surface,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: BorderSide.none),
-                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: const BorderSide(color: ColorManager.primary, width: 2)),
+                      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14.r), borderSide: BorderSide(color: ColorManager.primary, width: 2)),
                     ),
                     onChanged: (val) {
                       final parsed = double.tryParse(val);
@@ -551,7 +551,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                 height: 12.h,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF757575), Color(0xFFE0E0E0), Color(0xFF616161)],
+                    colors: [Color(0xFFBDBDBD), Color(0xFFBDBDBD), Color(0xFFBDBDBD)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),
@@ -581,7 +581,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                   ),
                   child: Center(
                     child: Text(
-                      'No Plates (Bar Only)',
+                      'No plates (bar only)',
                       style: TextStyle(color: Colors.white38, fontSize: 12.sp),
                     ),
                   ),
@@ -633,7 +633,7 @@ class _PlateCalculatorSheetState extends State<PlateCalculatorSheet> {
                 height: 22.h,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF9E9E9E), Color(0xFFE0E0E0), Color(0xFF757575)],
+                    colors: [Color(0xFFBDBDBD), Color(0xFFBDBDBD), Color(0xFFBDBDBD)],
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                   ),

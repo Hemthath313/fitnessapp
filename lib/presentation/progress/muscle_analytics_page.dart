@@ -9,17 +9,15 @@ class MuscleAnalyticsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Muscle Distribution',
+          'Muscle distribution',
           style: TextStyle(
             color: ColorManager.white,
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.white),
       ),

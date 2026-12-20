@@ -78,6 +78,15 @@ class ProfileProvider with ChangeNotifier {
   Map<String, List<TimedValue>> get measurementHistory =>
       Map.unmodifiable(_measurementHistory);
 
+  /// On log out: drop the last user's weight and measurement readings so
+  /// the next account never sees them.
+  void clearUserData() {
+    _weightEntries.clear();
+    _measurementHistory.clear();
+    _weight.clear();
+    notifyListeners();
+  }
+
   static bool _sameEntries(List<TimedValue> a, List<TimedValue> b) {
     if (a.length != b.length) return false;
     for (var i = 0; i < a.length; i++) {

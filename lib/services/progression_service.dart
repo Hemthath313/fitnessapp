@@ -40,9 +40,15 @@ class ProgressionRecommendation {
           : ProgressionService.formatWeight(recommendedWeight));
 
   /// Target summary string for the progressive overload banner.
+  /// "8-12", or just "5" when the range is a single number.
+  String get repsText => targetMinReps == targetMaxReps
+      ? '$targetMinReps'
+      : '$targetMinReps-$targetMaxReps';
+
   String get targetSummary => hasRecommendedWeight
-      ? 'Target: ${Units.fmt(recommendedWeight, 1)} ${Units.label} × $targetMinReps-$targetMaxReps'
-      : 'Target: Select load × $targetMinReps-$targetMaxReps';
+      // Same number as the pre-filled inputs (66 lb, not 66.1 lb).
+      ? 'Target: $formattedWeight ${Units.label} × $repsText'
+      : 'Target: Select load × $repsText';
 }
 
 class ProgressionService {
@@ -363,10 +369,18 @@ class ProgressionService {
     int defaultTargetReps = 8,
     String? equipment,
     String? category,
+    int? planMinReps,
+    int? planMaxReps,
   }) {
     final bool compound = isCompound(exerciseName);
-    final int minReps = compound ? 6 : 8;
-    final int maxReps = compound ? 8 : 12;
+    // The plan's own range when it has one (e.g. strength "5", fat loss
+    // "12-15"); otherwise 6-8 for big lifts and 8-12 for the rest.
+    final bool hasPlanRange = planMinReps != null &&
+        planMaxReps != null &&
+        planMinReps > 0 &&
+        planMaxReps >= planMinReps;
+    final int minReps = hasPlanRange ? planMinReps! : (compound ? 6 : 8);
+    final int maxReps = hasPlanRange ? planMaxReps! : (compound ? 8 : 12);
     final double increment = getWeightIncrement(exerciseName);
     final bool isBodyweight = isBodyweightOrNoExternalLoad(
       exerciseName,
@@ -388,7 +402,7 @@ class ProgressionService {
           targetMaxReps: maxReps,
           reason:
               'Select a starting load based on your setup to establish a baseline.',
-          badgeLabel: 'SELECT LOAD',
+          badgeLabel: 'Select load',
           type: ProgressionType.baseline,
         );
       }
@@ -431,7 +445,7 @@ class ProgressionService {
         reason: allHitMinReps
             ? 'Solid bodyweight session last time. Aim for +1 rep per set with strict form.'
             : 'Focus on controlled bodyweight reps to hit at least $minReps clean reps.',
-        badgeLabel: allHitMinReps ? '+1 REP TARGET' : 'BODYWEIGHT BASE',
+        badgeLabel: allHitMinReps ? '+1 rep target' : 'Bodyweight base',
         type: allHitMinReps ? ProgressionType.increaseReps : ProgressionType.maintain,
       );
     }
@@ -454,7 +468,7 @@ class ProgressionService {
         targetMaxReps: maxReps,
         reason:
             'Crushed $maxReps reps across all sets last time! Add +${Units.fmtSmart(increment)} ${Units.label} and reset to $minReps reps.',
-        badgeLabel: '+${Units.fmt(increment, 1)} ${Units.label} STEP UP',
+        badgeLabel: '+${Units.fmt(increment, 1)} ${Units.label} step up',
         type: ProgressionType.increaseWeight,
       );
     } else if (allHitMinReps) {
@@ -465,7 +479,7 @@ class ProgressionService {
         targetMaxReps: maxReps,
         reason:
             'Solid base last time. Keep ${Units.fmtSmart(lastHeaviestWeight)} ${Units.label} and aim for +1 rep on your final sets.',
-        badgeLabel: '+1 REP TARGET',
+        badgeLabel: '+1 rep target',
         type: ProgressionType.increaseReps,
       );
     } else {
@@ -476,7 +490,7 @@ class ProgressionService {
         targetMaxReps: maxReps,
         reason:
             'Hold at ${Units.fmtSmart(lastHeaviestWeight)} ${Units.label}. Focus on strict form to hit at least $minReps clean reps.',
-        badgeLabel: 'HOLD WEIGHT',
+        badgeLabel: 'Hold weight',
         type: ProgressionType.maintain,
       );
     }

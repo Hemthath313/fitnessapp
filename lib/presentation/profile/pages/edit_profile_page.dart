@@ -194,17 +194,15 @@ class _EditProfilePageState extends State<EditProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Edit Profile',
+          'Edit profile',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),

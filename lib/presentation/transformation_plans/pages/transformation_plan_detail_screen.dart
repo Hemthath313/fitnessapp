@@ -1,6 +1,7 @@
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -34,16 +35,16 @@ class TransformationPlanDetailScreen extends StatelessWidget {
     final subscriptionProvider = Provider.of<SubscriptionProvider?>(context);
     final bool isPremium = subscriptionProvider?.isPremium ?? false;
 
-    Color primaryColor;
-    try {
-      final hex = resolvedPlan.gradientColorHex.replaceFirst('0x', '');
-      primaryColor = Color(int.parse(hex, radix: 16));
-    } catch (_) {
-      primaryColor = ColorManager.primary;
-    }
+    // Accents and the main button use the app's blue; the banner uses the
+    // programme's deep tone (the old bright programme colours fought the
+    // blue and made the screen too loud).
+    final Color primaryColor = ColorManager.primary;
+    final Color headerTone = heroToneColor(HeroImages.toneForPlan(resolvedPlan.id));
 
-    return Scaffold(
-      backgroundColor: ColorManager.background,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // White status bar icons over the dark photo header.
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
       body: Consumer<TransformationProvider>(
         builder: (context, provider, _) {
           final topPad = MediaQuery.paddingOf(context).top;
@@ -58,10 +59,8 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                       Container(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          primaryColor,
-                          ColorManager.surfaceDark,
-                        ],
+                        // Flat programme tone: no gradients.
+                        colors: [headerTone, headerTone],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
@@ -143,7 +142,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                           resolvedPlan.title,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 20.sp,
+                            fontSize: 18.sp,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -209,7 +208,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                       SizedBox(height: 20.h),
 
                       // Programme Overview Card
-                      _buildSectionTitle('Programme Overview', Icons.info_outline_rounded),
+                      _buildSectionTitle('Programme overview', Icons.info_outline_rounded),
                       SizedBox(height: 8.h),
                       Container(
                         padding: EdgeInsets.all(16.w),
@@ -232,7 +231,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 14.h),
                             Text(
-                              'Key Highlights',
+                              'Key highlights',
                               style: TextStyle(
                                 color: ColorManager.textPrimary,
                                 fontSize: 13.sp,
@@ -272,7 +271,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
 
                       // Beginner Onboarding Guide (when viewing beginner programme)
                       if (resolvedPlan.id == 'beginner_fitness_30') ...[
-                        _buildSectionTitle('Beginner Guide: What to Expect', Icons.school_rounded),
+                        _buildSectionTitle('Beginner guide: what to expect', Icons.school_rounded),
                         SizedBox(height: 8.h),
                         _buildBeginnerGuideCard(resolvedPlan, primaryColor),
                         SizedBox(height: 20.h),
@@ -280,7 +279,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
 
                       // Weight Loss Programme Guide (when viewing weight loss programme)
                       if (resolvedPlan.id == 'weight_loss_60') ...[
-                        _buildSectionTitle('Weight Loss Guide: What to Expect', Icons.local_fire_department_rounded),
+                        _buildSectionTitle('Weight loss guide: what to expect', Icons.local_fire_department_rounded),
                         SizedBox(height: 8.h),
                         _buildWeightLossGuideCard(context, resolvedPlan, primaryColor),
                         SizedBox(height: 20.h),
@@ -288,7 +287,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
 
                       // Muscle Gain Programme Guide (when viewing muscle building programme)
                       if (resolvedPlan.id == 'muscle_building_90') ...[
-                        _buildSectionTitle('Muscle Gain Guide: What to Expect', Icons.fitness_center_rounded),
+                        _buildSectionTitle('Muscle gain guide: what to expect', Icons.fitness_center_rounded),
                         SizedBox(height: 8.h),
                         _buildMuscleGainGuideCard(context, resolvedPlan, primaryColor),
                         SizedBox(height: 20.h),
@@ -296,14 +295,14 @@ class TransformationPlanDetailScreen extends StatelessWidget {
 
                       // Strength Building Programme Guide (when viewing strength programme)
                       if (resolvedPlan.id == 'strength_12_week') ...[
-                        _buildSectionTitle('Strength Guide: What to Expect', Icons.emoji_events_rounded),
+                        _buildSectionTitle('Strength guide: what to expect', Icons.emoji_events_rounded),
                         SizedBox(height: 8.h),
                         _buildStrengthGuideCard(context, resolvedPlan, primaryColor),
                         SizedBox(height: 20.h),
                       ],
 
                       // Curriculum Phases & Weeks Breakdown
-                      _buildSectionTitle('Curriculum Roadmap', Icons.timeline_rounded),
+                      _buildSectionTitle('Curriculum roadmap', Icons.timeline_rounded),
                       SizedBox(height: 8.h),
                       ...resolvedPlan.phases.map(
                         (phase) => Padding(
@@ -314,7 +313,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                       SizedBox(height: 20.h),
 
                       // Milestones Roadmap
-                      _buildSectionTitle('Milestone Checkpoints', Icons.flag_rounded),
+                      _buildSectionTitle('Milestone checkpoints', Icons.flag_rounded),
                       SizedBox(height: 8.h),
                       _buildMilestonesCard(resolvedPlan, primaryColor),
                       SizedBox(height: 30.h),
@@ -366,9 +365,10 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     size: 18.sp,
                   ),
                   label: Text(
+                    // Free users: say plainly that this opens Pro.
                     isCurrentPlanActive
-                        ? 'Continue Day ${activeState.currentDay}'
-                        : 'Start ${resolvedPlan.title}',
+                        ? 'Continue day ${activeState.currentDay}'
+                        : (isPremium ? 'Start this plan' : 'Unlock this plan with Pro'),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 14.sp,
@@ -389,6 +389,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
           );
         },
       ),
+    ),
     );
   }
 
@@ -421,27 +422,27 @@ class TransformationPlanDetailScreen extends StatelessWidget {
   Widget _buildBeginnerGuideCard(TransformationPlanBlueprint plan, Color primaryColor) {
     final guideItems = [
       {
-        'title': '3 Workouts per Week',
+        'title': '3 workouts a week',
         'desc': 'Manageable 25–35 min sessions designed to build consistency without burnout.',
         'icon': Icons.calendar_today_rounded,
       },
       {
-        'title': '4 Recovery & Rest Days',
+        'title': '4 recovery and rest days',
         'desc': 'Scheduled 20-min walks, mobility stretches, and 2.5L daily hydration protect your joints.',
         'icon': Icons.self_improvement_rounded,
       },
       {
-        'title': 'Home or Gym Flexibility',
+        'title': 'Home or gym',
         'desc': 'Zero mandatory gym gear. Perform movements with bodyweight at home or light dumbbells at the gym.',
         'icon': Icons.home_repair_service_rounded,
       },
       {
-        'title': 'Guided Workout Tracking',
+        'title': 'Guided workout tracking',
         'desc': 'HD video demonstrations, built-in rest timers, and simple set and rep recording.',
         'icon': Icons.play_circle_fill_rounded,
       },
       {
-        'title': 'Lifelong Habit & Graduation',
+        'title': 'Habits that last',
         'desc': 'After 30 days, movement feels natural and you graduate directly into Muscle Building, Fat Loss, or Strength.',
         'icon': Icons.emoji_events_rounded,
       },
@@ -478,7 +479,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  'Everything You Need to Know Before Starting',
+                  'Everything you need to know before starting',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -549,32 +550,32 @@ class TransformationPlanDetailScreen extends StatelessWidget {
   ) {
     final guideItems = [
       {
-        'title': '4 Training Days per Week',
+        'title': '4 training days a week',
         'desc': 'Structured split pairing compound resistance training with high-density conditioning (40–45 min).',
         'icon': Icons.fitness_center_rounded,
       },
       {
-        'title': '3 Dedicated Recovery Days',
-        'desc': '1 Active Recovery day (8,000–10,000 steps) plus 2 full rest days to preserve joints and recharge CNS.',
+        'title': '3 recovery days',
+        'desc': '1 active recovery day (8,000–10,000 steps) plus 2 full rest days so your body can recharge.',
         'icon': Icons.directions_walk_rounded,
       },
       {
-        'title': 'Sustainable Energy Deficit',
+        'title': 'Steady calorie deficit',
         'desc': 'Target a moderate ~15–20% caloric deficit with 2.0g protein/kg. No extreme starvation; preserve your muscle mass.',
         'icon': Icons.restaurant_rounded,
       },
       {
-        'title': 'Daily Hydration Focus',
+        'title': 'Daily water focus',
         'desc': 'Aim for 2.5L–3.0L water daily to support metabolic function, recovery, and natural appetite regulation.',
         'icon': Icons.water_drop_rounded,
       },
       {
-        'title': 'Holistic Progress Tracking',
+        'title': 'Full progress tracking',
         'desc': 'Measured via weekly weigh-in check-ins, body measurements, and gym strength retention.',
         'icon': Icons.analytics_rounded,
       },
       {
-        'title': 'Core vs. Fat Loss Reality',
+        'title': 'Abs need fat loss too',
         'desc': 'Ab exercises build core strength, but overall caloric deficit reveals definition. Spot reduction is a myth.',
         'icon': Icons.lightbulb_rounded,
       },
@@ -611,7 +612,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  '60-Day Fat Loss: Science & Guidelines',
+                  '60-day fat loss: science & guidelines',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -689,7 +690,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Want Focused Core Training?',
+                        'Want focused core training?',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 12.sp,
@@ -697,7 +698,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Pair with the 30-Day Six-Pack Challenge.',
+                        'Pair with the 30-day six-pack challenge.',
                         style: TextStyle(
                           color: ColorManager.textSecondary,
                           fontSize: 12.sp,
@@ -713,7 +714,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     foregroundColor: primaryColor,
                   ),
-                  child: const Text('View Abs', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text('View abs', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -730,33 +731,33 @@ class TransformationPlanDetailScreen extends StatelessWidget {
   ) {
     final guideItems = [
       {
-        'title': '4–5 Training Days per Week',
+        'title': '4–5 training days a week',
         'desc': 'Structured Upper/Lower and Push-Pull-Legs periodization (40–50 min) engineered for maximum mechanical tension.',
         'icon': Icons.fitness_center_rounded,
       },
       {
-        'title': 'Progressive Overload Principle',
+        'title': 'Add weight over time',
         'desc': 'Add 1–2 reps within your target bracket (6–12 reps) before increasing load (+${Units.loadStepText(1.25, 2.5)}). The app logs your previous weights.',
         'icon': Icons.trending_up_rounded,
       },
       {
-        'title': 'Scheduled Deload Weeks',
-        'desc': 'Weeks 4 and 8 reduce volume to 2 sets at RPE 6–7 to dissipate fatigue, protect joints, and resensitize muscle fibers.',
+        'title': 'Planned lighter weeks',
+        'desc': 'Weeks 4 and 8 drop to 2 easy sets per exercise so you recover and keep growing.',
         'icon': Icons.healing_rounded,
       },
       {
-        'title': 'Clean Caloric Surplus (10–15%)',
-        'desc': 'Fuel hypertrophy with 250–400 kcal above maintenance and ~2.0g protein/kg bodyweight. Quality nutrition drives lean tissue.',
+        'title': 'Small calorie surplus (10–15%)',
+        'desc': 'Eat 250–400 kcal above maintenance and about 2 g protein per kg of bodyweight to grow muscle.',
         'icon': Icons.restaurant_rounded,
       },
       {
-        'title': 'Gym & Home Equipment Flexibility',
+        'title': 'Gym or home equipment',
         'desc': 'Designed for barbell, dumbbell, cable, and machine equipment with automatic dumbbell alternatives for home lifters.',
         'icon': Icons.home_repair_service_rounded,
       },
       {
-        'title': 'Deep Recovery & Muscle Synthesis',
-        'desc': 'Target 7–8 hours of quality sleep. Muscle protein synthesis occurs during deep rest, not while lifting.',
+        'title': 'Rest so muscles grow',
+        'desc': 'Aim for 7–8 hours of sleep. Muscles grow while you rest, not while you lift.',
         'icon': Icons.nightlight_round,
       },
     ];
@@ -792,7 +793,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  '90-Day Hypertrophy: Science & Overload Guidelines',
+                  '90-day muscle growth: science & overload guidelines',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -870,7 +871,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Need Bulking Nutrition Guidance?',
+                        'Need bulking nutrition guidance?',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 12.sp,
@@ -894,7 +895,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     foregroundColor: primaryColor,
                   ),
-                  child: const Text('Bulking Diet', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text('Bulking diet', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -911,14 +912,14 @@ class TransformationPlanDetailScreen extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.trending_up_rounded, color: ColorManager.successText, size: 20.sp),
+                Icon(Icons.trending_up_rounded, color: ColorManager.primaryText, size: 20.sp),
                 SizedBox(width: 8.w),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Track 1RM & Overload Progress',
+                        'Track estimated max & overload progress',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 12.sp,
@@ -942,7 +943,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     foregroundColor: primaryColor,
                   ),
-                  child: const Text('View 1RM', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text('View estimated max', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -959,33 +960,33 @@ class TransformationPlanDetailScreen extends StatelessWidget {
   ) {
     final guideItems = [
       {
-        'title': 'Strength vs. Hypertrophy',
-        'desc': 'Strength training develops neural recruitment, tendon stiffness, and rate of force production (3–5 reps), whereas hypertrophy prioritizes volume and metabolic fatigue.',
+        'title': 'Strength vs. muscle size',
+        'desc': 'Strength training uses heavy sets of 3–5 reps to lift more. Muscle-size training uses more sets and reps.',
         'icon': Icons.offline_bolt_rounded,
       },
       {
-        'title': 'Core Compound Lifts',
-        'desc': 'Focused on the "Big 3" lifts + Overhead Press (Barbell Squat, Bench Press, Deadlift, Military Press) supplemented with functional power accessories.',
+        'title': 'Big lifts first',
+        'desc': 'Built around squat, bench press, deadlift and overhead press, plus a few extra exercises.',
         'icon': Icons.fitness_center_rounded,
       },
       {
-        'title': '2–3 Minutes Rest Between Sets',
-        'desc': 'Heavy compound sets tax the phosphagen (ATP-CP) system. Rest 2–3 full minutes between working sets to maintain bar speed and technical precision.',
+        'title': 'Rest 2–3 minutes between sets',
+        'desc': 'Heavy sets take a lot out of you. Rest 2–3 full minutes so the next set stays fast and clean.',
         'icon': Icons.timer_rounded,
       },
       {
-        'title': 'Technique Before Load Overload',
-        'desc': 'Add ${Units.loadStepText(1.25, 2.5)} only when you complete all target reps with crisp bar velocity and zero breakdown in form. Never sacrifice posture for bar weight.',
+        'title': 'Form before heavy weight',
+        'desc': 'Add ${Units.loadStepText(1.25, 2.5)} only when you hit all your reps with good form. Never trade form for weight.',
         'icon': Icons.trending_up_rounded,
       },
       {
-        'title': 'Scheduled CNS Deloads (Weeks 4, 8 & 11)',
-        'desc': 'Programmed 3-set deload weeks dissipate accumulated central nervous system fatigue and allow joints and connective tissue to supercompensate.',
+        'title': 'Lighter weeks (weeks 4, 8 and 11)',
+        'desc': 'Planned lighter weeks (deload weeks) of 3 easy sets let your body and joints recover.',
         'icon': Icons.healing_rounded,
       },
       {
-        'title': 'Estimated 1RM & PR Vault Integration',
-        'desc': 'Gym Buddy safely tracks your estimated 1RM using the validated Epley formula from your submaximal sets. Frequent true 1RM failure attempts are discouraged.',
+        'title': 'Estimated max and personal bests',
+        'desc': 'Gym Buddy estimates your one-rep max from your normal sets, so you never need to test a risky max lift.',
         'icon': Icons.analytics_rounded,
       },
     ];
@@ -1021,7 +1022,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  '12-Week Strength: Science & Progressive Overload Guidelines',
+                  '12-week strength: science & weight progression guidelines',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -1099,7 +1100,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'PR Vault & 1RM Progression',
+                        'Personal bests & estimated max progression',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 12.sp,
@@ -1107,7 +1108,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                         ),
                       ),
                       Text(
-                        'Track all-time compound records and 1RM curves.',
+                        'Track all-time big-lift records and estimated max curves.',
                         style: TextStyle(
                           color: ColorManager.textSecondary,
                           fontSize: 12.sp,
@@ -1123,7 +1124,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                     foregroundColor: primaryColor,
                   ),
-                  child: const Text('PR Vault', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text('Personal bests', style: TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -1147,7 +1148,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Inspect Previous Performance',
+                        'Inspect previous performance',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 12.sp,
@@ -1206,7 +1207,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
         Expanded(
           child: _buildMetricTile(
             'Duration',
-            '${plan.durationDays} Days',
+            '${plan.durationDays} days',
             Icons.date_range_rounded,
             primaryColor,
           ),
@@ -1215,7 +1216,7 @@ class TransformationPlanDetailScreen extends StatelessWidget {
         Expanded(
           child: _buildMetricTile(
             'Phases',
-            '${plan.phases.length} Phases',
+            '${plan.phases.length} phases',
             Icons.layers_rounded,
             primaryColor,
           ),

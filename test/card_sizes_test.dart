@@ -74,7 +74,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('Body Focus grid uses the shared category tile proportions',
+  testWidgets('Body focus grid uses the shared category tile proportions',
       (tester) async {
     await tester.pumpWidget(_app(const BodyPartsScreen()));
     await tester.pumpAndSettle();
@@ -88,7 +88,7 @@ void main() {
     expect(find.text('Back'), findsOneWidget);
 
     // The page title follows the shared type scale.
-    final title = tester.widget<Text>(find.text('Body Focus'));
+    final title = tester.widget<Text>(find.text('Body focus'));
     expect(title.style!.fontSize, AppText.pageTitle);
   });
 

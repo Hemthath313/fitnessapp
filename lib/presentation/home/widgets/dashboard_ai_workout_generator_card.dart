@@ -118,7 +118,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
                         SizedBox(width: 5.w),
                         Flexible(
                           child: Text(
-                            'PLAN BUILDER',
+                            'Plan builder',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: ColorManager.primaryText,
@@ -135,7 +135,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
                 SizedBox(width: 8.w),
                 Flexible(
                   child: Text(
-                    '3–6 Day Custom Splits',
+                    '3–6 day custom splits',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
@@ -149,7 +149,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Build Your Workout Routine',
+              'Build your workout routine',
               style: TextStyle(
                 color: ColorManager.white,
                 fontSize: 16.sp,
@@ -206,13 +206,13 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton.icon(
                 onPressed: () => context.push(Routes.workoutGeneratorRoute),
-                icon: const Icon(
+                icon: Icon(
                   Icons.auto_awesome,
                   size: 18,
                   color: ColorManager.onMint,
                 ),
                 label: Text(
-                  'Build My Routine',
+                  'Build my routine',
                   style: TextStyle(
                     color: ColorManager.onMint,
                     fontSize: 13.sp,
@@ -240,7 +240,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
                     size: 16,
                   ),
                   label: Text(
-                    'Or tap to activate Free 3-Day Starter Plan',
+                    'Or tap to activate free 3-day starter plan',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
@@ -314,7 +314,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
                         SizedBox(width: 5.w),
                         Flexible(
                           child: Text(
-                            'WORKOUT ROUTINE',
+                            'Workout routine',
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: ColorManager.primaryText,
@@ -343,7 +343,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
             ),
             SizedBox(height: 12.h),
             Text(
-              'Your Custom Routine',
+              'Your custom routine',
               style: TextStyle(
                 color: ColorManager.white,
                 fontSize: 16.sp,
@@ -450,8 +450,8 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
                       ),
                       label: Text(
                         isCompletedToday
-                            ? 'Repeat Routine'
-                            : 'Start Routine',
+                            ? 'Repeat routine'
+                            : 'Start routine',
                         style: TextStyle(
                           color: isCompletedToday
                               ? ColorManager.textPrimary
@@ -489,7 +489,7 @@ class DashboardAiWorkoutGeneratorCard extends StatelessWidget {
                       color: ColorManager.primaryText,
                     ),
                     label: Text(
-                      'Re-plan Split',
+                      'Re-plan split',
                       style: TextStyle(
                         color: ColorManager.primaryText,
                         fontSize: 12.sp,

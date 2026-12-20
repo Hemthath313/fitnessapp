@@ -131,7 +131,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
       final formattedTime = _alarmTime.format(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Daily Gym Alarm set for $formattedTime'),
+          content: Text('Daily gym alarm set for $formattedTime'),
           duration: const Duration(seconds: 2),
           backgroundColor: ColorManager.surface,
         ),
@@ -141,7 +141,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text('Daily Gym Alarm turned off'),
+          content: const Text('Daily gym alarm turned off'),
           duration: const Duration(seconds: 2),
           backgroundColor: ColorManager.surface,
         ),
@@ -169,7 +169,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
         final formattedTime = picked.format(context);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Daily Gym Alarm updated to $formattedTime'),
+            content: Text('Daily gym alarm updated to $formattedTime'),
             duration: const Duration(seconds: 2),
             backgroundColor: ColorManager.surface,
           ),
@@ -371,7 +371,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  'Notification Preferences',
+                  'Notification preferences',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 16.sp,
@@ -387,13 +387,13 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
           _buildToggleRow(
             icon: Icons.fitness_center_rounded,
             color: ColorManager.primary,
-            title: 'Workout Split Reminders',
+            title: 'Workout split reminders',
             subtitle: 'Remind on scheduled training days',
             value: _isWorkoutNotifEnabled,
             onChanged: _toggleWorkoutReminders,
             extraContent: _isWorkoutNotifEnabled
                 ? _buildTimeSelector(
-                    label: 'Reminder Time',
+                    label: 'Reminder time',
                     time: _workoutNotifTime,
                     onTap: () => _selectWorkoutNotifTime(context),
                   )
@@ -405,13 +405,13 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
           _buildToggleRow(
             icon: Icons.alarm_rounded,
             color: ColorManager.warning,
-            title: 'Daily Gym Alarm',
+            title: 'Daily gym alarm',
             subtitle: 'Alarm to wake up and get ready for training',
             value: _isAlarmEnabled,
             onChanged: _toggleDailyAlarm,
             extraContent: _isAlarmEnabled
                 ? _buildTimeSelector(
-                    label: 'Alarm Time',
+                    label: 'Alarm time',
                     time: _alarmTime,
                     onTap: _selectAlarmTime,
                   )
@@ -423,7 +423,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
           _buildToggleRow(
             icon: Icons.local_fire_department_rounded,
             color: ColorManager.premium,
-            title: 'Gentle Streak Protection',
+            title: 'Gentle streak protection',
             subtitle: 'Friendly reminder after 48h of inactivity (zero guilt)',
             value: _isStreakNotifEnabled,
             onChanged: _toggleStreakReminders,
@@ -434,7 +434,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
           _buildToggleRow(
             icon: Icons.self_improvement_rounded,
             color: ColorManager.info,
-            title: 'Rest Day Recovery Tips',
+            title: 'Rest day recovery tips',
             subtitle: 'Morning recovery guidance on planned rest days',
             value: _isRecoveryNotifEnabled,
             onChanged: _toggleRecoveryReminders,
@@ -445,13 +445,13 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
           _buildToggleRow(
             icon: Icons.water_drop_rounded,
             color: ColorManager.waterText,
-            title: 'Hydration Reminder',
+            title: 'Hydration reminder',
             subtitle: 'Daily water target check-in at a time you choose',
             value: _isWaterNotifEnabled,
             onChanged: _toggleWaterReminders,
             extraContent: _isWaterNotifEnabled
                 ? _buildTimeSelector(
-                    label: 'Reminder Time',
+                    label: 'Reminder time',
                     time: _waterNotifTime,
                     onTap: _selectWaterNotifTime,
                   )
@@ -463,7 +463,7 @@ class _GymAlarmSettingWidgetState extends State<GymAlarmSettingWidget> {
           _buildToggleRow(
             icon: Icons.insights_rounded,
             color: ColorManager.primary,
-            title: 'Weekly Recap',
+            title: 'Weekly recap',
             subtitle: 'Your week in review, Sunday evening',
             value: _isRecapNotifEnabled,
             onChanged: _toggleRecapReminders,

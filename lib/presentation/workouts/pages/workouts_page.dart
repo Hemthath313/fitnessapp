@@ -54,7 +54,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
             backgroundColor: ColorManager.white2,
             onRefresh: _handleRefresh,
             child: _isLoading
-                ? const Center(
+                ? Center(
                     child: CircularProgressIndicator(
                       color: ColorManager.primary,
                     ),
@@ -212,7 +212,7 @@ class _WorkoutPageState extends State<WorkoutPage> {
         name,
         style: TextStyle(
           color: ColorManager.textPrimary,
-          fontSize: 24.sp,
+          fontSize: 20.sp,
           fontWeight: FontWeight.bold,
         ),
       );

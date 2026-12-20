@@ -6,7 +6,8 @@ import 'package:fitness_app/presentation/consumption/providers/consumption_provi
 import 'package:fitness_app/presentation/transformation_plans/data/transformation_food_library.dart';
 import 'package:fitness_app/presentation/transformation_plans/models/transformation_meal_plan_model.dart';
 import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
-import 'package:fitness_app/presentation/transformation_plans/widgets/transformation_log_meal_dialog.dart';
+import 'package:fitness_app/utils/router/router.dart';
+import 'package:go_router/go_router.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 
 /// Screen displaying the complete, personalized daily meal plan for any programme day,
@@ -44,9 +45,8 @@ class _TransformationNutritionScreenState
 
     if (active == null) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
         appBar: AppBar(
-          title: const Text('Daily Meal Plan'),
+          title: const Text('Daily meal plan'),
           backgroundColor: ColorManager.surface,
           elevation: 0,
         ),
@@ -60,21 +60,18 @@ class _TransformationNutritionScreenState
       );
     }
 
-    final blueprint = provider.activeBlueprint;
-    final primaryColor = blueprint != null
-        ? Color(int.parse(blueprint.gradientColorHex))
-        : ColorManager.primary;
+    // One action colour for every programme (the app's blue).
+    final Color primaryColor = ColorManager.primary;
 
     final mealPlan = provider.getMealPlanForDay(_selectedDay);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Daily Meal Plan',
+              'Daily meal plan',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 16.sp,
@@ -97,6 +94,22 @@ class _TransformationNutritionScreenState
           icon: Icon(Icons.arrow_back_ios_new_rounded, color: ColorManager.textPrimary),
           onPressed: () => Navigator.of(context).pop(),
         ),
+        actions: [
+          TextButton.icon(
+            key: const Key('transformation_nutrition_add_food'),
+            onPressed: () => context.push(Routes.newMealRoute),
+            icon: Icon(Icons.add_rounded, size: 18.sp, color: ColorManager.primaryText),
+            label: Text(
+              'Add food',
+              style: TextStyle(
+                color: ColorManager.primaryText,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          SizedBox(width: 6.w),
+        ],
       ),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
@@ -124,7 +137,7 @@ class _TransformationNutritionScreenState
               children: [
                 Expanded(
                   child: Text(
-                    'Scheduled Daily Meals (5)',
+                    'Scheduled daily meals (5)',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 16.sp,
@@ -247,7 +260,7 @@ class _TransformationNutritionScreenState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Nutritional Review Note',
+                  'Nutritional review note',
                   style: TextStyle(
                     color: ColorManager.warningText,
                     fontSize: 12.sp,
@@ -276,7 +289,8 @@ class _TransformationNutritionScreenState
     ConsumptionProvider? consumption,
     Color primaryColor,
   ) {
-    final actualCalories = consumption?.consumedCalories ?? 0;
+    final actualCalories =
+        consumption?.effectiveConsumedCalories(hasActiveProgramme: true) ?? 0;
     final plannedCalories = plan.plannedCalories.round();
     final pct = plannedCalories > 0 ? (actualCalories / plannedCalories).clamp(0.0, 1.0) : 0.0;
 
@@ -296,7 +310,7 @@ class _TransformationNutritionScreenState
             children: [
               Expanded(
                 child: Text(
-                  'Daily Target Breakdown',
+                  'Daily target breakdown',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 14.sp,
@@ -307,7 +321,7 @@ class _TransformationNutritionScreenState
               ),
               SizedBox(width: 8.w),
               Text(
-                'Plan Sum: ${plan.actualTotalCalories.round()} kcal',
+                'Plan sum: ${plan.actualTotalCalories.round()} kcal',
                 style: TextStyle(
                   color: primaryColor,
                   fontSize: 12.sp,
@@ -355,14 +369,14 @@ class _TransformationNutritionScreenState
           ),
           SizedBox(height: 14.h),
 
-          // Macro distribution targets
+          // Macro distribution targets (matching FOOD screen colours)
           Row(
             children: [
               Expanded(
                 child: _buildMacroTargetPill(
                   'Protein',
                   '${plan.plannedProtein.round()}g',
-                  ColorManager.secondary,
+                  ColorManager.primaryText,
                 ),
               ),
               SizedBox(width: 8.w),
@@ -370,7 +384,7 @@ class _TransformationNutritionScreenState
                 child: _buildMacroTargetPill(
                   'Carbs',
                   '${plan.plannedCarbs.round()}g',
-                  primaryColor,
+                  ColorManager.warningText,
                 ),
               ),
               SizedBox(width: 8.w),
@@ -378,7 +392,7 @@ class _TransformationNutritionScreenState
                 child: _buildMacroTargetPill(
                   'Fats',
                   '${plan.plannedFat.round()}g',
-                  ColorManager.warning,
+                  ColorManager.successText,
                 ),
               ),
             ],
@@ -428,7 +442,20 @@ class _TransformationNutritionScreenState
     required String? dietaryPreference,
   }) {
     final mealKey = 'day_${dayNumber}_meal_${meal.id}';
-    final isLogged = provider.isMealLoggedToday(mealKey) || meal.isLogged;
+    ConsumptionProvider? consumption;
+    try {
+      consumption = Provider.of<ConsumptionProvider?>(context);
+    } on ProviderNotFoundException {
+      consumption = null;
+    }
+    final isToday = dayNumber == provider.activeTransformation?.currentDay;
+    // Also true after a restart: the meal is in today's food log.
+    final isLogged = isToday &&
+        (provider.isMealLoggedToday(mealKey) ||
+            meal.isLogged ||
+            (consumption?.todaysMeals.any((m) =>
+                    m.title == TransformationProvider.loggedMealTitle(meal.name)) ??
+                false));
 
     return Container(
       margin: EdgeInsets.only(bottom: 16.h),
@@ -524,41 +551,25 @@ class _TransformationNutritionScreenState
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Wrap(
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            spacing: 6.w,
-                            runSpacing: 4.h,
-                            children: [
-                              Text(
-                                food.name,
-                                style: TextStyle(
-                                  color: ColorManager.textPrimary,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Container(
-                                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
-                                decoration: BoxDecoration(
-                                  color: food.isRawWeight
-                                      ? ColorManager.premium.withValues(alpha: 0.15)
-                                      : ColorManager.info.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(4.r),
-                                ),
-                                child: Text(
-                                  food.preparationNote,
-                                  style: TextStyle(
-                                    color: food.isRawWeight ? ColorManager.warningText : ColorManager.infoText,
-                                    fontSize: 12.sp,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 3.h),
                           Text(
-                            '${food.quantity} ${food.unit} • ${food.calories.round()} kcal | ${food.protein}g P | ${food.carbs}g C | ${food.fat}g F',
+                            food.name,
+                            style: TextStyle(
+                              color: ColorManager.textPrimary,
+                              fontSize: 13.sp,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            '${food.quantity} ${food.unit} · ${food.preparationNote}',
+                            style: TextStyle(
+                              color: ColorManager.textTertiary,
+                              fontSize: 11.5.sp,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            '${food.calories.round()} kcal · ${food.protein}g P · ${food.carbs}g C · ${food.fat}g F',
                             style: TextStyle(
                               color: ColorManager.textSecondary,
                               fontSize: 12.sp,
@@ -590,26 +601,22 @@ class _TransformationNutritionScreenState
 
             SizedBox(height: 8.h),
 
-            // Log Meal Button
+            // Today's meals are ticked off in one place: Food › Meals today.
+            if (isToday)
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
                 key: Key('log_meal_${meal.id}_button'),
                 onPressed: isLogged
                     ? null
-                    : () => TransformationLogMealDialog.show(
-                          context: context,
-                          meal: meal,
-                          dayNumber: dayNumber,
-                          provider: provider,
-                        ),
+                    : () => context.push(Routes.foodRoute),
                 icon: Icon(
-                  isLogged ? Icons.check_circle_rounded : Icons.add_circle_outline_rounded,
+                  isLogged ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
                   size: 16.sp,
                   color: isLogged ? ColorManager.successText : primaryColor,
                 ),
                 label: Text(
-                  isLogged ? '✓ Logged to Food Tracker' : 'Log ${meal.name} to Tracker',
+                  isLogged ? 'Ticked off today' : 'Tick it off in Food',
                   style: TextStyle(
                     color: isLogged ? ColorManager.successText : primaryColor,
                     fontSize: 12.sp,

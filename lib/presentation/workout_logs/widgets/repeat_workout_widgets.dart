@@ -128,7 +128,7 @@ class LastWorkoutStrip extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'LAST WORKOUT',
+                  'Last workout',
                   style: TextStyle(
                     color: ColorManager.textTertiary,
                     fontSize: 11.sp,

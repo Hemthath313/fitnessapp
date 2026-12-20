@@ -41,7 +41,7 @@ class OnboardingPaywallArgs {
 /// The one-time paywall at the end of onboarding.
 ///
 /// Shown once per account, only to free users, and only when the store
-/// returned plans to show. It is always skippable ("Continue with Free" and
+/// returned plans to show. It is always skippable ("Continue with free" and
 /// the close button), because the free tier is a real product.
 class OnboardingPaywall {
   OnboardingPaywall._();

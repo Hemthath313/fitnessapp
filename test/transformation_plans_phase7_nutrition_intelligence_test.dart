@@ -109,7 +109,7 @@ void main() {
   });
 
   group('Phase 7 — Personalised Nutrition Calculation & Consistency', () {
-    test('1. Complete Beginner – 30 Days calculates maintenance calories (100% TDEE) and 1.8g/kg protein', () {
+    test('1. Complete beginner – 30 days calculates maintenance calories (100% TDEE) and 1.8g/kg protein', () {
       final result = TDEECalculator.calculateProgrammeNutrition(
         programmeId: 'beginner_fitness_30',
         gender: 'Male',
@@ -364,7 +364,7 @@ void main() {
     });
   });
 
-  group('Phase 7 — Food Library, Raw vs Cooked Weights & Data Persistence', () {
+  group('Phase 7 — Food library, Raw vs Cooked Weights & Data Persistence', () {
     test('15. Explicitly differentiates raw vs cooked weight designations', () {
       final chicken = TransformationFoodLibrary.getById('grilled_chicken_breast')!;
       expect(chicken.isRawWeight, isTrue);
@@ -378,7 +378,7 @@ void main() {
     test('16. Persists selected allergies and custom food substitutions in UserTransformationState', () {
       final state = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: DateTime.now(),
         targetEndDate: DateTime.now().add(const Duration(days: 60)),
         currentDay: 1,
@@ -401,7 +401,7 @@ void main() {
     test('17. Backward compatibility: old Firestore documents without allergies or mealSubstitutions deserialize cleanly', () {
       final legacyDoc = {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': '2026-10-15T00:00:00.000',
         'targetEndDate': '2026-12-14T00:00:00.000',
         'currentDay': 10,
@@ -430,7 +430,7 @@ void main() {
       final mockTransformationProvider = TransformationProvider(autoLoad: false);
       mockTransformationProvider.activeDocFetcherForTesting = (_) => {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': '2026-11-01T00:00:00.000',
         'targetEndDate': '2026-12-30T00:00:00.000',
         'currentDay': 1,
@@ -468,9 +468,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify Header and Daily Summary
-      expect(find.text('Daily Meal Plan'), findsOneWidget);
-      expect(find.text('Daily Target Breakdown'), findsOneWidget);
-      expect(find.text('Scheduled Daily Meals (5)'), findsOneWidget);
+      expect(find.text('Daily meal plan'), findsOneWidget);
+      expect(find.text('Daily target breakdown'), findsOneWidget);
+      expect(find.text('Scheduled daily meals (5)'), findsOneWidget);
 
       // Verify Meals
       expect(find.text('Breakfast'), findsOneWidget);
@@ -490,7 +490,7 @@ void main() {
       final mockTransformationProvider = TransformationProvider(autoLoad: false);
       mockTransformationProvider.activeDocFetcherForTesting = (_) => {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': '2026-11-01T00:00:00.000',
         'targetEndDate': '2026-12-30T00:00:00.000',
         'currentDay': 1,
@@ -614,10 +614,10 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Nutrition Hub'), findsOneWidget);
-      expect(find.text('Cutting Phase'), findsOneWidget);
-      expect(find.text('Cutting Meal Plan'), findsOneWidget);
-      expect(find.text('Tools & Resources'), findsOneWidget);
+      expect(find.text('Nutrition hub'), findsOneWidget);
+      expect(find.text('Cutting'), findsOneWidget);
+      expect(find.text('Cutting meal plan'), findsOneWidget);
+      expect(find.text('Tools & resources'), findsOneWidget);
 
       // Verify static diet JSON assets parse properly
       final cuttingJson = await rootBundle.loadString('assets/json/cuttingdiet.json');

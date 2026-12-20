@@ -10,11 +10,9 @@ class ProteinChartPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         title: Text(
-          'Food Library',
+          'Food library',
           style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold),
         ),
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
@@ -23,7 +21,7 @@ class ProteinChartPage extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildSectionTitle('High Protein Sources', Icons.fitness_center),
+            _buildSectionTitle('High protein sources', Icons.fitness_center),
             _buildFoodList(FoodData.highProtein),
             const SizedBox(height: 24),
 
@@ -31,11 +29,11 @@ class ProteinChartPage extends StatelessWidget {
             _buildFoodList(FoodData.vegetarian),
             const SizedBox(height: 24),
             
-            _buildSectionTitle('Healthy Fats', Icons.opacity),
+            _buildSectionTitle('Healthy fats', Icons.opacity),
             _buildFoodList(FoodData.healthyFats),
             const SizedBox(height: 24),
             
-            _buildSectionTitle('Carbs & Grains', Icons.grain),
+            _buildSectionTitle('Carbs & grains', Icons.grain),
             _buildFoodList(FoodData.carbs),
             const SizedBox(height: 24),
 

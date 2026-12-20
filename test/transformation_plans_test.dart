@@ -87,7 +87,7 @@ void main() {
     });
   });
 
-  group('Transformation Plans Blueprint & Model Tests', () {
+  group('Transformation plans Blueprint & Model Tests', () {
     test('TransformationPlansData blueprints are defined and valid', () {
       expect(TransformationPlansData.primaryPlans.length, equals(3));
       expect(TransformationPlansData.specialisedPlans.length, equals(1));
@@ -128,7 +128,7 @@ void main() {
       final now = DateTime.now();
       final state = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now,
         targetEndDate: now.add(const Duration(days: 60)),
         currentDay: 12,

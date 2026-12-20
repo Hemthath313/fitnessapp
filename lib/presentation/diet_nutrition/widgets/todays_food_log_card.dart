@@ -1,6 +1,7 @@
 import 'package:fitness_app/model/meal_model.dart';
 import 'package:fitness_app/presentation/consumption/providers/consumption_provider.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
+import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
 import 'package:fitness_app/utils/managers/app_font.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -15,7 +16,19 @@ import 'package:provider/provider.dart';
 /// Product rule: logging and tracking meals is Pro-only. Free users do not see
 /// this card at all (no locked teaser, no upgrade nag).
 class TodaysFoodLogCard extends StatelessWidget {
-  const TodaysFoodLogCard({super.key});
+  const TodaysFoodLogCard({
+    super.key,
+    this.title = "Today's Food Log",
+    this.addLabel = 'Log a meal',
+    this.hideProgrammeMeals = false,
+  });
+
+  final String title;
+  final String addLabel;
+
+  /// On the Food screen, programme meals show as ticks above, so they are
+  /// left out here (no double listing).
+  final bool hideProgrammeMeals;
 
   @override
   Widget build(BuildContext context) {
@@ -33,13 +46,25 @@ class TodaysFoodLogCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(color: ColorManager.divider),
       ),
-      child: const _FoodLogBody(),
+      child: _FoodLogBody(
+        title: title,
+        addLabel: addLabel,
+        hideProgrammeMeals: hideProgrammeMeals,
+      ),
     );
   }
 }
 
 class _FoodLogBody extends StatelessWidget {
-  const _FoodLogBody();
+  const _FoodLogBody({
+    required this.title,
+    required this.addLabel,
+    required this.hideProgrammeMeals,
+  });
+
+  final String title;
+  final String addLabel;
+  final bool hideProgrammeMeals;
 
   Future<void> _confirmDelete(
     BuildContext context,
@@ -84,7 +109,14 @@ class _FoodLogBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = Provider.of<ConsumptionProvider>(context);
     final meals = provider.todaysMeals
+        .where((m) =>
+            !hideProgrammeMeals ||
+            !m.title.startsWith(TransformationProvider.loggedMealTitle('')))
+        .toList()
       ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    // Totals of what is listed here.
+    int sum(double Function(MealModel m) of) =>
+        meals.fold<double>(0, (t, m) => t + of(m)).round();
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +125,7 @@ class _FoodLogBody extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                "Today's Food Log",
+                title,
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontSize: AppType.bodyLarge,
@@ -105,7 +137,7 @@ class _FoodLogBody extends StatelessWidget {
               key: const Key('food_log_add_button'),
               onPressed: () => context.push(Routes.newMealRoute),
               icon: const Icon(Icons.add_rounded, size: 18),
-              label: const Text('Log a meal'),
+              label: Text(addLabel),
               style: TextButton.styleFrom(
                 foregroundColor: ColorManager.primaryText,
               ),
@@ -126,10 +158,10 @@ class _FoodLogBody extends StatelessWidget {
           )
         else ...[
           Text(
-            '${provider.manualCaloriesToday.round()} kcal  ·  '
-            '${provider.manualProteinToday.round()}g P  ·  '
-            '${provider.manualCarbsToday.round()}g C  ·  '
-            '${provider.manualFatsToday.round()}g F',
+            '${sum((m) => m.calories)} kcal  ·  '
+            '${sum((m) => m.proteins)}g P  ·  '
+            '${sum((m) => m.carbs)}g C  ·  '
+            '${sum((m) => m.fats)}g F',
             key: const Key('food_log_totals'),
             style: TextStyle(
               color: ColorManager.primaryText,

@@ -53,7 +53,7 @@ class _SliderBoardingWidgetState extends State<SliderBoardingWidget>
         innerColor: ColorManager.primary, // Brand electric blue button
         sliderButtonIcon: SlideTransition(
           position: _offsetAnimation,
-          child: const Icon(
+          child: Icon(
             Icons.double_arrow_sharp,
             color: ColorManager.onMint, // White icon on the blue slider button
           ),

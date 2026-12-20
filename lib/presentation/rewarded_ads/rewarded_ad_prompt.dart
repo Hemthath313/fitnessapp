@@ -47,7 +47,7 @@ Future<bool> runRewardedAdFlow(
           backgroundColor: ColorManager.surface,
           content: Row(
             children: [
-              const SizedBox(
+              SizedBox(
                 width: 24,
                 height: 24,
                 child: CircularProgressIndicator(

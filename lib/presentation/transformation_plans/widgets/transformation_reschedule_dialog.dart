@@ -91,7 +91,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Manage Schedule — Day $dayNumber',
+                      'Manage schedule — Day $dayNumber',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 16.sp,
@@ -125,7 +125,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Original Date:', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
+                    Text('Original date:', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
                     Text(DateFormat('EEE, MMM d, yyyy').format(originalDate),
                         style: TextStyle(color: ColorManager.textPrimary, fontSize: 12.sp, fontWeight: FontWeight.w600)),
                   ],
@@ -134,7 +134,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Scheduled Date:', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
+                    Text('Scheduled date:', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
                     Text(DateFormat('EEE, MMM d, yyyy').format(scheduledDate),
                         style: TextStyle(
                           color: isRescheduled ? ColorManager.primaryText : ColorManager.textPrimary,
@@ -149,7 +149,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('Status:', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
-                      Text('Skipped (Not Completed)',
+                      Text('Skipped (not completed)',
                           style: TextStyle(color: ColorManager.accentText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
                     ],
                   ),
@@ -165,7 +165,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.next_plan_rounded, color: ColorManager.primaryText, size: 22.sp),
             title: Text(
-              'Reschedule to Tomorrow',
+              'Reschedule to tomorrow',
               style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
@@ -182,7 +182,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
               );
               messenger.showSnackBar(
                 SnackBar(
-                  content: Text('Day $dayNumber rescheduled to tomorrow (${DateFormat('MMM d').format(normalizedTomorrow)})', style: const TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
+                  content: Text('Day $dayNumber rescheduled to tomorrow (${DateFormat('MMM d').format(normalizedTomorrow)})', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
                   backgroundColor: ColorManager.primary,
                 ),
               );
@@ -196,7 +196,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.calendar_month_rounded, color: ColorManager.accentText, size: 22.sp),
             title: Text(
-              'Choose Another Available Date',
+              'Choose Another available date',
               style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
@@ -233,7 +233,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
                 );
                 messenger.showSnackBar(
                   SnackBar(
-                    content: Text('Day $dayNumber moved to ${DateFormat('EEE, MMM d').format(pickedDate)}', style: const TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
+                    content: Text('Day $dayNumber moved to ${DateFormat('EEE, MMM d').format(pickedDate)}', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
                     backgroundColor: ColorManager.primary,
                   ),
                 );
@@ -248,7 +248,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: Icon(Icons.skip_next_rounded, color: ColorManager.accentText, size: 22.sp),
             title: Text(
-              'Skip This Workout',
+              'Skip this workout',
               style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.w600),
             ),
             subtitle: Text(
@@ -280,7 +280,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(backgroundColor: ColorManager.accent),
                       onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Confirm Skip', style: TextStyle(color: ColorManager.inkOnLight)),
+                      child: const Text('Confirm skip', style: TextStyle(color: ColorManager.inkOnLight)),
                     ),
                   ],
                 ),
@@ -307,7 +307,7 @@ class TransformationRescheduleDialog extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               leading: Icon(Icons.restart_alt_rounded, color: ColorManager.textSecondary, size: 22.sp),
               title: Text(
-                'Reset to Original Schedule',
+                'Reset to original schedule',
                 style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.w600),
               ),
               subtitle: Text(

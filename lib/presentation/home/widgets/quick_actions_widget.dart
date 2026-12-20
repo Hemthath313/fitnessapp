@@ -18,7 +18,7 @@ class QuickActionsWidget extends StatelessWidget {
     // Water logging lives on the Today's Snapshot water card, so it is not
     // repeated here.
     // Meal logging is Pro-only (PRODUCT_RULES.md): free users get an honest
-    // "Nutrition" tile (the hub's info and estimator) instead of "Log Meal".
+    // "Nutrition" tile (the hub's info and estimator) instead of "Log meal".
     SubscriptionProvider? sub;
     try {
       sub = Provider.of<SubscriptionProvider?>(context);
@@ -43,8 +43,8 @@ class QuickActionsWidget extends StatelessWidget {
           },
           {
             'icon': Icons.restaurant_menu_rounded,
-            'label': canLogMeals ? 'Log Meal' : 'Nutrition',
-            'alias': 'Diet Plans',
+            'label': canLogMeals ? 'Log meal' : 'Nutrition',
+            'alias': 'Diet plans',
             'isCompleted': false,
             'accent': ColorManager.calorie,
             'accentText': ColorManager.calorieText,
@@ -65,7 +65,7 @@ class QuickActionsWidget extends StatelessWidget {
           {
             'icon': Icons.auto_awesome_rounded,
             'label': 'Workout plans',
-            'alias': 'Routine Builder',
+            'alias': 'Routine builder',
             'isCompleted': false,
             'accent': ColorManager.success,
             'accentText': ColorManager.successText,
@@ -82,7 +82,7 @@ class QuickActionsWidget extends StatelessWidget {
               children: [
                 for (var i = 0; i < actions.length; i++) ...[
                   if (i > 0) SizedBox(width: 8.w),
-                  Expanded(child: _buildActionTile(actions[i])),
+                  Expanded(child: _buildActionTile(context, actions[i])),
                 ],
               ],
             ),
@@ -92,8 +92,9 @@ class QuickActionsWidget extends StatelessWidget {
     );
   }
 
-  /// One quick-action tile: vibrant CTA for Start workout, semantic Bento tiles for others.
-  Widget _buildActionTile(Map<String, dynamic> act) {
+  /// One quick-action tile: high-contrast monochrome CTA for Start workout, soft borderless cards for others.
+  Widget _buildActionTile(BuildContext context, Map<String, dynamic> act) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final bool isPrimary = act['isPrimary'] as bool? ?? false;
     final bool isCompleted = act['isCompleted'] as bool? ?? false;
     final String? alias = act['alias'] as String?;
@@ -101,6 +102,7 @@ class QuickActionsWidget extends StatelessWidget {
     final Color accent = act['accent'] as Color? ?? ColorManager.primary;
     final Color accentText = act['accentText'] as Color? ?? ColorManager.primaryText;
     final radius = BorderRadius.circular(AppRadius.tile.r);
+    final Color primaryFg = ColorManager.onMint;
 
     return Semantics(
       button: true,
@@ -111,29 +113,10 @@ class QuickActionsWidget extends StatelessWidget {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: radius,
-            gradient: isPrimary
-                ? const LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [ColorManager.primary, ColorManager.primaryDark],
-                  )
-                : null,
-            color: isPrimary ? null : ColorManager.surface,
-            border: isPrimary
-                ? null
-                : Border.all(
-                    color: isCompleted
-                        ? ColorManager.primary.withValues(alpha: 0.45)
-                        : ColorManager.divider,
-                  ),
+            // Flat fills only: the action colour for Start, a card for the rest.
+            color: isPrimary ? ColorManager.primary : ColorManager.surface,
             boxShadow: isPrimary
-                ? [
-                    BoxShadow(
-                      color: ColorManager.primary.withValues(alpha: 0.25),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ]
+                ? (isDark ? const [] : ColorManager.cardShadow)
                 : ColorManager.cardShadow,
           ),
           child: InkWell(
@@ -156,19 +139,21 @@ class QuickActionsWidget extends StatelessWidget {
                             height: 34.w,
                             decoration: BoxDecoration(
                               color: isPrimary
-                                  ? Colors.white.withValues(alpha: 0.2)
-                                  : accent.withValues(alpha: 0.14),
+                                  ? (isDark
+                                      ? Colors.black.withValues(alpha: 0.08)
+                                      : Colors.white.withValues(alpha: 0.14))
+                                  : accent.withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                               border: Border.all(
                                 color: isCompleted
-                                    ? ColorManager.primary
+                                    ? ColorManager.success
                                     : Colors.transparent,
                                 width: 1.5,
                               ),
                             ),
                             child: Icon(
                               act['icon'] as IconData,
-                              color: isPrimary ? ColorManager.onMint : accentText,
+                              color: isPrimary ? primaryFg : accentText,
                               size: isPrimary ? 20.sp : 18.sp,
                             ),
                           ),
@@ -178,13 +163,13 @@ class QuickActionsWidget extends StatelessWidget {
                               right: -2,
                               child: Container(
                                 padding: const EdgeInsets.all(2),
-                                decoration: BoxDecoration(
-                                  color: ColorManager.primary,
+                                decoration: const BoxDecoration(
+                                  color: ColorManager.success,
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(
                                   Icons.check,
-                                  color: ColorManager.onMint,
+                                  color: Colors.white,
                                   size: 9.sp,
                                 ),
                               ),
@@ -198,9 +183,7 @@ class QuickActionsWidget extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          color: isPrimary
-                              ? ColorManager.onMint
-                              : ColorManager.textPrimary,
+                          color: isPrimary ? primaryFg : ColorManager.textPrimary,
                           fontSize: 11.sp,
                           height: 1.15,
                           fontWeight: isPrimary ? FontWeight.w700 : FontWeight.w600,

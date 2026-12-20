@@ -27,6 +27,12 @@ class AppUpdateConfig {
   /// Gym Buddy application package name on Google Play Store
   static const String playStorePackageName = 'com.gymbuddy.fitnessapp';
 
+  /// Gym Buddy App Store ID for native iOS update lookup (no Firebase needed)
+  static const String iosAppId = '6471630138';
+
+  /// Official App Store listing URL
+  static String get appStoreUrl => 'https://apps.apple.com/app/id$iosAppId';
+
   /// Primary market URI to open Google Play Store directly in the Play Store app
   static String get marketUrl => 'market://details?id=$playStorePackageName';
 

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -441,6 +442,135 @@ class NotificationService {
   }
 
   /// Rest-day-aware streak reminder: Scheduled for 48 hours out (allowing 1-2 rest days without guilt warnings)
+  // ---- Daily limit for the app's own nudges -------------------------------
+  //
+  // Alarms the user set (workout-day reminders, the daily gym alarm, water)
+  // always fire. The app's own nudges (streak, programme day, check-in,
+  // milestone, mid-week) are limited to [maxNudgesPerDay] per day; when a day
+  // is full, the most useful one wins and a weaker one is cancelled.
+
+  static const int maxNudgesPerDay = 2;
+  static const String _nudgeBudgetKey = 'nudge_budget_v1';
+
+  /// Higher wins when a day is full.
+  static const int nudgeProgrammeDay = 5;
+  static const int nudgeStreakAtRisk = 4;
+  static const int nudgeCheckIn = 3;
+  static const int nudgeMidWeek = 3;
+  static const int nudgeMilestone = 2;
+  static const int nudgeStreak = 2;
+
+  static String _dayKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  /// Reserves one of the day's nudge slots for notification [id]. Returns
+  /// false when the day is already full of more useful nudges.
+  @visibleForTesting
+  Future<bool> claimNudgeSlot(int id, DateTime when, int priority) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_nudgeBudgetKey);
+      final map = raw == null
+          ? <String, dynamic>{}
+          : Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      final today = _dayKey(_nowProvider != null ? _nowProvider!() : DateTime.now());
+      map.removeWhere((k, _) => k.compareTo(today) < 0);
+      final key = _dayKey(when);
+      final slots = [
+        for (final e in (map[key] as List? ?? const []))
+          Map<String, dynamic>.from(e as Map),
+      ]..removeWhere((e) => e['id'] == id);
+      if (slots.length >= maxNudgesPerDay) {
+        slots.sort((a, b) => (a['p'] as int).compareTo(b['p'] as int));
+        if ((slots.first['p'] as int) >= priority) return false;
+        try {
+          await _localNotificationsPlugin.cancel(id: slots.first['id'] as int);
+        } catch (_) {}
+        slots.removeAt(0);
+      }
+      slots.add({'id': id, 'p': priority});
+      map[key] = slots;
+      await prefs.setString(_nudgeBudgetKey, jsonEncode(map));
+      return true;
+    } catch (_) {
+      // No storage: don't block the reminder.
+      return true;
+    }
+  }
+
+  /// Frees the slot of a cancelled nudge.
+  Future<void> _releaseNudgeSlot(int id) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_nudgeBudgetKey);
+      if (raw == null) return;
+      final map = Map<String, dynamic>.from(jsonDecode(raw) as Map);
+      for (final k in map.keys.toList()) {
+        final slots = [
+          for (final e in (map[k] as List)) Map<String, dynamic>.from(e as Map),
+        ]..removeWhere((e) => e['id'] == id);
+        map[k] = slots;
+      }
+      await prefs.setString(_nudgeBudgetKey, jsonEncode(map));
+    } catch (_) {}
+  }
+
+  static const int _midWeekId = 61;
+
+  /// Thursday 6:30 pm: "2 of 4 workouts done, 2 to go". Only when the week's
+  /// target isn't met yet; cancelled otherwise. Uses the streak reminders
+  /// setting.
+  Future<void> scheduleMidWeekNudge({
+    required int done,
+    required int target,
+  }) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final enabled = prefs.getBool('notif_streak_reminders_enabled') ?? true;
+      final now = _currentTzNow();
+      final thursday = now.add(Duration(days: DateTime.thursday - now.weekday));
+      final at = tz.TZDateTime(
+          tz.local, thursday.year, thursday.month, thursday.day, 18, 30);
+      if (!enabled || target <= 0 || done >= target || !at.isAfter(now)) {
+        await cancelMidWeekNudge();
+        return;
+      }
+      if (!await hasNotificationPermission()) return;
+      if (!await claimNudgeSlot(_midWeekId, at, nudgeMidWeek)) return;
+      final left = target - done;
+      const details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'streak_reminder',
+          'Streak Reminders',
+          channelDescription: 'Reminds you to keep your streak alive',
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: DarwinNotificationDetails(),
+      );
+      await _localNotificationsPlugin.zonedSchedule(
+        id: _midWeekId,
+        title: 'Halfway through the week',
+        body: done == 0
+            ? 'No workouts yet this week. $target to go, there is still time.'
+            : '$done of $target workouts done. $left more to finish your week.',
+        scheduledDate: at,
+        notificationDetails: details,
+        payload: '${Routes.dayWorkoutSessionRoute}?day=today',
+        androidScheduleMode: await _resolveScheduleMode(),
+      );
+    } catch (e) {
+      if (kDebugMode) debugPrint('Failed to schedule mid-week nudge: $e');
+    }
+  }
+
+  Future<void> cancelMidWeekNudge() async {
+    try {
+      await _localNotificationsPlugin.cancel(id: _midWeekId);
+    } catch (_) {}
+    await _releaseNudgeSlot(_midWeekId);
+  }
+
   Future<void> scheduleStreakReminder() async {
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -478,6 +608,7 @@ class NotificationService {
           longest: profile.longestStreak);
 
       final scheduleMode = await _resolveScheduleMode();
+      if (!await claimNudgeSlot(1, scheduledDate, nudgeStreak)) return;
       await _localNotificationsPlugin.zonedSchedule(
           id: 1,
           title: copy.title,
@@ -497,6 +628,7 @@ class NotificationService {
 
   Future<void> cancelStreakReminder() async {
     await _localNotificationsPlugin.cancel(id: 1);
+    await _releaseNudgeSlot(1);
   }
 
   static const int _streakAtRiskId = 60;
@@ -521,6 +653,7 @@ class NotificationService {
       final now = _currentTzNow();
       final at = tz.TZDateTime(tz.local, now.year, now.month, now.day, 19);
       if (!at.isAfter(now)) return; // too late today
+      if (!await claimNudgeSlot(_streakAtRiskId, at, nudgeStreakAtRisk)) return;
 
       final profile = await NotificationProfile.load();
       final copy = NotificationCopy.streakAtRisk(
@@ -555,6 +688,7 @@ class NotificationService {
     try {
       await _localNotificationsPlugin.cancel(id: _streakAtRiskId);
     } catch (_) {}
+    await _releaseNudgeSlot(_streakAtRiskId);
   }
 
   /// Smart Workout Day Reminders: Schedules recurring weekly reminders for each split day at user's preferred time
@@ -1170,10 +1304,12 @@ class NotificationService {
 
       final tzScheduled = tz.TZDateTime.from(scheduledDate, tz.local);
 
+      if (!tzScheduled.isAfter(_currentTzNow())) return;
+      if (!await claimNudgeSlot(40, tzScheduled, nudgeCheckIn)) return;
       await _localNotificationsPlugin.zonedSchedule(
         id: 40,
-        title: '📋 Week $weekNumber Check-In Due!',
-        body: 'Log your weekly weight and measurements to keep your transformation on track.',
+        title: 'Week $weekNumber check-in',
+        body: 'Log your weight and measurements. It takes a minute and keeps your plan on track.',
         scheduledDate: tzScheduled,
         notificationDetails: platformChannelSpecifics,
         payload: Routes.transformationRoadmapRoute,
@@ -1210,10 +1346,12 @@ class NotificationService {
 
       final tzScheduled = tz.TZDateTime.from(scheduledDate, tz.local);
 
+      if (!tzScheduled.isAfter(_currentTzNow())) return;
+      if (!await claimNudgeSlot(42, tzScheduled, nudgeMilestone)) return;
       await _localNotificationsPlugin.zonedSchedule(
         id: 42,
-        title: '🎯 Milestone Approaching: $milestoneTitle',
-        body: 'Keep pushing! You are almost at your next transformation milestone.',
+        title: 'Almost there: $milestoneTitle',
+        body: 'One more day of your plan to reach this milestone. Keep going.',
         scheduledDate: tzScheduled,
         notificationDetails: platformChannelSpecifics,
         payload: Routes.transformationRoadmapRoute,
@@ -1262,8 +1400,8 @@ class NotificationService {
 
       await _localNotificationsPlugin.zonedSchedule(
         id: 43,
-        title: '📋 Daily Check-In: $planTitle',
-        body: 'Check in on your daily workout, nutrition targets and recovery habits today!',
+        title: 'Daily check-in: $planTitle',
+        body: 'Tick off today\'s workout, food and recovery in your plan.',
         scheduledDate: scheduledDate,
         notificationDetails: platformChannelSpecifics,
         payload: Routes.transformationRoadmapRoute,
@@ -1318,10 +1456,11 @@ class NotificationService {
 
       final notificationId = 400 + dayNumber;
 
+      if (!await claimNudgeSlot(notificationId, tzScheduled, nudgeProgrammeDay)) return;
       await _localNotificationsPlugin.zonedSchedule(
         id: notificationId,
-        title: '💪 Transformation Workout: Day $dayNumber',
-        body: 'Today is scheduled for $dayName in $planTitle. Let\'s crush it!',
+        title: 'Day $dayNumber of your plan',
+        body: 'Today is $dayName in $planTitle. Ready when you are.',
         scheduledDate: tzScheduled,
         notificationDetails: platformChannelSpecifics,
         payload: Routes.transformationRoadmapRoute,

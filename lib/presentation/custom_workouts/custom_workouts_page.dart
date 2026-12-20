@@ -110,7 +110,6 @@ class _CustomWorkoutsPageState extends State<CustomWorkoutsPage> {
     final stats = Provider.of<StatisticsProvider>(context);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         bottom: true,
         child: SingleChildScrollView(
@@ -121,8 +120,8 @@ class _CustomWorkoutsPageState extends State<CustomWorkoutsPage> {
             children: [
               // Header
               Text(
-                'My Progress',
-                style: TextStyle(color: ColorManager.white, fontSize: 24.sp, fontWeight: FontWeight.bold),
+                'My progress',
+                style: TextStyle(color: ColorManager.white, fontSize: 20.sp, fontWeight: FontWeight.bold),
               ),
               SizedBox(height: SizeManager.s4.h),
               Text(
@@ -134,15 +133,15 @@ class _CustomWorkoutsPageState extends State<CustomWorkoutsPage> {
               // High-level Stats Row
               Row(
                 children: [
-                  Expanded(child: _buildStatCard('Total Workouts', '${stats.totalWorkouts}', Icons.fitness_center_rounded, ColorManager.info)),
+                  Expanded(child: _buildStatCard('Total workouts', '${stats.totalWorkouts}', Icons.fitness_center_rounded, ColorManager.info)),
                   SizedBox(width: 16.w),
-                  Expanded(child: _buildStatCard('Current Streak', '${stats.currentStreak} Days', Icons.local_fire_department_rounded, ColorManager.warning)),
+                  Expanded(child: _buildStatCard('Current streak', '${stats.currentStreak} Days', Icons.local_fire_department_rounded, ColorManager.warning)),
                 ],
               ),
               SizedBox(height: SizeManager.s32.h),
 
               // Calendar Section
-              Text('Activity Calendar', style: TextStyle(color: ColorManager.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
+              Text('Activity calendar', style: TextStyle(color: ColorManager.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
               SizedBox(height: SizeManager.s16.h),
               StreamBuilder<List<WorkoutLog>>(
                 stream: _logsStream,
@@ -237,13 +236,13 @@ class _CustomWorkoutsPageState extends State<CustomWorkoutsPage> {
 
               SizedBox(height: SizeManager.s32.h),
 
-              Text('Analytics & Logs', style: TextStyle(color: ColorManager.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
+              Text('Analytics & logs', style: TextStyle(color: ColorManager.white, fontSize: 18.sp, fontWeight: FontWeight.bold)),
               SizedBox(height: SizeManager.s16.h),
 
               // Deep Dive Cards
               _buildDeepDiveCard(
                 context,
-                title: 'Workout History',
+                title: 'Workout history',
                 subtitle: 'Review past logs, sets, and weights lifted.',
                 icon: Icons.history_toggle_off_rounded,
                 color: ColorManager.waterText,
@@ -252,16 +251,16 @@ class _CustomWorkoutsPageState extends State<CustomWorkoutsPage> {
               SizedBox(height: SizeManager.s16.h),
               _buildDeepDiveCard(
                 context,
-                title: 'Strength Analytics',
-                subtitle: 'Visualize your PRs and muscle group volume.',
+                title: 'Strength analytics',
+                subtitle: 'Visualize your personal bests and muscle group volume.',
                 icon: Icons.bar_chart_rounded,
-                color: ColorManager.violetText,
+                color: ColorManager.primaryText,
                 route: Routes.strengthAnalyticsRoute,
               ),
               SizedBox(height: SizeManager.s16.h),
               _buildDeepDiveCard(
                 context,
-                title: '30-Day Transformation',
+                title: '30-day transformation',
                 subtitle: 'Daily core workouts with a 30-day tracker.',
                 icon: Icons.auto_graph_rounded,
                 color: ColorManager.accentText,

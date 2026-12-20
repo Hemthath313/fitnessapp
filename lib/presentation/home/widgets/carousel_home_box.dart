@@ -118,19 +118,19 @@ class CarouselHomeBox extends StatelessWidget {
                 child: ElevatedButton.icon(
                   onPressed: onTap,
                   icon: Icon(Icons.arrow_forward_rounded,
-                      size: 16.sp, color: ColorManager.inkOnLight),
+                      size: 16.sp, color: Colors.white),
                   label: Text(
                     actionText!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      color: ColorManager.inkOnLight,
+                      color: Colors.white,
                       fontSize: 14.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: ColorManager.brand,
                     padding: EdgeInsets.symmetric(
                         vertical: AppCardSize.heroButtonPadding),
                     shape: RoundedRectangleBorder(

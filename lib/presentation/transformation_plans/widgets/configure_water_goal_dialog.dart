@@ -73,7 +73,7 @@ class _ConfigureWaterGoalDialogState extends State<ConfigureWaterGoalDialog> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Daily Water Goal',
+                        'Daily water goal',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 16.sp,
@@ -112,7 +112,7 @@ class _ConfigureWaterGoalDialogState extends State<ConfigureWaterGoalDialog> {
                     '${(_selectedTargetMl / 1000).toStringAsFixed(1)} Litres',
                     style: TextStyle(
                       color: ColorManager.infoText,
-                      fontSize: 24.sp,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -193,8 +193,8 @@ class _ConfigureWaterGoalDialogState extends State<ConfigureWaterGoalDialog> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
                   ),
                   child: Text(
-                    _isSaving ? 'Saving...' : 'Set Goal',
-                    style: TextStyle(color: Colors.white, fontSize: 13.sp, fontWeight: FontWeight.bold),
+                    _isSaving ? 'Saving...' : 'Set goal',
+                    style: TextStyle(color: ColorManager.onMint, fontSize: 13.sp, fontWeight: FontWeight.bold),
                   ),
                 ),
               ],

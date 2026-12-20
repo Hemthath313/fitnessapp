@@ -1,6 +1,7 @@
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
+import 'package:fitness_app/utils/workout_focus.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -47,17 +48,15 @@ class _TransformationRoadmapScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Transformation Roadmap',
+          'Your plan',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: AppText.appBarTitle,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(tooltip: 'Back', 
@@ -71,7 +70,7 @@ class _TransformationRoadmapScreenState
         actions: [
           IconButton(
             key: const Key('roadmap_progress_action_button'),
-            tooltip: 'Progress Dashboard',
+            tooltip: 'Progress dashboard',
             icon: Icon(
               Icons.query_stats_rounded,
               color: ColorManager.primaryText,
@@ -80,7 +79,7 @@ class _TransformationRoadmapScreenState
             onPressed: () => context.push(Routes.transformationProgressRoute),
           ),
           IconButton(
-            tooltip: 'All Programmes',
+            tooltip: 'All programmes',
             icon: Icon(
               Icons.dashboard_rounded,
               color: ColorManager.textPrimary,
@@ -139,13 +138,8 @@ class _TransformationRoadmapScreenState
               TransformationPlansData.getById(activeState.planId) ??
               TransformationPlansData.weightLoss60;
 
-          Color primaryColor;
-          try {
-            final hex = blueprint.gradientColorHex.replaceFirst('0x', '');
-            primaryColor = Color(int.parse(hex, radix: 16));
-          } catch (_) {
-            primaryColor = ColorManager.primary;
-          }
+          // One action colour for every programme (the app's blue).
+          final Color primaryColor = ColorManager.primary;
 
           final phases = blueprint.phases;
           if (!_phaseInitialised) {
@@ -225,6 +219,10 @@ class _TransformationRoadmapScreenState
                   SizedBox(height: 12.h),
                 ],
                 _buildPhaseInfoBanner(currentPhase, primaryColor),
+                SizedBox(height: 12.h),
+                // Weekly scheduling advice lives in the guide too, so the
+                // screen itself is: progress, this phase's days, checklist.
+                const TransformationWeeklyScheduleCard(),
               ],
               SizedBox(height: 16.h),
 
@@ -241,10 +239,6 @@ class _TransformationRoadmapScreenState
                 currentPhase,
                 primaryColor,
               ),
-              SizedBox(height: 16.h),
-
-              // Weekly Scheduling Breakdown & Advisory Insights
-              const TransformationWeeklyScheduleCard(),
               SizedBox(height: 16.h),
 
               // Daily Accountability Checklist
@@ -268,7 +262,7 @@ class _TransformationRoadmapScreenState
             Icon(Icons.flag_outlined, size: 54.sp, color: ColorManager.textTertiary),
             SizedBox(height: 16.h),
             Text(
-              'No Active Programme',
+              'No active programme',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 18.sp,
@@ -293,7 +287,7 @@ class _TransformationRoadmapScreenState
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
               ),
-              child: const Text('Explore Transformation Plans', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
+              child: Text('Explore transformation plans', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -316,7 +310,7 @@ class _TransformationRoadmapScreenState
           SizedBox(width: 10.w),
           Expanded(
             child: Text(
-              'Beginner Rule: Form beats weight. Rest 60–90s between sets, drink 2.5L water, and stay consistent!',
+              'Beginner rule: form beats weight. Rest 60–90s between sets, drink 2.5L water, and stay consistent!',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 12.sp,
@@ -383,7 +377,7 @@ class _TransformationRoadmapScreenState
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  'Core Training vs. Fat Loss Reality',
+                  'Core training vs. fat loss reality',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 12.sp,
@@ -395,7 +389,7 @@ class _TransformationRoadmapScreenState
           ),
           SizedBox(height: 6.h),
           Text(
-            'Abdominal exercises strengthen your core, but spot reduction is a myth. Visible abs are revealed through an overall caloric deficit and full-body conditioning.',
+            'Abdominal exercises strengthen your core, but spot reduction is a myth. Visible abs are revealed through an overall calorie deficit and full-body conditioning.',
             style: TextStyle(
               color: ColorManager.textSecondary,
               fontSize: 12.sp,
@@ -410,7 +404,7 @@ class _TransformationRoadmapScreenState
               onPressed: () => context.push(Routes.sixPackChallengeRoute),
               icon: Icon(Icons.flash_on_rounded, size: 16.sp, color: primaryColor),
               label: Text(
-                'Explore 30-Day Six-Pack Challenge',
+                'Explore 30-day six-pack challenge',
                 style: TextStyle(
                   color: primaryColor,
                   fontSize: 12.sp,
@@ -446,7 +440,7 @@ class _TransformationRoadmapScreenState
           SizedBox(width: 10.w),
           Expanded(
             child: Text(
-              'Hypertrophy Rule: Progressive Overload + 10–15% Clean Surplus + ~2.0g protein/kg. Add reps within target bracket before adding weight!',
+              'Muscle rule: add weight over time, eat 10–15% above maintenance and about 2 g protein per kg. Add reps first, then add weight.',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 12.sp,
@@ -485,7 +479,7 @@ class _TransformationRoadmapScreenState
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  'Hypertrophy Engine: Progressive Overload & 1RM',
+                  'Muscle growth engine: weight progression & estimated max',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 12.sp,
@@ -497,7 +491,7 @@ class _TransformationRoadmapScreenState
           ),
           SizedBox(height: 6.h),
           Text(
-            'Muscles only grow when progressively challenged over time. The app remembers your logged weights and reps. Strive to add 1–2 reps within your target rep bracket before increasing load by +${Units.loadStepText(1.25, 2.5)}. Deload on Weeks 4 and 8 to shed systemic fatigue.',
+            'Muscles only grow when progressively challenged over time. The app remembers your logged weights and reps. Strive to add 1–2 reps within your target rep bracket before increasing load by +${Units.loadStepText(1.25, 2.5)}. Lighter week on weeks 4 and 8 to shed systemic fatigue.',
             style: TextStyle(
               color: ColorManager.textSecondary,
               fontSize: 12.sp,
@@ -513,7 +507,7 @@ class _TransformationRoadmapScreenState
                   onPressed: () => context.push(Routes.strengthAnalyticsRoute),
                   icon: Icon(Icons.analytics_rounded, size: 14.sp, color: primaryColor),
                   label: Text(
-                    'Strength Analytics',
+                    'Strength analytics',
                     style: TextStyle(
                       color: primaryColor,
                       fontSize: 12.sp,
@@ -574,7 +568,7 @@ class _TransformationRoadmapScreenState
           SizedBox(width: 10.w),
           Expanded(
             child: Text(
-              'Strength Rule: Compound Mastery + 2–3 min Rest + Progressive Overload. Log every set accurately; Gym Buddy estimates your 1RM curves!',
+              'Strength rule: big lifts first + 2–3 min rest + weight progression. Log every set accurately; Gym Buddy estimates your estimated max curves!',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 12.sp,
@@ -613,7 +607,7 @@ class _TransformationRoadmapScreenState
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  'Strength Engine: 1RM Analytics & PR Vault',
+                  'Strength engine: estimated max analytics & personal bests',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 12.sp,
@@ -625,7 +619,7 @@ class _TransformationRoadmapScreenState
           ),
           SizedBox(height: 6.h),
           Text(
-            'Track your compound lift progression across Squat, Bench, Deadlift, and Military Press. The app monitors your estimated 1RM, identifies all-time Personal Records (PRs), and remembers previous session weights.',
+            'Track your big-lift progression across squat, bench, deadlift, and military press. The app monitors your estimated max, identifies all-time personal records (personal bests), and remembers previous session weights.',
             style: TextStyle(
               color: ColorManager.textSecondary,
               fontSize: 12.sp,
@@ -641,7 +635,7 @@ class _TransformationRoadmapScreenState
                   onPressed: () => context.push(Routes.strengthAnalyticsRoute),
                   icon: Icon(Icons.analytics_rounded, size: 14.sp, color: primaryColor),
                   label: Text(
-                    'PR Vault & 1RM',
+                    'Personal bests & estimated max',
                     style: TextStyle(
                       color: primaryColor,
                       fontSize: 12.sp,
@@ -664,7 +658,7 @@ class _TransformationRoadmapScreenState
                   onPressed: () => context.push(Routes.workoutHistoryRoute),
                   icon: Icon(Icons.history_rounded, size: 14.sp, color: primaryColor),
                   label: Text(
-                    'Workout History',
+                    'Workout history',
                     style: TextStyle(
                       color: primaryColor,
                       fontSize: 12.sp,
@@ -726,7 +720,7 @@ class _TransformationRoadmapScreenState
                     Text(plan.iconEmoji, style: TextStyle(fontSize: 12.sp)),
                     SizedBox(width: 5.w),
                     Text(
-                      'ACTIVE ROADMAP',
+                      'Active programme',
                       style: TextStyle(
                         color: primaryColor,
                         fontSize: 11.sp,
@@ -773,7 +767,7 @@ class _TransformationRoadmapScreenState
               SizedBox(width: 8.w),
               Flexible(
                 child: Text(
-                  '$pct% Completed (${state.completedDayIndices.length} done)',
+                  '$pct% done',
                   style: TextStyle(
                     color: primaryColor,
                     fontSize: 12.sp,
@@ -825,7 +819,7 @@ class _TransformationRoadmapScreenState
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'All Programme Days Completed! 🏆',
+                      'All programme days completed! 🏆',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 14.sp,
@@ -864,7 +858,7 @@ class _TransformationRoadmapScreenState
                 padding: EdgeInsets.symmetric(vertical: 10.h),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
               ),
-              child: const Text('Complete & View Results', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: const Text('Complete & view results', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -897,7 +891,7 @@ class _TransformationRoadmapScreenState
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
-                          'Daily Accountability Checklist',
+                          'Daily accountability checklist',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 13.sp,
@@ -959,7 +953,7 @@ class _TransformationRoadmapScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Week $currentWeek Check-In',
+                    'Week $currentWeek check-in',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 12.sp,
@@ -987,7 +981,7 @@ class _TransformationRoadmapScreenState
               padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
             ),
             child: Text(
-              hasCheckedIn ? 'Edit' : 'Log Now',
+              hasCheckedIn ? 'Edit' : 'Log now',
               style: TextStyle(
                 color: primaryColor,
                 fontSize: 12.sp,
@@ -1026,7 +1020,7 @@ class _TransformationRoadmapScreenState
                     SizedBox(width: 6.w),
                     Expanded(
                       child: Text(
-                        'Daily Nutrition Target',
+                        'Daily nutrition target',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 13.sp,
@@ -1055,10 +1049,7 @@ class _TransformationRoadmapScreenState
             width: double.infinity,
             child: ElevatedButton.icon(
               key: const Key('view_daily_meal_plan_button'),
-              onPressed: () => context.push(
-                Routes.transformationNutritionRoute,
-                extra: state.currentDay,
-              ),
+              onPressed: () => context.push(Routes.foodRoute),
               icon: Icon(Icons.menu_book_rounded, size: 16, color: ColorManager.onColor(primaryColor)),
               label: Text(
                 'View daily meal plan',
@@ -1098,7 +1089,7 @@ class _TransformationRoadmapScreenState
                   key: const Key('nutrition_bar_log_water_btn'),
                   onPressed: () => context.push(Routes.addWaterRoute),
                   icon: Icon(Icons.water_drop_outlined, size: 14.sp, color: ColorManager.accentText),
-                  label: Text('Log Water', style: TextStyle(fontSize: 12.sp, color: ColorManager.accentText, fontWeight: FontWeight.bold)),
+                  label: Text('Log water', style: TextStyle(fontSize: 12.sp, color: ColorManager.accentText, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: ColorManager.secondary.withValues(alpha: 0.4)),
                     padding: EdgeInsets.symmetric(vertical: 6.h),
@@ -1403,7 +1394,7 @@ class _TransformationRoadmapScreenState
           ? 'Tomorrow'
           : (offset < 7 ? DateFormat('EEE').format(d) : DateFormat('MMM d').format(d));
     }
-    final title = day.isRestDay ? 'Rest & Recovery' : (day.muscleGroup ?? 'Workout');
+    final title = day.isRestDay ? 'Rest and recovery' : plainWorkoutTitle(day.muscleGroup ?? 'Workout');
     final muted = isCompleted || isSkipped;
 
     final Widget status = day.isRestDay
@@ -1466,6 +1457,45 @@ class _TransformationRoadmapScreenState
         ),
       ),
     );
+  }
+
+  /// "I already did this" on a programme day: one confirm, then the day is
+  /// ticked off (and counts for the streak when it's today).
+  Future<void> _confirmAlreadyDone(
+    BuildContext context,
+    TransformationProvider provider,
+    int dayNumber,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: ColorManager.surface,
+        title: Text('Mark day $dayNumber as done?',
+            style: TextStyle(
+                color: ColorManager.textPrimary,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.bold)),
+        content: Text(
+          'Use this if you trained without the app. To save your weights, start the workout instead.',
+          style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: Text('Cancel', style: TextStyle(color: ColorManager.textSecondary)),
+          ),
+          TextButton(
+            key: const Key('confirm_already_done_button'),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text('Mark done',
+                style: TextStyle(
+                    color: ColorManager.primaryText, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await provider.markDayCompleted(dayNumber);
   }
 
   Future<void> _toggleRestDay(
@@ -1596,7 +1626,7 @@ class _TransformationRoadmapScreenState
       statusLabel = 'Rescheduled';
       statusColor = ColorManager.secondary;
     } else if (day.isRestDay) {
-      statusLabel = 'Rest Day';
+      statusLabel = 'Rest day';
       statusColor = ColorManager.textSecondary;
     } else {
       statusLabel = 'Scheduled';
@@ -1649,7 +1679,7 @@ class _TransformationRoadmapScreenState
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        day.isRestDay ? 'Rest & Recovery' : (day.muscleGroup ?? 'Workout'),
+                        day.isRestDay ? 'Rest and recovery' : plainWorkoutTitle(day.muscleGroup ?? 'Workout'),
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 13.sp,
@@ -1673,7 +1703,7 @@ class _TransformationRoadmapScreenState
                         color: isRescheduled ? ColorManager.accentText : ColorManager.textSecondary,
                         size: 20.sp,
                       ),
-                      tooltip: 'Reschedule Workout',
+                      tooltip: 'Reschedule workout',
                       onPressed: () => TransformationRescheduleDialog.show(
                         context,
                         dayNumber: dayNumber,
@@ -1827,7 +1857,7 @@ class _TransformationRoadmapScreenState
                   color: isCompleted ? ColorManager.textPrimary : ColorManager.onColor(primaryColor),
                 ),
                 label: Text(
-                  isCompleted ? 'Repeat Workout' : 'Start Day $dayNumber Workout',
+                  isCompleted ? 'Repeat workout' : 'Start day $dayNumber workout',
                   style: TextStyle(
                     color: isCompleted ? ColorManager.textPrimary : ColorManager.onColor(primaryColor),
                     fontSize: 12.sp,
@@ -1845,6 +1875,26 @@ class _TransformationRoadmapScreenState
                 ),
               ),
             ),
+            // Trained without the app: tick the day off without re-entering it.
+            if (!isCompleted &&
+                !DateTime(scheduledDate.year, scheduledDate.month, scheduledDate.day)
+                    .isAfter(DateTime.now()))
+              Align(
+                alignment: Alignment.center,
+                child: TextButton(
+                  key: Key('already_did_day_$dayNumber'),
+                  onPressed: () => _confirmAlreadyDone(context, provider, dayNumber),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  child: Text(
+                    'I already did this',
+                    style: TextStyle(
+                      color: ColorManager.primaryText,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
           ],
         ],
       ),
@@ -1897,6 +1947,7 @@ class _TransformationRoadmapScreenState
       Routes.dayWorkoutSessionRoute,
       extra: {
         'dayName': '$planTitle • Day $dayNumber',
+        'title': plainWorkoutTitle(day.muscleGroup ?? 'Day $dayNumber workout'),
         'workouts': resolvedExercises,
         'planId': planId,
         'planDay': dayNumber,

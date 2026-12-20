@@ -116,7 +116,6 @@ class NextBadgeBar extends StatelessWidget {
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
         color: ColorManager.surface,
-        border: Border.all(color: ColorManager.divider, width: 1),
         boxShadow: ColorManager.cardShadow,
         borderRadius: BorderRadius.circular(AppRadius.card.r),
       ),
@@ -145,7 +144,7 @@ class NextBadgeBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'NEXT BADGE',
+                  'Next badge',
                   style: TextStyle(
                     color: ColorManager.textTertiary,
                     fontSize: 11.sp,

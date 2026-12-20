@@ -189,7 +189,7 @@ Widget _buildDashboardHarness({
       GoRoute(
         path: Routes.transformationRoadmapRoute,
         builder: (context, state) => const Scaffold(
-          body: Text('Transformation Roadmap Screen Destination'),
+          body: Text('Transformation roadmap Screen Destination'),
         ),
       ),
       GoRoute(
@@ -256,11 +256,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Top hero displays AI onboarding builder
-      expect(find.text('Build Your Workout Plan'), findsOneWidget);
+      expect(find.text('Build your workout plan'), findsOneWidget);
       expect(find.text('Choose a plan'), findsOneWidget);
 
       // Companion card is hidden because top card is already the AI builder
-      expect(find.text('Build Your Workout Routine'), findsNothing);
+      expect(find.text('Build your workout routine'), findsNothing);
 
       // Tapping "Choose a plan" opens the plan chooser (Plan Builder is there)
       await tester.tap(find.text('Choose a plan'));
@@ -296,7 +296,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Priority 2 AI routine scroller hub is active
-      expect(find.text('Workout Schedule'), findsOneWidget);
+      // The Today card (its old "Workout Schedule" heading was removed).
+      expect(find.byKey(const Key('home_today_status')), findsOneWidget);
       expect(find.text('Re-plan'), findsOneWidget);
 
       // Tapping Re-plan opens the plan chooser
@@ -341,16 +342,16 @@ void main() {
 
       // 1. Transformation Hero is rendered at the top
       expect(find.text(TransformationPlansData.beginnerFitness30.title), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
 
       // 2. Restored AI Workout Generator card is visible directly below
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('Build Your Workout Routine'), findsOneWidget);
-      expect(find.text('3–6 Day Custom Splits'), findsOneWidget);
-      expect(find.text('Build My Routine'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('Build your workout routine'), findsOneWidget);
+      expect(find.text('3–6 day custom splits'), findsOneWidget);
+      expect(find.text('Build my routine'), findsOneWidget);
 
-      // 3. Tapping "Build My Routine" navigates cleanly
-      await tester.tap(find.text('Build My Routine'));
+      // 3. Tapping "Build my routine" navigates cleanly
+      await tester.tap(find.text('Build my routine'));
       await tester.pumpAndSettle();
       expect(find.text('Workout Generator Screen Destination'), findsOneWidget);
     });
@@ -393,11 +394,11 @@ void main() {
       expect(find.text(TransformationPlansData.weightLoss60.title), findsOneWidget);
 
       // 2. Restored AI Workout Generator card is visible
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('Build Your Workout Routine'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('Build your workout routine'), findsOneWidget);
 
       // 3. The "Workout plans" quick action opens the plan chooser
-      final aiRoutineQuickAction = find.text('Routine Builder');
+      final aiRoutineQuickAction = find.text('Routine builder');
       expect(aiRoutineQuickAction, findsOneWidget);
       await tester.tap(aiRoutineQuickAction);
       await tester.pumpAndSettle();
@@ -441,8 +442,8 @@ void main() {
       expect(find.text(TransformationPlansData.muscleBuilding90.title), findsOneWidget);
 
       // 2. Restored AI Workout Generator card is visible
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('Build Your Workout Routine'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('Build your workout routine'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -482,8 +483,8 @@ void main() {
       expect(find.text(TransformationPlansData.strength12Week.title), findsOneWidget);
 
       // 2. Restored AI Workout Generator card is visible
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('Build Your Workout Routine'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('Build your workout routine'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -518,7 +519,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Verify WorkoutGeneratorScreen day selection options
-      expect(find.text('Days per Week'), findsOneWidget);
+      expect(find.text('Days per week'), findsOneWidget);
       expect(find.text('3 Days'), findsOneWidget);
 
       // Verify day selection chips (Mon, Wed, Fri selected initially)
@@ -541,7 +542,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Routine generated with weekly split focus
-      expect(find.text('Your Weekly Split'), findsOneWidget);
+      expect(find.text('Your weekly split'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -602,12 +603,12 @@ void main() {
 
       // Transformation Hero at top
       expect(find.text(TransformationPlansData.beginnerFitness30.title), findsOneWidget);
-      expect(find.text('Start Day 5 workout'), findsOneWidget);
+      expect(find.text('Start day 5 workout'), findsOneWidget);
 
       // Active AI Routine companion card below
-      expect(find.text('WORKOUT ROUTINE'), findsOneWidget);
-      expect(find.text('Your Custom Routine'), findsOneWidget);
-      expect(find.text('Re-plan Split'), findsOneWidget);
+      expect(find.text('Workout routine'), findsOneWidget);
+      expect(find.text('Your custom routine'), findsOneWidget);
+      expect(find.text('Re-plan split'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -652,7 +653,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(TransformationPlansData.beginnerFitness30.title), findsOneWidget);
-      expect(find.text('Build Your Workout Routine'), findsOneWidget);
+      expect(find.text('Build your workout routine'), findsOneWidget);
 
       await tester.runAsync(() async {
         final boundary = boundaryKey.currentContext?.findRenderObject()

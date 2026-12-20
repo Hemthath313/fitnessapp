@@ -2,11 +2,16 @@ import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/data/exercise_data.dart';
 import 'package:fitness_app/data/transformation_plans_data.dart';
 import 'package:fitness_app/model/transformation_plan_model.dart';
+import 'package:fitness_app/presentation/home/widgets/gradient_hero_card.dart'
+    show HeroImages, heroToneColor;
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
 import 'package:fitness_app/presentation/transformation_plans/utils/transformation_equipment_adapter.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
+import 'package:fitness_app/services/home_widget_sync.dart';
+import 'package:fitness_app/utils/workout_focus.dart';
+import 'package:fitness_app/presentation/main/pages/main_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -47,6 +52,7 @@ void _launchTransformationWorkout({
     Routes.dayWorkoutSessionRoute,
     extra: {
       'dayName': '$planTitle • Day $dayNumber',
+      'title': plainWorkoutTitle(day.muscleGroup ?? 'Day $dayNumber workout'),
       'workouts': resolvedExercises,
       'planId': planId,
       'planDay': dayNumber,
@@ -87,13 +93,23 @@ class TransformationHeroCard extends StatelessWidget {
     final String sessionTitle;
     if (isRestDay) {
       sessionTitle =
-          isActiveRecovery ? 'Active Recovery & Mobility' : 'Rest & Muscle Repair';
+          isActiveRecovery ? 'Active recovery and mobility' : 'Rest and muscle repair';
     } else {
       final muscle = todayBlueprint?.muscleGroup;
       sessionTitle = muscle != null && muscle.isNotEmpty
-          ? muscle
-          : 'Day $currentDay Workout';
+          ? plainWorkoutTitle(muscle)
+          : 'Day $currentDay workout';
     }
+
+    // Home-screen widget mirrors today's programme day.
+    HomeWidgetSync.pushAfterFrame(isRestDay && !isTodayCompleted
+        ? HomeWidgetToday.restDay(title: sessionTitle)
+        : HomeWidgetToday.workout(
+            title: sessionTitle,
+            exercises: todayBlueprint?.exerciseNames.length ?? 0,
+            minutes: isRestDay ? null : active.workoutDurationMinutes,
+            done: isTodayCompleted,
+          ));
 
     final String statusLabel = isTodayCompleted
         ? 'DAY $currentDay DONE'
@@ -115,7 +131,7 @@ class TransformationHeroCard extends StatelessWidget {
           ? 'Day ${currentDay + 1}'
           : (nextBp.isRestDay
               ? 'Rest day'
-              : (nextBp.muscleGroup ?? 'Day ${currentDay + 1}'));
+              : plainWorkoutTitle(nextBp.muscleGroup ?? 'Day ${currentDay + 1}'));
       metaLine = 'Up next tomorrow · $nextName';
     } else if (isRestDay) {
       metaLine = isActiveRecovery
@@ -128,6 +144,19 @@ class TransformationHeroCard extends StatelessWidget {
     }
 
     final bool useHeroGradient = !isTodayCompleted && !isRestDay;
+    // Dark mode: the programme's deep tone with light text. Light mode: a
+    // soft tint of the tone with dark text (no heavy dark block on white).
+    final bool onDeep = useHeroGradient && ColorManager.isDark;
+    final Color heroTone = heroToneColor(HeroImages.toneForPlan(active.planId));
+    final Color heroBackground =
+        ColorManager.isDark ? heroTone : ColorManager.softTone(heroTone);
+    // The programme's athlete photo on the right, on workout days.
+    final String? photo =
+        useHeroGradient ? HeroImages.photoForPlan(active.planId) : null;
+    // Keeps text clear of the photo.
+    Widget beside(Widget child) => photo == null
+        ? child
+        : Padding(padding: EdgeInsets.only(right: 118.w), child: child);
 
     // This week's workout days (rest days excluded) and how many are done.
     final int weekStart = ((currentDay - 1) ~/ 7) * 7 + 1;
@@ -164,15 +193,15 @@ class TransformationHeroCard extends StatelessWidget {
     // On the blue hero gradient text is always light; on the plain card it
     // follows the theme.
     final Color titleColor =
-        useHeroGradient ? Colors.white : ColorManager.textPrimary;
+        onDeep ? Colors.white : ColorManager.textPrimary;
     final Color mutedColor =
-        useHeroGradient ? Colors.white70 : ColorManager.textSecondary;
+        onDeep ? Colors.white70 : ColorManager.textSecondary;
 
     Widget cta;
     if (isFinalDay && isTodayCompleted) {
       cta = SizedBox(
         width: double.infinity,
-        height: 44.h,
+        height: 40.h,
         child: ElevatedButton.icon(
           onPressed: () => context.push(Routes.transformationCompletionRoute),
           icon: Icon(Icons.emoji_events_rounded,
@@ -218,7 +247,7 @@ class TransformationHeroCard extends StatelessWidget {
     } else if (isRestDay && !isActiveRecovery) {
       cta = SizedBox(
         width: double.infinity,
-        height: 44.h,
+        height: 40.h,
         child: OutlinedButton.icon(
           onPressed: () => context.push(Routes.transformationRoadmapRoute),
           icon: Icon(Icons.map_rounded, size: 16.sp, color: ColorManager.infoText),
@@ -242,12 +271,12 @@ class TransformationHeroCard extends StatelessWidget {
         ),
       );
     } else {
-      final Color fill = useHeroGradient ? Colors.white : ColorManager.primary;
+      final Color fill = ColorManager.primary;
       final Color ink =
-          useHeroGradient ? ColorManager.inkOnLight : ColorManager.onMint;
+          ColorManager.onMint;
       cta = SizedBox(
         width: double.infinity,
-        height: 44.h,
+        height: 40.h,
         child: ElevatedButton.icon(
           onPressed: startToday,
           icon: Icon(
@@ -261,10 +290,15 @@ class TransformationHeroCard extends StatelessWidget {
           ),
           label: FittedBox(
             fit: BoxFit.scaleDown,
+            // Free users: say plainly that this opens Pro.
             child: Text(
-              isActiveRecovery
-                  ? 'Start active recovery'
-                  : 'Start Day $currentDay workout',
+              !isPremium
+                  ? (isActiveRecovery
+                      ? 'Unlock active recovery with Pro'
+                      : 'Unlock day $currentDay with Pro')
+                  : (isActiveRecovery
+                      ? 'Start active recovery'
+                      : 'Start day $currentDay workout'),
               style: TextStyle(
                 color: ink,
                 fontSize: 12.sp,
@@ -287,25 +321,29 @@ class TransformationHeroCard extends StatelessWidget {
       padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: Container(
         width: double.infinity,
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: useHeroGradient ? null : ColorManager.surface,
-          gradient: useHeroGradient
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    ColorManager.heroTealStart,
-                    ColorManager.heroTealMid,
-                  ],
-                )
-              : null,
+          // The running programme's own tone (flat): deep in dark mode, a
+          // soft tint in light mode.
+          color: useHeroGradient ? heroBackground : ColorManager.surface,
           borderRadius: BorderRadius.circular(24.r),
           border: useHeroGradient
               ? null
               : Border.all(color: ColorManager.divider, width: 1),
           boxShadow: ColorManager.cardShadow,
         ),
-        padding: EdgeInsets.fromLTRB(18.w, 16.h, 18.w, 14.h),
+        child: Stack(
+          children: [
+            if (photo != null)
+              _HeroPhoto(
+                asset: photo,
+                background: heroBackground,
+                // Stops above the button (and the free-workout link).
+                bottom: 50.h +
+                    ((!isPremium && !isTodayCompleted) ? 30.h : 0),
+              ),
+            Padding(
+        padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 12.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
@@ -330,9 +368,9 @@ class TransformationHeroCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Roadmap',
+                          'Your plan',
                           style: TextStyle(
-                            color: useHeroGradient
+                            color: onDeep
                                 ? Colors.white
                                 : ColorManager.primaryText,
                             fontSize: 12.sp,
@@ -342,7 +380,7 @@ class TransformationHeroCard extends StatelessWidget {
                         Icon(
                           Icons.chevron_right_rounded,
                           size: 16.sp,
-                          color: useHeroGradient
+                          color: onDeep
                               ? Colors.white
                               : ColorManager.primaryText,
                         ),
@@ -352,10 +390,10 @@ class TransformationHeroCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 6.h),
 
             // 2. Day status
-            Row(
+            beside(Row(
               children: [
                 if (isTodayCompleted) ...[
                   Icon(Icons.check_circle_rounded,
@@ -366,7 +404,7 @@ class TransformationHeroCard extends StatelessWidget {
                   child: Text(
                     statusLabel,
                     style: TextStyle(
-                      color: useHeroGradient ? Colors.white : statusColor,
+                      color: onDeep ? Colors.white : statusColor,
                       fontSize: 11.sp,
                       fontWeight: FontWeight.bold,
                       letterSpacing: 0.6,
@@ -374,31 +412,32 @@ class TransformationHeroCard extends StatelessWidget {
                   ),
                 ),
               ],
-            ),
+            )),
             SizedBox(height: 4.h),
 
-            // 3. Today's workout
-            Text(
+            // 3. Today's workout (two lines when the photo takes the right)
+            beside(Text(
               sessionTitle,
               style: TextStyle(
                 color: titleColor,
-                fontSize: 20.sp,
+                fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
+                height: 1.18,
               ),
-              maxLines: 1,
+              maxLines: photo == null ? 1 : 2,
               overflow: TextOverflow.ellipsis,
-            ),
+            )),
             SizedBox(height: 4.h),
 
             // 4. One meta line
-            Text(
+            beside(Text(
               metaLine,
               key: const Key('transformation_meta_line'),
               style: TextStyle(color: mutedColor, fontSize: 12.sp),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-            ),
-            SizedBox(height: 14.h),
+            )),
+            SizedBox(height: 10.h),
 
             // Workout result (only once today is done and a summary exists).
             if (todaySummary != null) ...[
@@ -421,7 +460,7 @@ class TransformationHeroCard extends StatelessWidget {
 
             // 5. This week's progress: one segment per workout day.
             if (weekWorkoutDays.isNotEmpty) ...[
-              Row(
+              beside(Row(
                 key: const Key('transformation_week_segments'),
                 children: [
                   for (var i = 0; i < weekWorkoutDays.length; i++) ...[
@@ -432,10 +471,10 @@ class TransformationHeroCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: transformationProvider
                                   .isDayCompleted(weekWorkoutDays[i])
-                              ? (useHeroGradient
+                              ? (onDeep
                                   ? Colors.white
                                   : ColorManager.primary)
-                              : (useHeroGradient
+                              : (onDeep
                                   ? Colors.white24
                                   : ColorManager.divider),
                           borderRadius: BorderRadius.circular(3.r),
@@ -444,7 +483,7 @@ class TransformationHeroCard extends StatelessWidget {
                     ),
                   ],
                 ],
-              ),
+              )),
               SizedBox(height: 6.h),
             ],
             Row(
@@ -456,14 +495,114 @@ class TransformationHeroCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${(progress * 100).toStringAsFixed(0)}% Complete',
+                  '${(progress * 100).toStringAsFixed(0)}% done',
                   style: TextStyle(color: mutedColor, fontSize: 12.sp),
                 ),
               ],
             ),
-            SizedBox(height: 14.h),
+            SizedBox(height: 10.h),
 
             cta,
+            // Free users always have something to do today: their own weekly
+            // plan or a quick workout, both free, on the Train tab.
+            if (!isPremium && !isTodayCompleted && !(isRestDay && !isActiveRecovery))
+              Center(
+                child: TextButton(
+                  key: const Key('hero_free_workout_link'),
+                  onPressed: () =>
+                      MainPage.tabRequest.value = MainPage.trainTab,
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: EdgeInsets.fromLTRB(8.w, 8.h, 8.w, 4.h),
+                  ),
+                  child: Text(
+                    'Do a free workout instead',
+                    style: TextStyle(
+                      color: onDeep ? Colors.white70 : ColorManager.textSecondary,
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Athlete cut-out on the right of the Today programme card, with a soft
+/// blue glow behind it (dark mode) and fades into the card on the left and
+/// bottom so the text and button next to it stay readable.
+class _HeroPhoto extends StatelessWidget {
+  const _HeroPhoto({
+    required this.asset,
+    required this.background,
+    required this.bottom,
+  });
+
+  final String asset;
+  final Color background;
+  final double bottom;
+
+  @override
+  Widget build(BuildContext context) {
+    final clear = background.withValues(alpha: 0);
+    return Positioned(
+      key: const Key('transformation_hero_photo'),
+      right: -6.w,
+      top: 6.h,
+      bottom: bottom,
+      width: 168.w,
+      child: IgnorePointer(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (ColorManager.isDark)
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: RadialGradient(
+                    center: const Alignment(0.15, -0.25),
+                    radius: 0.75,
+                    colors: [
+                      ColorManager.primary.withValues(alpha: 0.32),
+                      ColorManager.primary.withValues(alpha: 0),
+                    ],
+                  ),
+                ),
+              ),
+            Image.asset(
+              asset,
+              fit: BoxFit.cover,
+              alignment: Alignment.topCenter,
+              // Decode small: the card shows it about 170 px wide.
+              cacheWidth: 520,
+              errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.centerLeft,
+                  end: const Alignment(-0.25, 0),
+                  colors: [background, clear],
+                ),
+              ),
+            ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: const Alignment(0, 0.35),
+                  colors: [background, clear],
+                ),
+              ),
+            ),
           ],
         ),
       ),

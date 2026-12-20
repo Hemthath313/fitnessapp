@@ -28,10 +28,8 @@ class TransformationWeeklyAdherenceSummary extends StatelessWidget {
           consumptionProvider: consumptionProvider,
         );
 
-        final blueprint = transformationProvider.activeBlueprint;
-        final primaryColor = blueprint != null
-            ? Color(int.parse(blueprint.gradientColorHex.replaceFirst('0x', ''), radix: 16))
-            : ColorManager.primary;
+        // One action colour for every programme (the app's blue).
+        final Color primaryColor = ColorManager.primary;
 
         return Container(
           key: const Key('weekly_adherence_summary_card'),
@@ -56,7 +54,7 @@ class TransformationWeeklyAdherenceSummary extends StatelessWidget {
                       SizedBox(width: 8.w),
                       Expanded(
                         child: Text(
-                          'Weekly Habit Consistency',
+                          'Weekly habit consistency',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 14.sp,

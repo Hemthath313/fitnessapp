@@ -94,8 +94,8 @@ class StreakCalendarWidget extends StatelessWidget {
                                     ? '$currentStreak Day Streak!'
                                     : (!statsProvider.hasActiveSchedule &&
                                             !statsProvider.hasWorkoutHistory
-                                        ? 'Start Your First Workout'
-                                        : 'No Active Streak'),
+                                        ? 'Start your first workout'
+                                        : 'No active streak'),
                                 style: TextStyle(
                                   color: ColorManager.textPrimary,
                                   fontSize: 16.sp,
@@ -138,7 +138,7 @@ class StreakCalendarWidget extends StatelessWidget {
                   ),
                   SizedBox(width: 8.w),
                   Text(
-                    'This Week',
+                    'This week',
                     style: TextStyle(
                       color: ColorManager.textSecondary,
                       fontSize: 13.sp,
@@ -242,7 +242,7 @@ class StreakCalendarWidget extends StatelessWidget {
                 children: [
                   Expanded(
                     child: Text(
-                      'Next Milestone: $nextMilestoneName',
+                      'Next milestone: $nextMilestoneName',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 13.sp,

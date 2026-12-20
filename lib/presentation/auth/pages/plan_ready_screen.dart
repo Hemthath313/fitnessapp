@@ -34,18 +34,15 @@ class PlanReadyScreen extends StatelessWidget {
   const PlanReadyScreen({
     super.key,
     required this.args,
-    required this.onBuildWorkout,
-    required this.onSkip,
+    required this.onContinue,
     this.reminderCard = const ReminderOptInCard(),
   });
 
   final PlanReadyArgs args;
 
-  /// Primary action: go to the dashboard and open the AI workout builder.
-  final VoidCallback onBuildWorkout;
-
-  /// Secondary action: go straight to the dashboard.
-  final VoidCallback onSkip;
+  /// The one action: on to the Pro screen (free users, once), then the
+  /// dashboard.
+  final VoidCallback onContinue;
 
   /// Replaceable so tests do not touch notification plugins.
   final Widget reminderCard;
@@ -82,7 +79,6 @@ class PlanReadyScreen extends StatelessWidget {
     final name = args.name.trim();
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         child: Column(
           children: [
@@ -106,7 +102,7 @@ class PlanReadyScreen extends StatelessWidget {
                       'Your plan is ready',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
-                        fontSize: 32.sp,
+                        fontSize: 24.sp,
                         fontWeight: FontWeight.w800,
                         height: 1.1,
                       ),
@@ -122,7 +118,7 @@ class PlanReadyScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const HeroBadge(text: 'YOUR DAILY TARGET'),
+                          const HeroBadge(text: 'Your daily target'),
                           SizedBox(height: 14.h),
                           Padding(
                             padding: EdgeInsets.only(
@@ -135,7 +131,7 @@ class PlanReadyScreen extends StatelessWidget {
                                   key: const Key('plan_ready_kcal'),
                                   style: TextStyle(
                                     color: Colors.white,
-                                    fontSize: 32.sp,
+                                    fontSize: 24.sp,
                                     fontWeight: FontWeight.w800,
                                     height: 1.1,
                                   ),
@@ -206,8 +202,8 @@ class PlanReadyScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      key: const Key('plan_ready_build_workout'),
-                      onPressed: onBuildWorkout,
+                      key: const Key('plan_ready_continue'),
+                      onPressed: onContinue,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: ColorManager.primary,
                         elevation: 0,
@@ -217,24 +213,12 @@ class PlanReadyScreen extends StatelessWidget {
                         ),
                       ),
                       child: Text(
-                        'Build my first workout',
+                        'Continue',
                         style: TextStyle(
                           color: ColorManager.onMint,
                           fontSize: 14.sp,
                           fontWeight: FontWeight.bold,
                         ),
-                      ),
-                    ),
-                  ),
-                  TextButton(
-                    key: const Key('plan_ready_skip'),
-                    onPressed: onSkip,
-                    child: Text(
-                      'Skip to dashboard',
-                      style: TextStyle(
-                        color: ColorManager.textSecondary,
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),

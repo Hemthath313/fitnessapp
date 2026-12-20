@@ -57,7 +57,7 @@ class _SixPackChallengeCardState extends State<SixPackChallengeCard>
         final double fraction = (lastDay / 30.0).clamp(0.0, 1.0);
         final String action = lastDay > 0
             ? (lastDay >= 30 ? 'Completed' : 'Continue Day ${lastDay + 1}')
-            : 'Start Day 1';
+            : 'Start day 1';
 
         final String badge;
         if (lastDay >= 30) {
@@ -103,9 +103,9 @@ class ExerciseOfWeekCard extends StatelessWidget {
       photoAsset: HeroImages.weeklyTechniquePhoto,
       tone: HeroTone.purple,
       title: StringsManager.exerciseOfWeek,
-      badge: 'WEEKLY TECHNIQUE',
+      badge: 'Weekly technique',
       subtitle: '${weeklyExercise.name} • ${weeklyExercise.target}',
-      actionText: 'View Guide',
+      actionText: 'View guide',
       onTap: () => context.push(Routes.exerciseOfTheWeekRoute),
     );
   }

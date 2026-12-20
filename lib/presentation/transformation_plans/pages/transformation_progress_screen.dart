@@ -26,10 +26,9 @@ class TransformationProgressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Transformation Progress',
+          'Transformation progress',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: AppText.appBarTitle,
@@ -130,7 +129,7 @@ class TransformationProgressScreen extends StatelessWidget {
             Icon(Icons.query_stats_rounded, size: 54.sp, color: ColorManager.textTertiary),
             SizedBox(height: 16.h),
             Text(
-              'No Progress Data',
+              'No progress data',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 18.sp,
@@ -155,7 +154,7 @@ class TransformationProgressScreen extends StatelessWidget {
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
               ),
-              child: const Text('Explore Programmes', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
+              child: Text('Explore programmes', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
             ),
           ],
         ),
@@ -250,7 +249,7 @@ class TransformationProgressScreen extends StatelessWidget {
               value: state.completionPercentage,
               minHeight: 8.h,
               backgroundColor: ColorManager.surfaceDark,
-              valueColor: const AlwaysStoppedAnimation<Color>(ColorManager.primary),
+              valueColor: AlwaysStoppedAnimation<Color>(ColorManager.primary),
             ),
           ),
           SizedBox(height: 14.h),
@@ -339,7 +338,7 @@ class TransformationProgressScreen extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        'Weight Journey',
+                        'Weight journey',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 14.sp,
@@ -359,7 +358,7 @@ class TransformationProgressScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        'Update Weight',
+                        'Update weight',
                         style: TextStyle(
                           color: ColorManager.primaryText,
                           fontSize: 12.sp,
@@ -403,7 +402,7 @@ class TransformationProgressScreen extends StatelessWidget {
               if (delta != null) ...[
                 Expanded(
                   child: _buildWeightBox(
-                    label: 'Net Change',
+                    label: 'Net change',
                     value: Units.deltaText(delta),
                     color: delta <= 0 ? ColorManager.success : ColorManager.warning,
                   ),
@@ -519,7 +518,7 @@ class TransformationProgressScreen extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        'Body Measurements',
+                        'Body measurements',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 14.sp,
@@ -639,7 +638,7 @@ class TransformationProgressScreen extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        'Weekly Check-Ins',
+                        'Weekly check-ins',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 14.sp,
@@ -659,7 +658,7 @@ class TransformationProgressScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       Text(
-                        'Check In',
+                        'Check in',
                         style: TextStyle(
                           color: ColorManager.primaryText,
                           fontSize: 12.sp,
@@ -677,7 +676,7 @@ class TransformationProgressScreen extends StatelessWidget {
 
           if (state.weeklyCheckIns.isEmpty) ...[
             Text(
-              'No weekly check-ins recorded yet. Tap "Check In" at the end of each week to log your weight, recovery, and notes.',
+              'No weekly check-ins recorded yet. Tap "Check in" at the end of each week to log your weight, recovery, and notes.',
               style: TextStyle(
                 color: ColorManager.textSecondary,
                 fontSize: 12.sp,
@@ -761,7 +760,7 @@ class TransformationProgressScreen extends StatelessWidget {
               SizedBox(width: 8.w),
               Expanded(
                 child: Text(
-                  'Coach Insights & Progression',
+                  'Coach insights & progression',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 14.sp,
@@ -951,7 +950,7 @@ class TransformationProgressScreen extends StatelessWidget {
                     SizedBox(width: 8.w),
                     Expanded(
                       child: Text(
-                        'Nutrition & Hydration Targets',
+                        'Nutrition & hydration targets',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 14.sp,
@@ -970,7 +969,7 @@ class TransformationProgressScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(6.r),
                 ),
                 child: Text(
-                  'Daily Target',
+                  'Daily target',
                   style: TextStyle(
                     color: ColorManager.accentText,
                     fontSize: 12.sp,
@@ -1004,7 +1003,7 @@ class TransformationProgressScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        'Energy Target',
+                        'Energy target',
                         style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                       ),
                     ],
@@ -1031,7 +1030,7 @@ class TransformationProgressScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        'Protein Goal',
+                        'Protein goal',
                         style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                       ),
                     ],
@@ -1058,7 +1057,7 @@ class TransformationProgressScreen extends StatelessWidget {
                       ),
                       SizedBox(height: 2.h),
                       Text(
-                        'Water Goal',
+                        'Water goal',
                         style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                       ),
                     ],
@@ -1070,10 +1069,10 @@ class TransformationProgressScreen extends StatelessWidget {
           SizedBox(height: 10.h),
           Text(
             state.planId == 'muscle_building_90'
-                ? 'Personalized targets to support lean muscle hypertrophy with a 10–15% clean surplus and optimal protein synthesis. Log daily entries via the tools below:'
+                ? 'Your targets for building lean muscle with a small calorie surplus (10–15%) and enough protein. Log each day with the tools below:'
                 : (state.planId == 'strength_12_week'
-                    ? 'Personalized nutrition targets to fuel maximal neural output, tendon strength, and optimal central nervous system recovery. Log daily entries via the tools below:'
-                    : 'Personalized targets to support sustainable fat loss while preserving lean muscle. Log daily entries via the tools below:'),
+                    ? 'Your targets to fuel heavy lifting and good recovery. Log each day with the tools below:'
+                    : 'Your targets for steady fat loss while keeping your muscle. Log each day with the tools below:'),
             style: TextStyle(
               color: ColorManager.textSecondary,
               fontSize: 12.sp,
@@ -1104,7 +1103,7 @@ class TransformationProgressScreen extends StatelessWidget {
                   key: const Key('progress_log_water_btn'),
                   onPressed: () => context.push(Routes.addWaterRoute),
                   icon: Icon(Icons.water_drop_outlined, size: 14.sp, color: ColorManager.accentText),
-                  label: Text('Log Water', style: TextStyle(fontSize: 12.sp, color: ColorManager.accentText, fontWeight: FontWeight.bold)),
+                  label: Text('Log water', style: TextStyle(fontSize: 12.sp, color: ColorManager.accentText, fontWeight: FontWeight.bold)),
                   style: OutlinedButton.styleFrom(
                     side: BorderSide(color: ColorManager.secondary.withValues(alpha: 0.4)),
                     padding: EdgeInsets.symmetric(vertical: 8.h),
@@ -1119,11 +1118,8 @@ class TransformationProgressScreen extends StatelessWidget {
             width: double.infinity,
             child: ElevatedButton.icon(
               key: const Key('progress_view_meal_plan_btn'),
-              onPressed: () => context.push(
-                Routes.transformationNutritionRoute,
-                extra: state.currentDay,
-              ),
-              icon: const Icon(Icons.menu_book_rounded, size: 15, color: ColorManager.onMint),
+              onPressed: () => context.push(Routes.foodRoute),
+              icon: Icon(Icons.menu_book_rounded, size: 15, color: ColorManager.onMint),
               label: Text(
                 'View daily meal plan',
                 style: TextStyle(color: ColorManager.onMint, fontSize: 12.sp, fontWeight: FontWeight.bold),
@@ -1156,7 +1152,7 @@ class TransformationProgressScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Six-Pack Challenge Companion',
+                          'Six-pack challenge companion',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 12.sp,
@@ -1212,7 +1208,7 @@ class TransformationProgressScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Bulking Diet Plan & Clean Surplus',
+                          'Bulking diet plan & clean surplus',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 12.sp,
@@ -1263,7 +1259,7 @@ class TransformationProgressScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Strength & Power Fueling Guide',
+                          'Strength & power fueling guide',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 12.sp,

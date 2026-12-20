@@ -388,7 +388,7 @@ void main() {
       provider.userIdOverrideForTesting = 'test_user_p8';
       provider.activeDocFetcherForTesting = (_) => {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': DateFormat('yyyy-MM-dd').format(DateTime.now()),
         'targetEndDate': DateFormat('yyyy-MM-dd').format(DateTime.now().add(const Duration(days: 60))),
         'currentDay': 1,
@@ -413,7 +413,7 @@ void main() {
       final todayStr = DateFormat('yyyy-MM-dd').format(DateTime.now());
       provider.activeDocFetcherForTesting = (_) => {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': todayStr,
         'targetEndDate': DateFormat('yyyy-MM-dd').format(DateTime.now().add(const Duration(days: 60))),
         'currentDay': 1,
@@ -578,7 +578,7 @@ void main() {
 
       final state = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: DateTime(2026, 11, 1),
         targetEndDate: DateTime(2026, 12, 31),
         currentDay: 2,
@@ -732,7 +732,7 @@ void main() {
 
       provider.activeDocFetcherForTesting = (_) => {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': todayStr,
         'targetEndDate': DateFormat('yyyy-MM-dd').format(DateTime.now().add(const Duration(days: 60))),
         'currentDay': 1,
@@ -756,7 +756,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text("Today's Accountability"), findsOneWidget);
+      expect(find.text("Today's accountability"), findsOneWidget);
       expect(find.text('Workout'), findsOneWidget);
       expect(find.text('Calories'), findsOneWidget);
       expect(find.text('Protein'), findsOneWidget);
@@ -774,7 +774,7 @@ void main() {
 
       provider.activeDocFetcherForTesting = (_) => {
         'planId': 'weight_loss_60',
-        'planTitle': '60-Day Weight Loss Challenge',
+        'planTitle': '60-day weight loss challenge',
         'startDate': todayStr,
         'targetEndDate': DateFormat('yyyy-MM-dd').format(DateTime.now().add(const Duration(days: 60))),
         'currentDay': 1,
@@ -797,11 +797,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.scrollUntilVisible(
-        find.text('Daily Accountability Checklist'),
+        find.text('Daily accountability checklist'),
         500,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Daily Accountability Checklist'), findsOneWidget);
+      expect(find.text('Daily accountability checklist'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // Test Progress Screen
@@ -813,7 +813,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Weekly Habit Consistency'), findsOneWidget);
+      expect(find.text('Weekly habit consistency'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

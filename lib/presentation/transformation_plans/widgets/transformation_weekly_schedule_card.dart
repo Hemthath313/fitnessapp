@@ -47,7 +47,7 @@ class TransformationWeeklyScheduleCard extends StatelessWidget {
                         SizedBox(width: 8.w),
                         Expanded(
                           child: Text(
-                            'Week $currentWeek Schedule Insights',
+                            'Week $currentWeek schedule insights',
                             style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 13.sp,

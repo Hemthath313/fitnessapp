@@ -333,11 +333,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Premium Day'), findsOneWidget);
+      expect(find.text('Premium day'), findsOneWidget);
       await tester.tap(find.byKey(const Key('daily_challenge_watch_ad_button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Premium Day'), findsNothing);
+      expect(find.text('Premium day'), findsNothing);
       expect(find.byType(Checkbox), findsNWidgets(3));
       expect(find.text('Day 4 unlocked for today!'), findsOneWidget);
     });
@@ -416,7 +416,7 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('Premium Day'), findsOneWidget);
+      expect(find.text('Premium day'), findsOneWidget);
       expect(find.byKey(const Key('daily_challenge_watch_ad_button')),
           findsNothing);
       expect(find.textContaining("You're on Day 5"), findsOneWidget);

@@ -24,7 +24,7 @@ Widget _wrapWithScreenUtil(Widget child) {
 }
 
 void main() {
-  group('Plate Calculator Free Utility Verification', () {
+  group('Plate calculator Free Utility Verification', () {
     testWidgets('PlateCalculatorSheet renders as a free utility without PRO badges or locks', (tester) async {
       _configureTestViewport(tester);
 
@@ -36,8 +36,8 @@ void main() {
       await tester.pumpAndSettle();
 
       // Title must be present
-      expect(find.text('Barbell Plate Math'), findsOneWidget);
-      expect(find.text('Visual Olympic plate calculator per side'), findsOneWidget);
+      expect(find.text('Barbell plate math'), findsOneWidget);
+      expect(find.text('Visual olympic plate calculator per side'), findsOneWidget);
 
       // Misleading Pro badge must NOT be present
       expect(find.text('PRO TOOL'), findsNothing);
@@ -57,9 +57,9 @@ void main() {
       await tester.pumpAndSettle();
 
       // Total weight: 60 kg, Bar weight: 20 kg, Per side: 20 kg
-      expect(find.text('Total Weight'), findsOneWidget);
-      expect(find.text('Bar Weight'), findsOneWidget);
-      expect(find.text('Per Side'), findsOneWidget);
+      expect(find.text('Total weight'), findsOneWidget);
+      expect(find.text('Bar weight'), findsOneWidget);
+      expect(find.text('Per side'), findsOneWidget);
 
       // Breakdown should show 1 x 20 kg per side
       expect(find.text('1 × 20 kg'), findsOneWidget);

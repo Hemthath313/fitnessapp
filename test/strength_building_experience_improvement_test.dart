@@ -88,11 +88,11 @@ void main() {
         ),
         GoRoute(
           path: Routes.strengthAnalyticsRoute,
-          builder: (context, state) => const Scaffold(body: Text('Strength Analytics Page')),
+          builder: (context, state) => const Scaffold(body: Text('Strength analytics Page')),
         ),
         GoRoute(
           path: Routes.workoutHistoryRoute,
-          builder: (context, state) => const Scaffold(body: Text('Workout History Page')),
+          builder: (context, state) => const Scaffold(body: Text('Workout history Page')),
         ),
         GoRoute(
           path: Routes.dietRoute,
@@ -140,8 +140,8 @@ void main() {
       expect(sbPlan.highlights.length, greaterThanOrEqualTo(4));
       expect(sbPlan.highlights.any((h) => h.contains('4-Day Strength & Power Split')), isTrue);
       expect(sbPlan.highlights.any((h) => h.contains('Linear Periodization')), isTrue);
-      expect(sbPlan.highlights.any((h) => h.contains('PR Vault Integration')), isTrue);
-      expect(sbPlan.highlights.any((h) => h.contains('Scheduled Deload Weeks')), isTrue);
+      expect(sbPlan.highlights.any((h) => h.contains('personal bests integration')), isTrue);
+      expect(sbPlan.highlights.any((h) => h.contains('Planned lighter weeks')), isTrue);
     });
 
     test('2. Exactly 12 weeks of programme content across 3 phases', () {
@@ -276,7 +276,8 @@ void main() {
       expect(homeAdapted.contains('Incline Dumbbell Press'), isTrue);
       expect(homeAdapted.contains('Dumbbell Close Grip Press'), isTrue);
       expect(homeAdapted.contains('Dumbbell Goblet Squat'), isTrue);
-      expect(homeAdapted.contains('Dumbbell Sumo Squat'), isTrue);
+      // Deadlifts become a dumbbell hinge at home, not a squat.
+      expect(homeAdapted.contains('Dumbbell Romanian Deadlift'), isTrue);
       expect(homeAdapted.contains('Dumbbell Bent Over Row'), isTrue);
       expect(homeAdapted.contains('Dumbbell Bench Seated Press'), isTrue);
       expect(homeAdapted.contains('Deep Pushups'), isTrue);
@@ -379,7 +380,7 @@ void main() {
       );
     });
 
-    test('14. Existing PR detection and PR Vault integration', () {
+    test('14. Existing PR detection and Personal bests integration', () {
       final strengthService = StrengthService();
 
       final session1 = WorkoutSession(
@@ -440,29 +441,29 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       expect(find.text('84 DAYS'), findsOneWidget);
-      expect(find.text('Strength Guide: What to Expect'), findsOneWidget);
+      expect(find.text('Strength guide: what to expect'), findsOneWidget);
 
       // Verify Strength Guide Card exists
       final guideCardFinder = find.byKey(const Key('strength_onboarding_guide_card'));
       expect(guideCardFinder, findsOneWidget);
 
       // Verify guidance points
-      expect(find.text('12-Week Strength: Science & Progressive Overload Guidelines'), findsOneWidget);
-      expect(find.text('Strength vs. Hypertrophy'), findsOneWidget);
-      expect(find.text('Core Compound Lifts'), findsOneWidget);
-      expect(find.text('2–3 Minutes Rest Between Sets'), findsOneWidget);
-      expect(find.text('Technique Before Load Overload'), findsOneWidget);
-      expect(find.text('Scheduled CNS Deloads (Weeks 4, 8 & 11)'), findsOneWidget);
-      expect(find.text('Estimated 1RM & PR Vault Integration'), findsOneWidget);
+      expect(find.text('12-week strength: science & weight progression guidelines'), findsOneWidget);
+      expect(find.text('Strength vs. muscle size'), findsOneWidget);
+      expect(find.text('Big lifts first'), findsOneWidget);
+      expect(find.text('Rest 2–3 minutes between sets'), findsOneWidget);
+      expect(find.text('Form before heavy weight'), findsOneWidget);
+      expect(find.text('Lighter weeks (weeks 4, 8 and 11)'), findsOneWidget);
+      expect(find.text('Estimated max tracking & personal bests integration'), findsOneWidget);
 
       // Verify companion action buttons
       expect(find.byKey(const Key('explore_strength_analytics_from_detail_btn')), findsOneWidget);
       expect(find.byKey(const Key('explore_workout_history_from_detail_btn')), findsOneWidget);
     });
 
-    testWidgets('16. Roadmap Screen renders strength orientation banner & PR Vault advisory card', (tester) async {
+    testWidgets('16. Roadmap Screen renders strength orientation banner & Personal bests advisory card', (tester) async {
       final provider = TransformationProvider(autoLoad: false);
       provider.userIdOverrideForTesting = 'sb_tester_1';
       provider.activeDocSaverForTesting = (uid, data) async {};
@@ -490,7 +491,7 @@ void main() {
       await tester.pumpAndSettle();
       // Verify orientation banner
       expect(find.byKey(const Key('strength_roadmap_orientation_banner')), findsOneWidget);
-      expect(find.textContaining('Strength Rule: Compound Mastery'), findsOneWidget);
+      expect(find.textContaining('Strength rule: big lifts first'), findsOneWidget);
 
       // Scroll to Strength Intelligence Advisory Card
       final advisoryCard = find.byKey(const Key('strength_intelligence_advisory_card'));
@@ -530,7 +531,7 @@ void main() {
       // Verify strength card and nutrition targets
       expect(find.byKey(const Key('transformation_strength_progress_card')), findsOneWidget);
       expect(find.byKey(const Key('transformation_nutrition_hydration_card')), findsOneWidget);
-      expect(find.textContaining('Personalized nutrition targets to fuel maximal neural output'), findsOneWidget);
+      expect(find.textContaining('Your targets to fuel heavy lifting'), findsOneWidget);
 
       // Verify Strength Nutrition bridge
       expect(find.byKey(const Key('progress_strength_nutrition_btn')), findsOneWidget);
@@ -542,7 +543,7 @@ void main() {
 
       final completedState = UserTransformationState(
         planId: 'strength_12_week',
-        planTitle: '12-Week Strength Building Challenge',
+        planTitle: '12-week strength building challenge',
         startDate: DateTime.now().subtract(const Duration(days: 84)),
         targetEndDate: DateTime.now(),
         currentDay: 84,
@@ -563,20 +564,20 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
-      expect(find.text('Graduate to Your Next Chapter'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
+      expect(find.text('Graduate to your next chapter'), findsOneWidget);
 
       // Verify all 4 pathways for strength graduates
-      expect(find.text('Repeat 12-Week Strength Challenge'), findsOneWidget);
+      expect(find.text('Repeat 12-week strength challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_sb_to_repeat_btn')), findsOneWidget);
 
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_sb_to_muscle_btn')), findsOneWidget);
 
-      expect(find.text('General Fitness & Strength Maintenance'), findsOneWidget);
+      expect(find.text('General fitness & strength maintenance'), findsOneWidget);
       expect(find.byKey(const Key('graduate_sb_to_maintenance_btn')), findsOneWidget);
 
-      expect(find.text('60-Day Fat Loss & Cutting Challenge'), findsOneWidget);
+      expect(find.text('60-day fat loss & cutting challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_sb_to_cut_btn')), findsOneWidget);
 
       // Verify user is NOT auto-enrolled

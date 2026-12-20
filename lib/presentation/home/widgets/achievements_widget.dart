@@ -27,7 +27,7 @@ const List<AchievementDef> allAchievements = [
   AchievementDef(
     id: 'First Workout',
     emoji: '🔥',
-    title: 'First Flame',
+    title: 'First flame',
     desc: 'Log your first workout',
     color: Color(0xFFFF6B35),
   ),
@@ -41,7 +41,7 @@ const List<AchievementDef> allAchievements = [
   AchievementDef(
     id: '3 Day Streak',
     emoji: '☀️',
-    title: 'Warming Up',
+    title: 'Warming up',
     desc: '3 active days in a row',
     color: Color(0xFFFFB300),
   ),
@@ -55,21 +55,21 @@ const List<AchievementDef> allAchievements = [
   AchievementDef(
     id: '7 Day Streak',
     emoji: '⚡',
-    title: '7-Day Warrior',
+    title: '7-day warrior',
     desc: '7 consecutive active days',
     color: Color(0xFFFFD700),
   ),
   AchievementDef(
     id: '14 Day Streak',
     emoji: '🥊',
-    title: 'Fortnight Fighter',
+    title: 'Fortnight fighter',
     desc: '14-day streak',
-    color: Color(0xFFEF5350),
+    color: Color(0xFFF97316),
   ),
   AchievementDef(
     id: '21 Day Streak',
     emoji: '🧱',
-    title: 'Habit Builder',
+    title: 'Habit builder',
     desc: '21-day streak',
     color: Color(0xFF8D6E63),
   ),
@@ -92,21 +92,21 @@ const List<AchievementDef> allAchievements = [
     emoji: '🏆',
     title: 'Monthly Warrior',
     desc: '30-day streak',
-    color: Color(0xFFE91E63),
+    color: Color(0xFF60A5FA),
   ),
   AchievementDef(
     id: '60 Day Streak',
     emoji: '🚀',
     title: 'Unstoppable',
     desc: '60-day streak',
-    color: Color(0xFF42A5F5),
+    color: Color(0xFF60A5FA),
   ),
   AchievementDef(
     id: 'Centurion',
     emoji: '👑',
     title: 'Centurion',
     desc: '100 workouts logged',
-    color: Color(0xFF9C27B0),
+    color: Color(0xFF60A5FA),
   ),
   AchievementDef(
     id: '100 Day Streak',
@@ -127,7 +127,7 @@ const List<AchievementDef> allAchievements = [
     emoji: '🦾',
     title: 'Iron Year',
     desc: 'Log 365 workouts',
-    color: Color(0xFF7E57C2),
+    color: Color(0xFF60A5FA),
   ),
 ];
 
@@ -147,9 +147,10 @@ void showAchievementUnlockDialog(
         padding: EdgeInsets.all(24.w),
         decoration: BoxDecoration(
           gradient: LinearGradient(
+            // Flat tint: no gradients.
             colors: [
-              achievement.color.withValues(alpha: 0.15),
-              ColorManager.surface,
+              achievement.color.withValues(alpha: 0.12),
+              achievement.color.withValues(alpha: 0.12),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -186,7 +187,7 @@ void showAchievementUnlockDialog(
                 ),
                 SizedBox(width: 6.w),
                 Text(
-                  'Achievement Unlocked!',
+                  'Achievement unlocked!',
                   style: TextStyle(
                     color: ColorManager.textSecondary,
                     fontSize: 14.sp,

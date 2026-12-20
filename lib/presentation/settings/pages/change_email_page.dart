@@ -50,7 +50,6 @@ class _ChangeEmailPageState extends State<ChangeEmailPage> {
     }
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: PreferredSize(
         preferredSize: Size(
           double.infinity,

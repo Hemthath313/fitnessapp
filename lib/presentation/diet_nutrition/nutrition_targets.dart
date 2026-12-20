@@ -9,7 +9,7 @@ class NutritionTargetSet {
   final int carbs;
   final int fats;
 
-  /// Where the calorie number came from (e.g. "Daily Goal", "TDEE Target").
+  /// Where the calorie number came from (e.g. "Daily goal", "Daily calorie target").
   final String source;
 
   const NutritionTargetSet({
@@ -99,7 +99,7 @@ class NutritionTargets {
       calories: target,
       goal: goal,
       weightKg: safeWeight,
-      source: 'TDEE Target',
+      source: 'Daily calorie target',
     );
   }
 

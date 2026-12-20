@@ -85,7 +85,7 @@ void main() {
         onToggleMeal: (_) {},
         onTap: () {},
       )));
-      expect(find.text('High Protein'), findsOneWidget);
+      expect(find.text('High protein'), findsOneWidget);
 
       await tester.pumpWidget(_wrap(MealCard(
         meal: _meal(protein: 5, kcal: 200),
@@ -93,8 +93,8 @@ void main() {
         onToggleMeal: (_) {},
         onTap: () {},
       )));
-      expect(find.text('Low Cal'), findsOneWidget);
-      expect(find.text('High Protein'), findsNothing);
+      expect(find.text('Low cal'), findsOneWidget);
+      expect(find.text('High protein'), findsNothing);
     });
   });
 
@@ -142,11 +142,11 @@ void main() {
         builder: (context, _) => const MaterialApp(home: NewMealPage()),
       ));
 
-      expect(find.text('Add Meal'), findsNWidgets(2)); // title + button
+      expect(find.text('Add meal'), findsNWidgets(2)); // title + button
       expect(find.text('Nutrition'), findsOneWidget);
 
-      await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Add Meal'));
-      await tester.tap(find.widgetWithText(ElevatedButton, 'Add Meal'));
+      await tester.ensureVisible(find.widgetWithText(ElevatedButton, 'Add meal'));
+      await tester.tap(find.widgetWithText(ElevatedButton, 'Add meal'));
       await tester.pump();
 
       expect(find.text('Give the meal a name'), findsOneWidget);

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -199,6 +200,18 @@ class TransformationProvider with ChangeNotifier {
   }
   List<UserTransformationState> get history => _history;
   bool get isLoading => _isLoading;
+
+  /// False only while the very first load after app start is running.
+  /// Until then "no programme" is unknown, so Today must not show the
+  /// no-programme cards (they would flash and then disappear).
+  bool _awaitingFirstLoad = false;
+  bool get isReady => !_awaitingFirstLoad;
+
+  @visibleForTesting
+  void markAwaitingFirstLoadForTesting() {
+    _awaitingFirstLoad = true;
+    notifyListeners();
+  }
   String? get error => _error;
   bool get isLifecycleOperationInProgress => _isLifecycleOperationInProgress;
   bool get hasActiveTransformation =>
@@ -241,8 +254,61 @@ class TransformationProvider with ChangeNotifier {
 
   TransformationProvider({bool autoLoad = true}) {
     if (autoLoad) {
+      _awaitingFirstLoad = true;
       loadTransformation();
+      _listenForAccountChanges();
     }
+  }
+
+  StreamSubscription<User?>? _authSub;
+  String? _lastAuthUid;
+
+  /// Log out / log in as someone else: load that account's programme
+  /// (or none) instead of keeping the previous account's in memory.
+  void _listenForAccountChanges() {
+    try {
+      _lastAuthUid = FirebaseAuth.instance.currentUser?.uid;
+      _authSub = FirebaseAuth.instance.authStateChanges().listen((user) {
+        if (user?.uid == _lastAuthUid) return;
+        _lastAuthUid = user?.uid;
+        loadTransformation();
+      });
+    } catch (_) {
+      // Firebase not set up (tests).
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
+
+  /// The programme and milestone names saved when the user joined can be
+  /// older wording (e.g. "90-Day Muscle Building Challenge"). Show the
+  /// current names everywhere so inside and outside always match.
+  static UserTransformationState withCurrentNames(UserTransformationState s) {
+    final plan = TransformationPlansData.getById(s.planId);
+    if (plan == null) return s;
+    final current = {
+      for (final m in TransformationPlansData.createDefaultMilestones(plan))
+        m.id: m,
+    };
+    final milestones = [
+      for (final m in s.milestones)
+        if (current[m.id] case final c?)
+          TransformationMilestone(
+            id: m.id,
+            title: c.title,
+            description: c.description,
+            triggerDay: m.triggerDay,
+            isAchieved: m.isAchieved,
+            achievedAt: m.achievedAt,
+          )
+        else
+          m,
+    ];
+    return s.copyWith(planTitle: plan.title, milestones: milestones);
   }
 
   /// Loads active transformation and completion history from Firestore
@@ -252,6 +318,7 @@ class TransformationProvider with ChangeNotifier {
       _activeTransformation = null;
       _history = [];
       _isLoading = false;
+      _awaitingFirstLoad = false;
       notifyListeners();
       return;
     }
@@ -264,7 +331,8 @@ class TransformationProvider with ChangeNotifier {
       if (activeDocFetcherForTesting != null) {
         final data = activeDocFetcherForTesting!(uid);
         if (data != null) {
-          _activeTransformation = UserTransformationState.fromMap(data);
+          _activeTransformation =
+              withCurrentNames(UserTransformationState.fromMap(data));
         } else {
           _activeTransformation = null;
         }
@@ -291,7 +359,7 @@ class TransformationProvider with ChangeNotifier {
 
         if (activeDoc.exists && activeDoc.data() != null) {
           _activeTransformation =
-              UserTransformationState.fromMap(activeDoc.data()!);
+              withCurrentNames(UserTransformationState.fromMap(activeDoc.data()!));
         } else {
           _activeTransformation = null;
         }
@@ -315,12 +383,74 @@ class TransformationProvider with ChangeNotifier {
         });
       }
       await _syncProgress();
+      _refreshProgrammeRemindersSoon();
     } catch (e) {
       debugPrint('TransformationProvider: Error loading transformation: $e');
       _error = e.toString();
     } finally {
       _isLoading = false;
+      _awaitingFirstLoad = false;
       notifyListeners();
+    }
+  }
+
+  // ---- Programme reminders ------------------------------------------------
+
+  /// Runs [refreshProgrammeReminders] without holding up the caller.
+  void _refreshProgrammeRemindersSoon() {
+    refreshProgrammeReminders().catchError((_) {});
+  }
+
+  /// Sets the two programme nudges (each has a fixed id, so calling this
+  /// again just moves them):
+  ///  * weekly check-in: 6 pm on the last day of the current plan week, or
+  ///    next week once this week's check-in is logged;
+  ///  * next milestone: 7 pm the day before it is reached.
+  /// Both go through the notification service's daily limit.
+  Future<void> refreshProgrammeReminders({DateTime? now}) async {
+    final state = _activeTransformation;
+    if (state == null || !state.isActive) return;
+    try {
+      final service = NotificationService();
+      final clock = now ?? DateTime.now();
+      final start = DateTime(
+          state.startDate.year, state.startDate.month, state.startDate.day);
+      final dayIndex = clock.difference(start).inDays; // 0 on day 1
+      if (dayIndex < 0) return;
+
+      var week = dayIndex ~/ 7 + 1;
+      final logged = state.weeklyCheckIns.map((c) => c.weekNumber).toSet();
+      if (logged.contains(week)) week += 1;
+      final totalWeeks = (state.totalDays / 7).ceil();
+      if (week <= totalWeeks) {
+        var due = start.add(Duration(days: week * 7 - 1, hours: 18));
+        if (due.isBefore(clock)) {
+          // Overdue: remind at the next 6 pm.
+          due = DateTime(clock.year, clock.month, clock.day, 18);
+          if (due.isBefore(clock)) due = due.add(const Duration(days: 1));
+        }
+        await service.scheduleTransformationWeeklyCheckIn(
+          weekNumber: week,
+          scheduledDate: due,
+        );
+      }
+
+      final upcoming = state.milestones
+          .where((m) => !m.isAchieved && m.triggerDay > state.currentDay)
+          .toList()
+        ..sort((a, b) => a.triggerDay.compareTo(b.triggerDay));
+      if (upcoming.isNotEmpty) {
+        final next = upcoming.first;
+        final at = start.add(Duration(days: next.triggerDay - 2, hours: 19));
+        if (at.isAfter(clock)) {
+          await service.scheduleTransformationMilestoneReminder(
+            milestoneTitle: next.title,
+            scheduledDate: at,
+          );
+        }
+      }
+    } catch (e) {
+      debugPrint('TransformationProvider: programme reminders failed: $e');
     }
   }
 
@@ -468,6 +598,7 @@ class TransformationProvider with ChangeNotifier {
         _history.insert(0, archivedPrev);
       }
       _activeTransformation = newState;
+      _refreshProgrammeRemindersSoon();
     } catch (e) {
       debugPrint('TransformationProvider: Error enrolling in plan: $e');
       _error = e.toString();
@@ -625,7 +756,7 @@ class TransformationProvider with ChangeNotifier {
     final now = DateTime.now();
 
     await consumptionProvider.addNewMeal(
-      title: 'Transformation ${meal.name}',
+      title: loggedMealTitle(meal.name),
       amount: portionMultiplier,
       calories: scaledCalories,
       proteins: scaledProtein,
@@ -636,6 +767,26 @@ class TransformationProvider with ChangeNotifier {
 
     final key = 'day_${dayNumber}_meal_${meal.id}';
     markMealLoggedToday(key);
+  }
+
+  /// Title a programme meal gets in the food log.
+  static String loggedMealTitle(String mealName) => 'Transformation $mealName';
+
+  /// Undoes [logMealToConsumptionTracker] for today: removes the meal from
+  /// today's food log and clears its tick.
+  Future<void> unlogMealToday({
+    required ConsumptionProvider consumption,
+    required TransformationMeal meal,
+    required int dayNumber,
+  }) async {
+    final title = loggedMealTitle(meal.name);
+    final logged = consumption.todaysMeals.where((m) => m.title == title).toList()
+      ..sort((a, b) => b.dateTime.compareTo(a.dateTime));
+    if (logged.isNotEmpty) {
+      await consumption.deleteMeal(logged.first.id);
+    }
+    _loggedMealKeysToday.remove('day_${dayNumber}_meal_${meal.id}');
+    notifyListeners();
   }
 
   /// Checks if a specific 1-based day has been completed
@@ -727,6 +878,7 @@ class TransformationProvider with ChangeNotifier {
       }
       _activeTransformation = updatedState;
       notifyListeners();
+      _refreshProgrammeRemindersSoon();
     } catch (e) {
       debugPrint('TransformationProvider: Error toggling day completion: $e');
       _error = e.toString();
@@ -766,6 +918,8 @@ class TransformationProvider with ChangeNotifier {
       }
       _activeTransformation = updatedState;
       notifyListeners();
+      // This week is logged: the reminder moves to next week.
+      _refreshProgrammeRemindersSoon();
     } catch (e) {
       debugPrint('TransformationProvider: Error saving weekly check-in: $e');
       _error = e.toString();

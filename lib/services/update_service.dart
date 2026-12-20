@@ -3,6 +3,7 @@ import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fitness_app/config/app_update_config.dart';
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:in_app_update/in_app_update.dart' as play;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -113,6 +114,9 @@ class UpdateService {
   bool? _customPlayStoreImmediateAllowed;
   bool? _customPlayStoreFlexibleAllowed;
   int? _customPlayStoreVersionCode;
+  int? _customPlayStoreUpdatePriority;
+  Future<({String version, String releaseNotes})?> Function()?
+      _customIosStoreLookup;
   RemoteUpdateConfig? _customRemoteConfig;
   Map<String, dynamic>? _customRawFirestoreData;
   bool _simulateFirestoreError = false;
@@ -213,6 +217,9 @@ class UpdateService {
     bool? playStoreImmediateAllowed,
     bool? playStoreFlexibleAllowed,
     int? playStoreVersionCode,
+    int? playStoreUpdatePriority,
+    Future<({String version, String releaseNotes})?> Function()?
+        iosStoreLookup,
     RemoteUpdateConfig? remoteConfig,
     Map<String, dynamic>? rawFirestoreData,
     bool simulateFirestoreError = false,
@@ -228,6 +235,8 @@ class UpdateService {
     _customPlayStoreImmediateAllowed = playStoreImmediateAllowed;
     _customPlayStoreFlexibleAllowed = playStoreFlexibleAllowed;
     _customPlayStoreVersionCode = playStoreVersionCode;
+    _customPlayStoreUpdatePriority = playStoreUpdatePriority;
+    _customIosStoreLookup = iosStoreLookup;
     _customRemoteConfig = remoteConfig;
     _customRawFirestoreData = rawFirestoreData;
     _simulateFirestoreError = simulateFirestoreError;
@@ -246,6 +255,8 @@ class UpdateService {
     _customPlayStoreImmediateAllowed = null;
     _customPlayStoreFlexibleAllowed = null;
     _customPlayStoreVersionCode = null;
+    _customPlayStoreUpdatePriority = null;
+    _customIosStoreLookup = null;
     _customRemoteConfig = null;
     _customRawFirestoreData = null;
     _simulateFirestoreError = false;
@@ -362,6 +373,32 @@ class UpdateService {
   }
 
   /// Safely resolves PackageInfo with instant fallback if platform channels are unavailable
+  Future<({String version, String releaseNotes})?> _fetchIosStoreInfo() async {
+    if (_customIosStoreLookup != null) {
+      return _customIosStoreLookup!();
+    }
+    try {
+      final uri = Uri.parse(
+        'https://itunes.apple.com/lookup?id=${AppUpdateConfig.iosAppId}',
+      );
+      final res = await http.get(uri).timeout(const Duration(seconds: 3));
+      if (res.statusCode != 200) return null;
+      final decoded = jsonDecode(res.body);
+      if (decoded is Map && decoded['results'] is List) {
+        final results = decoded['results'] as List;
+        if (results.isNotEmpty && results.first is Map) {
+          final first = results.first as Map;
+          final version = first['version']?.toString().trim() ?? '';
+          final notes = first['releaseNotes']?.toString().trim() ?? '';
+          if (version.isNotEmpty) {
+            return (version: version, releaseNotes: notes);
+          }
+        }
+      }
+    } catch (_) {}
+    return null;
+  }
+
   Future<PackageInfo> _getPackageInfoSafe() async {
     if (_customPackageInfo != null) return _customPackageInfo!;
 
@@ -473,6 +510,7 @@ class UpdateService {
       bool playStoreImmediateAllowed = _customPlayStoreImmediateAllowed ?? false;
       bool playStoreFlexibleAllowed = _customPlayStoreFlexibleAllowed ?? false;
       int? playStoreVersionCode = _customPlayStoreVersionCode;
+      int playStoreUpdatePriority = _customPlayStoreUpdatePriority ?? 0;
       // True when Google Play actually answered (a mocked answer counts).
       bool playCheckSucceeded = isAndroid && _customPlayStoreUpdateAvailable != null;
 
@@ -486,8 +524,9 @@ class UpdateService {
             playStoreImmediateAllowed = playInfo.immediateUpdateAllowed;
             playStoreFlexibleAllowed = playInfo.flexibleUpdateAllowed;
             playStoreVersionCode = playInfo.availableVersionCode;
+            playStoreUpdatePriority = playInfo.updatePriority;
             if (kDebugMode) {
-              debugPrint('Google Play In-App Update detected: versionCode=$playStoreVersionCode, immediate=$playStoreImmediateAllowed, flexible=$playStoreFlexibleAllowed');
+              debugPrint('Google Play In-App Update detected: versionCode=$playStoreVersionCode, priority=$playStoreUpdatePriority, immediate=$playStoreImmediateAllowed, flexible=$playStoreFlexibleAllowed');
             }
           }
         } catch (e) {
@@ -497,9 +536,22 @@ class UpdateService {
         }
       }
 
+      // 3b. On iOS, also query Apple's public iTunes Lookup API directly so
+      // App Store updates work without touching Firestore.
+      String effectiveLatestVersion = config.latestVersion;
+      String iosStoreNotes = '';
+      if (!kIsWeb && !isAndroid) {
+        final storeInfo = await _fetchIosStoreInfo();
+        if (storeInfo != null &&
+            compareVersions(storeInfo.version, effectiveLatestVersion) > 0) {
+          effectiveLatestVersion = storeInfo.version;
+          iosStoreNotes = storeInfo.releaseNotes;
+        }
+      }
+
       // 4. Evaluate Update Decision Logic
-      // - Older than latest: compareVersions(currentVersion, latestVersion) < 0
-      final int latestComparison = compareVersions(currentVersion, config.latestVersion);
+      // - Older than latest: compareVersions(currentVersion, effectiveLatestVersion) < 0
+      final int latestComparison = compareVersions(currentVersion, effectiveLatestVersion);
       final bool isOlderThanLatest = latestComparison < 0;
 
       // - Below min required version from Firestore:
@@ -518,32 +570,27 @@ class UpdateService {
 
       // Decision rules:
       // Mandatory update:
-      //   - force_update == true AND the installed version is older than latest_version.
-      //   - OR the installed version is below min_required_version (or local safeguard).
+      //   - Play Store updatePriority >= 4 (with immediateUpdateAllowed)
+      //   - OR force_update == true AND installed version < latest_version
+      //   - OR installed version is below min_required_version (or local safeguard).
       // Optional update:
-      //   - force_update == false AND older than latest_version AND satisfies min_required_version.
-      // No update:
-      //   - If installed version is equal to or newer than latest_version, do not show update dialog,
-      //     even if force_update == true.
+      //   - Play Store reports updateAvailable (even if only build number changed)
+      //   - OR installed version < latest_version (including iOS App Store lookup).
       final bool hasUpdate;
       final bool isForceUpdate;
 
       if (playCheckSucceeded && !playStoreHasUpdate) {
-        // Android + Play answered "no update for this device yet" (release in
-        // review, staged rollout not reached this user, ...). Never prompt or
-        // block: the user would open the store and find nothing to install,
-        // and a forced update would lock them out.
         hasUpdate = false;
         isForceUpdate = false;
       } else if (isBelowMinimumVersion) {
         hasUpdate = true;
         isForceUpdate = true;
       } else if (playCheckSucceeded && playStoreHasUpdate) {
-        // Play is the source of truth for "is there an update": offer it even
-        // if latest_version in Firestore wasn't bumped. Firestore only
-        // decides whether it is mandatory.
+        // Play is the source of truth on Android (works without Firebase!).
+        // Play Console updatePriority >= 4 triggers an Immediate update.
         hasUpdate = true;
-        isForceUpdate = config.forceUpdate && isOlderThanLatest;
+        isForceUpdate = (playStoreUpdatePriority >= 4 && playStoreImmediateAllowed) ||
+            (config.forceUpdate && isOlderThanLatest);
       } else if (isOlderThanLatest) {
         hasUpdate = true;
         isForceUpdate = config.forceUpdate;
@@ -555,21 +602,25 @@ class UpdateService {
       // 5. Determine platform store URL
       final String updateUrl;
       if (!kIsWeb && !isAndroid) {
-        updateUrl = config.updateUrlIos.isNotEmpty ? config.updateUrlIos : '';
+        updateUrl = config.updateUrlIos.isNotEmpty
+            ? config.updateUrlIos
+            : AppUpdateConfig.appStoreUrl;
       } else {
         updateUrl = config.updateUrlAndroid.isNotEmpty
             ? config.updateUrlAndroid
             : AppUpdateConfig.webPlayStoreUrl;
       }
 
-      final String releaseNotes = config.releaseNotes.isNotEmpty
-          ? config.releaseNotes
-          : (isForceUpdate
-              ? 'The installed version of Gym Buddy is no longer supported. Please update to the latest version on Google Play to continue.'
-              : 'A new version of Gym Buddy is available on Google Play with new workouts, features, and improvements.');
+      final String releaseNotes = iosStoreNotes.isNotEmpty
+          ? iosStoreNotes
+          : (config.releaseNotes.isNotEmpty
+              ? config.releaseNotes
+              : (isForceUpdate
+                  ? 'The installed version of Gym Buddy is no longer supported. Please update to the latest version on Google Play to continue.'
+                  : 'A new version of Gym Buddy is available on Google Play with new workouts, features, and improvements.'));
 
       if (kDebugMode) {
-        debugPrint('Update Check Result -> hasUpdate: $hasUpdate, isForceUpdate: $isForceUpdate (latest=${config.latestVersion}, min=${config.minRequiredVersion}, force=${config.forceUpdate}, playStoreHasUpdate=$playStoreHasUpdate)');
+        debugPrint('Update Check Result -> hasUpdate: $hasUpdate, isForceUpdate: $isForceUpdate (latest=$effectiveLatestVersion, min=${config.minRequiredVersion}, force=${config.forceUpdate}, playStoreHasUpdate=$playStoreHasUpdate, priority=$playStoreUpdatePriority)');
       }
 
       return AppUpdateInfo(
@@ -579,7 +630,7 @@ class UpdateService {
         releaseNotes: releaseNotes,
         currentVersion: currentVersion,
         currentBuildNumber: currentBuildNumber,
-        latestVersion: config.latestVersion,
+        latestVersion: effectiveLatestVersion,
         minimumRequiredVersion: config.minRequiredVersion,
         availableVersionCode: playStoreVersionCode,
         canUsePlayStoreImmediateUpdate: playStoreImmediateAllowed,

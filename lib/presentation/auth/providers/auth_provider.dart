@@ -435,8 +435,12 @@ class AuthProvider with ChangeNotifier {
     required String goal,
     required double bmi,
     required BuildContext context,
+    // The step-by-step setup shows its own "Building your plan" screen.
+    bool showOverlay = true,
   }) async {
-    LoadingOverlay.show(context, message: 'Saving your data...');
+    if (showOverlay) {
+      LoadingOverlay.show(context, message: 'Saving your data...');
+    }
     
     try {
       if (onAddUserDataForTesting != null) {
@@ -459,7 +463,7 @@ class AuthProvider with ChangeNotifier {
         if (uid != null && uid.isNotEmpty) {
           await setCachedOnboardingStatus(uid, true);
         }
-        if (context.mounted) {
+        if (showOverlay && context.mounted) {
           LoadingOverlay.hide(context);
         }
         completeUserData();
@@ -504,7 +508,7 @@ class AuthProvider with ChangeNotifier {
       await setCachedOnboardingStatus(uid, true);
 
       // Hide loading overlay before navigation
-      if (context.mounted) {
+      if (showOverlay && context.mounted) {
         LoadingOverlay.hide(context);
         // Wait a frame to ensure overlay is dismissed
         await Future.delayed(const Duration(milliseconds: 100));
@@ -512,7 +516,7 @@ class AuthProvider with ChangeNotifier {
       completeUserData();
       notifyListeners();
     } catch (e) {
-      if (context.mounted) {
+      if (showOverlay && context.mounted) {
         LoadingOverlay.hide(context);
       }
       rethrow;
@@ -543,7 +547,7 @@ class AuthProvider with ChangeNotifier {
       if (googleAuth.idToken == null) {
         throw FirebaseAuthException(
           code: 'null-id-token',
-          message: 'Google Sign-In failed to retrieve ID token.',
+          message: 'Google sign-in failed to retrieve ID token.',
         );
       }
 

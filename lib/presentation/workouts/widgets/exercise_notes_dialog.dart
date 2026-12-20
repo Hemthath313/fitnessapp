@@ -92,7 +92,7 @@ class _ExerciseNotesDialogState extends State<ExerciseNotesDialog> {
 
             // Workout details
             Text(
-              'Track Your Progress',
+              'Track your progress',
               style: TextStyle(
                 color: ColorManager.white70,
                 fontSize: 14.sp,

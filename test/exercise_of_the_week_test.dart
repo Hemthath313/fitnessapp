@@ -110,7 +110,7 @@ void main() {
       await _pump(tester, exercise: v);
 
       expect(find.text('V-Up'), findsOneWidget);
-      expect(find.text('FORM CUES'), findsOneWidget);
+      expect(find.text('Form cues'), findsOneWidget);
       expect(find.text(v.tips.first), findsOneWidget);
       expect(find.text('• ${v.mistakes.first}'), findsOneWidget);
       expect(find.text('Equipment: None'), findsOneWidget);

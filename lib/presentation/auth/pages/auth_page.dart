@@ -1,4 +1,4 @@
-import 'package:fitness_app/presentation/auth/pages/add_data_page.dart';
+import 'package:fitness_app/presentation/auth/pages/profile_setup_flow.dart';
 import 'package:fitness_app/presentation/auth/pages/login_or_register_page.dart';
 import 'package:fitness_app/presentation/auth/providers/auth_provider.dart';
 import 'package:fitness_app/presentation/email_verification/email_verify.dart';
@@ -25,9 +25,19 @@ class AuthPage extends StatelessWidget {
               user != null && hasAgeParameter == false && isEmailVerified;
 
           if (isRegisteredUser) {
+            // Just saved the details here (e.g. Google sign-up): keep the
+            // setup flow on screen until it opens "Your plan is ready".
+            if (ProfileSetupFlow.finishing) {
+              // Same settings as before, so Flutter keeps its state.
+              return ProfileSetupFlow(
+                embedded: true,
+                dryRun: ProfileSetupFlow.finishingDryRun,
+              );
+            }
             return const MainPage();
           } else if (isAddDataMode) {
-            return const AddDataPage();
+            // Google sign-up lands here (no email step), inside AuthPage.
+            return const ProfileSetupFlow(embedded: true);
           } else if (user != null && !isEmailVerified) {
             return const VerifyEmailScreen(); // Route to verify email
           } else {

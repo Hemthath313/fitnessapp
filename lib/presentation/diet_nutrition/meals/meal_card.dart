@@ -9,12 +9,16 @@ class MealCard extends StatelessWidget {
   final ValueChanged<bool> onToggleMeal;
   final VoidCallback onTap;
 
+  /// False on the meal plan guide: meals are ticked off on the Food screen.
+  final bool showTick;
+
   const MealCard({
     super.key,
     required this.meal,
     required this.index,
     required this.onToggleMeal,
     required this.onTap,
+    this.showTick = true,
   });
 
   IconData _iconFor(String name) {
@@ -104,6 +108,7 @@ class MealCard extends StatelessWidget {
                   ),
                 ),
                 // Round check toggle (44px tap target)
+                if (showTick)
                 Semantics(
                   button: true,
                   checked: done,
@@ -154,9 +159,9 @@ class MealCard extends StatelessWidget {
     final calories = (meal['calories'] as num).toDouble();
 
     if (protein > 25) {
-      return _badge('High Protein');
+      return _badge('High protein');
     } else if (calories < 300) {
-      return _badge('Low Cal');
+      return _badge('Low cal');
     }
     return const SizedBox.shrink();
   }

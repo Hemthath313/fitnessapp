@@ -71,7 +71,7 @@ class _TransformationStrengthProgressCardState
                         SizedBox(width: 8.w),
                         Expanded(
                           child: Text(
-                            'Strength Progress',
+                            'Strength progress',
                             style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 14.sp,
@@ -122,7 +122,7 @@ class _TransformationStrengthProgressCardState
                     SizedBox(width: 8.w),
                     Expanded(
                       child: _buildMetricBadge(
-                        label: 'PRs Set',
+                        label: 'Personal bests set',
                         value: '${summary.prsAchieved.length}',
                         icon: Icons.emoji_events_rounded,
                         color: ColorManager.premium,
@@ -131,7 +131,7 @@ class _TransformationStrengthProgressCardState
                     SizedBox(width: 8.w),
                     Expanded(
                       child: _buildMetricBadge(
-                        label: 'Est 1RM Gain',
+                        label: 'Estimated max gain',
                         value: '+${Units.fmt(summary.totalEstimated1RMGain, 1)} ${Units.label}',
                         icon: Icons.trending_up_rounded,
                         color: ColorManager.success,
@@ -176,7 +176,7 @@ class _TransformationStrengthProgressCardState
           Icon(Icons.fitness_center_rounded, size: 36.sp, color: ColorManager.textTertiary),
           SizedBox(height: 10.h),
           Text(
-            'No Strength Workouts Recorded Yet',
+            'No strength workouts recorded yet',
             style: TextStyle(
               color: ColorManager.textPrimary,
               fontSize: 13.sp,
@@ -185,7 +185,7 @@ class _TransformationStrengthProgressCardState
           ),
           SizedBox(height: 6.h),
           Text(
-            'Complete your scheduled resistance workouts to track working weights, estimated 1RM, and PR achievements!',
+            'Complete your scheduled resistance workouts to track working weights, estimated max, and PR achievements!',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: ColorManager.textSecondary,
@@ -292,7 +292,7 @@ class _TransformationStrengthProgressCardState
                     border: Border.all(color: _show1RM ? ColorManager.primary : ColorManager.divider),
                   ),
                   child: Text(
-                    _show1RM ? '1RM Trend' : 'Weight Trend',
+                    _show1RM ? 'Estimated max trend' : 'Weight trend',
                     style: TextStyle(
                       color: _show1RM ? ColorManager.primaryText : ColorManager.textSecondary,
                       fontSize: 12.sp,
@@ -391,7 +391,7 @@ class _TransformationStrengthProgressCardState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Exercise Strength Progression',
+          'Exercise strength progression',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 12.sp,
@@ -473,7 +473,7 @@ class _TransformationStrengthProgressCardState
             Icon(Icons.emoji_events_rounded, color: ColorManager.warningText, size: 16.sp),
             SizedBox(width: 6.w),
             Text(
-              'Personal Records Achieved (${summary.prsAchieved.length})',
+              'Personal records achieved (${summary.prsAchieved.length})',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 12.sp,

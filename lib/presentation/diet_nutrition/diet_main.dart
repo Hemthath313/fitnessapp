@@ -1,5 +1,4 @@
 import 'package:fitness_app/utils/units.dart';
-import 'package:fitness_app/presentation/diet_nutrition/meals_today_screen.dart';
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/app_font.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
@@ -113,10 +112,11 @@ class _DietMainState extends State<DietMain>
     String? currentPlanImage;
     VoidCallback? currentPlanAction;
     String currentPlanTitle = '';
+    String? currentPlanSubtitle;
 
     switch (goal) {
       case 'GAIN':
-        goalDescription = 'Bulking Phase';
+        goalDescription = 'Bulking';
         tips = [
           'High Protein: 2.0g per kg of body weight',
           'Caloric Surplus: Eat more than you burn',
@@ -124,11 +124,11 @@ class _DietMainState extends State<DietMain>
         ];
         goalIcon = Icons.fitness_center;
         currentPlanImage = ImageManager.bulkingDiet;
-        currentPlanTitle = 'Bulking Meal Plan';
+        currentPlanTitle = 'Bulking meal plan';
         currentPlanAction = () => context.push(Routes.bulkingDietRoute);
         break;
       case 'LOSE':
-        goalDescription = 'Cutting Phase';
+        goalDescription = 'Cutting';
         tips = [
           'Lean Protein: Preserve muscle while losing fat',
           'Caloric Deficit: Strategic meal timing',
@@ -136,11 +136,11 @@ class _DietMainState extends State<DietMain>
         ];
         goalIcon = Icons.local_fire_department;
         currentPlanImage = ImageManager.cuttingDiet;
-        currentPlanTitle = 'Cutting Meal Plan';
+        currentPlanTitle = 'Cutting meal plan';
         currentPlanAction = () => context.push(Routes.cuttingDietRoute);
         break;
       case 'MAINTAIN':
-        goalDescription = 'Maintenance Phase';
+        goalDescription = 'Maintenance';
         tips = [
           'Balanced Macros: Fuel your performance',
           'Energy Balance: Maintain current weight',
@@ -148,22 +148,20 @@ class _DietMainState extends State<DietMain>
         ];
         goalIcon = Icons.balance;
         currentPlanImage = ImageManager.maintainDiet;
-        currentPlanTitle = 'Maintenance Meal Plan';
+        currentPlanTitle = 'Maintenance meal plan';
         currentPlanAction = () => context.push(Routes.maintainDietRoute);
         break;
       default:
-        goalDescription = 'Set Your Goal';
+        goalDescription = 'Set your goal';
         tips = ['Set your fitness goal in profile to see plans'];
         goalIcon = Icons.warning;
     }
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
-        backgroundColor: ColorManager.background,
         title: Text(
-          'Nutrition Hub',
+          'Nutrition hub',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: AppText.appBarTitle,
@@ -193,7 +191,7 @@ class _DietMainState extends State<DietMain>
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Your Active Plan',
+                    'Your active plan',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: AppText.sectionTitle,
@@ -214,6 +212,7 @@ class _DietMainState extends State<DietMain>
                         currentPlanTitle,
                         currentPlanImage,
                         () => _handlePlanTap(currentPlanAction!),
+                        subtitle: currentPlanSubtitle,
                       ),
                     ),
                     if (!isPremium)
@@ -239,7 +238,7 @@ class _DietMainState extends State<DietMain>
                                   ),
                                   const SizedBox(height: 8),
                                   Text(
-                                    'Tap to Unlock',
+                                    'Tap to unlock',
                                     style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold),
                                   )
                                 ],
@@ -255,26 +254,21 @@ class _DietMainState extends State<DietMain>
                   child: Padding(
                     padding: const EdgeInsets.only(top: 40),
                     child: Text(
-                      'Please set your goal in the Profile tab to unlock your nutrition plan.',
+                      'Please set your goal in the profile tab to unlock your nutrition plan.',
                       textAlign: TextAlign.center,
                       style: TextStyle(color: ColorManager.textSecondary, fontSize: AppText.body),
                     ),
                   ),
                 ),
 
-              // Meal logging is Pro-only: free users do not see this card at all.
-              // Logging lives in one place, "Meals today".
-              if (isPremium) ...[
-                const SizedBox(height: 24),
-                const MealsTodayEntryCard(),
-              ],
+              // A guide only: food is logged in one place, Food › Meals today.
 
               const SizedBox(height: 32),
               _buildMacroCalculator(goal, Provider.of<HomeProvider>(context).userData['bmr']?.toDouble()),
 
               const SizedBox(height: 32),
               Text(
-                'Strategy Highlights',
+                'Strategy highlights',
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontSize: AppText.sectionTitle,
@@ -297,7 +291,7 @@ class _DietMainState extends State<DietMain>
               const SizedBox(height: 40),
              
               Text(
-                'Tools & Resources',
+                'Tools & resources',
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontSize: AppText.sectionTitle,
@@ -317,10 +311,8 @@ class _DietMainState extends State<DietMain>
                     borderRadius: BorderRadius.circular(AppRadius.tile),
                     border: Border.all(color: ColorManager.primary.withValues(alpha: 0.3)),
                     gradient: LinearGradient(
-                      colors: [
-                        ColorManager.surface,
-                        ColorManager.primary.withValues(alpha: 0.1),
-                      ],
+                      // Flat: no gradients.
+                      colors: [ColorManager.surface, ColorManager.surface],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -341,7 +333,7 @@ class _DietMainState extends State<DietMain>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Food Library',
+                              'Food library',
                               style: TextStyle(
                                 color: ColorManager.textPrimary,
                                 fontSize: AppText.cardTitle,
@@ -399,7 +391,7 @@ class _DietMainState extends State<DietMain>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Current Goal',
+                'Current goal',
                 style: TextStyle(color: Colors.white.withValues(alpha: 0.85), fontSize: AppText.secondary),
               ),
               Text(
@@ -517,7 +509,7 @@ class _DietMainState extends State<DietMain>
                       Icon(Icons.calculate_outlined, color: ColorManager.primaryText, size: 20),
                       const SizedBox(width: 8),
                       Text(
-                        'Macro & Calorie Estimator',
+                        'Macro & calorie estimator',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: AppText.body,
@@ -553,7 +545,7 @@ class _DietMainState extends State<DietMain>
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Adjust Weight:',
+                          'Adjust weight:',
                           style: TextStyle(color: ColorManager.textSecondary, fontSize: AppType.small.sp),
                         ),
                         Text(
@@ -588,7 +580,7 @@ class _DietMainState extends State<DietMain>
                     ),
                     
                     Text(
-                      'Activity Level:',
+                      'Activity level:',
                       style: TextStyle(color: ColorManager.textSecondary, fontSize: AppType.small.sp),
                     ),
                     const SizedBox(height: 8),
@@ -610,7 +602,7 @@ class _DietMainState extends State<DietMain>
                       child: Column(
                         children: [
                           Text(
-                            'Estimated Daily Caloric Needs',
+                            'Estimated daily calorie needs',
                             style: TextStyle(color: ColorManager.textSecondary, fontSize: AppText.secondary),
                           ),
                           const SizedBox(height: 4),
@@ -769,7 +761,7 @@ class _DietMainState extends State<DietMain>
 //         backgroundColor: ColorManager.black54,
 //         iconTheme: IconThemeData(color: ColorManager.textPrimary),
 //         // title: const Text(
-//         //   'Diet Plans',
+//         //   'Diet plans',
 //         //   style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold),
 //         // ),
 //         centerTitle: true,
@@ -778,7 +770,7 @@ class _DietMainState extends State<DietMain>
 //       backgroundColor: ColorManager.black54, // Dark grey background
 //       body: const Center(
 //         child: Text(
-//           'Coming Soon',
+//           'Coming soon',
 //           style: TextStyle(
 //             color: ColorManager.textPrimary,
 //             fontSize: 24,

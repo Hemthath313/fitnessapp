@@ -11,6 +11,9 @@ import 'package:fitness_app/presentation/home/providers/statistics_provider.dart
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/interstitial_ads/interstitial_ad_service.dart';
 import 'package:fitness_app/presentation/workout_tools/plate_calculator_sheet.dart';
+import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
+import 'package:fitness_app/model/workout_model.dart';
+import 'package:fitness_app/utils/workout_focus.dart';
 import 'package:fitness_app/services/progression_service.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
@@ -18,9 +21,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
+import 'package:go_router/go_router.dart';
+import 'package:fitness_app/utils/router/router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// One exercise that has been filled in and added to the workout being
-/// logged, waiting for "Save Workout".
+/// logged, waiting for "Save workout".
 class _DraftExercise {
   _DraftExercise({
     required this.name,
@@ -39,13 +45,60 @@ class _DraftExercise {
       sets.fold(0.0, (sum, s) => sum + s.weight * s.reps);
 }
 
+/// One exercise of a plan day being logged after the fact: pre-filled with
+/// the plan's sets and reps and the last weight; untick what you skipped.
+class _PlanRow {
+  _PlanRow({
+    required this.name,
+    required this.sets,
+    required String reps,
+    required String weight,
+  })  : reps = TextEditingController(text: reps),
+        weight = TextEditingController(text: weight);
+
+  final String name;
+  int sets;
+  final TextEditingController reps;
+  final TextEditingController weight;
+  bool include = true;
+
+  void dispose() {
+    reps.dispose();
+    weight.dispose();
+  }
+}
+
 class WorkoutLogScreen extends StatefulWidget {
-  const WorkoutLogScreen({super.key, this.initialDate});
+  const WorkoutLogScreen({super.key, this.initialDate, this.planDay});
 
   /// Pre-selected day (e.g. a day tapped in History). Defaults to today.
   final DateTime? initialDate;
 
+  /// A weekly-plan day to log ("Monday"), e.g. from "I already did this" on
+  /// a missed day. Its exercises are filled in; saving ticks that day off.
+  final String? planDay;
+
   static List<String> get suggestedExercises => ExerciseData.allExerciseNames;
+
+  /// "I already did this": opens the log for a plan [day] of the current
+  /// week, dated on that weekday (never in the future).
+  static Future<void> openForPlanDay(
+    BuildContext context,
+    String day, {
+    DateTime? now,
+  }) {
+    const days = [
+      'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+    ];
+    final today = now ?? DateTime.now();
+    final idx = days.indexOf(day);
+    var date = idx < 0
+        ? today
+        : DateTime(today.year, today.month, today.day)
+            .subtract(Duration(days: today.weekday - 1 - idx));
+    if (date.isAfter(today)) date = today;
+    return context.push(Routes.workoutLogRoute, extra: {'date': date, 'day': day});
+  }
 
   @override
   State<WorkoutLogScreen> createState() => _WorkoutLogScreenState();
@@ -104,19 +157,125 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   List<String> get _suggestedExercises => WorkoutLogScreen.suggestedExercises;
 
 
+  /// Popular lifts, by their real names (so videos and history link up).
   static const List<String> _popularQuickChips = [
     'Barbell Bench Press',
-    'Barbell Squat',
-    'Deadlift',
-    'Overhead Press',
-    'Barbell Row',
-    'Pull-Ups',
+    'Classic Barbell Squat',
+    'Barbell Straight Leg Deadlift',
+    'Military Press',
+    'Barbell Underhand Bent Over Row',
+    'Pull-ups Wide Back Grip',
   ];
+
+  /// Exercises from your recent workouts, shown before the popular ones.
+  List<String> _recentExercises = const [];
+
+  List<String> get _quickChips {
+    final seen = <String>{};
+    return [
+      for (final n in [..._recentExercises, ..._popularQuickChips])
+        if (seen.add(n.toLowerCase())) n,
+    ].take(8).toList();
+  }
+
+  Future<void> _loadRecentExercises() async {
+    try {
+      final sessions = await _logService.getSessionsFuture(limit: 10);
+      final names = <String>[];
+      for (final s in sessions) {
+        for (final e in s.exercises) {
+          final n = ExerciseData.findByName(e.exerciseName)?.name ?? e.exerciseName;
+          if (n.trim().isNotEmpty && !names.contains(n)) names.add(n);
+          if (names.length >= 5) break;
+        }
+        if (names.length >= 5) break;
+      }
+      if (mounted && names.isNotEmpty) setState(() => _recentExercises = names);
+    } catch (_) {}
+  }
+
+  /// Strength unless the exercise is in the cardio list.
+  static String _autoCategory(String name) =>
+      ExerciseData.categoryFor(name) == 'Cardio' ? 'Cardio' : 'Strength';
+
+  // ---- Logging a plan day after the fact ---------------------------------
+
+  static const List<String> _weekDays = [
+    'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+  ];
+
+  /// This week's plan days that aren't done yet (plus a preselected one).
+  List<String> _planDays = const [];
+  Map<String, List<WorkoutModel>> _planGroups = const {};
+
+  /// The plan day being logged; null = "Something else" (free form).
+  String? _planDay;
+  final List<_PlanRow> _planRows = [];
+  bool _planLoaded = false;
+  bool _showNotes = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_planLoaded) return;
+    _planLoaded = true;
+    try {
+      final wp = Provider.of<WorkoutProvider?>(context, listen: false);
+      if (wp == null) return;
+      final groups = wp.groupedSplitWorkouts;
+      if (groups.isEmpty) return;
+      final days = groups.keys
+          .where((d) => _weekDays.contains(d))
+          .where((d) => d == widget.planDay || !wp.isDayWorkoutCompletedThisWeek(d))
+          .toList()
+        ..sort((a, b) => _weekDays.indexOf(a).compareTo(_weekDays.indexOf(b)));
+      _planGroups = groups;
+      _planDays = days;
+      final pre = widget.planDay;
+      if (pre != null && groups.containsKey(pre)) _selectPlanDay(pre, notify: false);
+    } catch (_) {}
+  }
+
+  String _planDayLabel(String day) {
+    final names = (_planGroups[day] ?? const <WorkoutModel>[])
+        .map((w) => stripPlanDayPrefix(w.name))
+        .toList();
+    return '${day.substring(0, 3)} · ${workoutFocusLabel(names, day)}';
+  }
+
+  void _selectPlanDay(String? day, {bool notify = true}) {
+    for (final r in _planRows) {
+      r.dispose();
+    }
+    _planRows.clear();
+    if (day != null) {
+      for (final w in _planGroups[day] ?? const <WorkoutModel>[]) {
+        final name = stripPlanDayPrefix(w.name);
+        final reps = w.repNumber > 0 ? w.repNumber : 10;
+        final last = WorkoutLogService.getCachedLastLog(name);
+        final target = ProgressionService.calculateNextTarget(
+          exerciseName: name,
+          previousLog: last,
+          defaultTargetReps: reps,
+          category: day,
+        );
+        _planRows.add(_PlanRow(
+          name: name,
+          sets: w.setNumber > 0 ? w.setNumber : 3,
+          reps: '$reps',
+          weight: target.formattedWeight,
+        ));
+      }
+    }
+    _planDay = day;
+    if (notify) setState(() {});
+  }
 
   @override
   void initState() {
     super.initState();
     _attachWeightListener(0);
+    _loadRecentExercises();
   }
 
   void _attachWeightListener(int index) {
@@ -158,6 +317,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   Future<void> _selectExerciseAndSeedWeight(String rawName) async {
     final trimmed = rawName.trim();
     if (trimmed.isEmpty) return;
+    _category = _autoCategory(trimmed);
 
     final cachedLog = WorkoutLogService.getCachedLastLog(trimmed);
     _lastTimeText = _describeLastLog(cachedLog);
@@ -206,6 +366,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
 
   @override
   void dispose() {
+    for (final r in _planRows) {
+      r.dispose();
+    }
     _exerciseController.dispose();
     _notesController.dispose();
     for (var c in _weightControllers) {
@@ -273,7 +436,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
     if (finalSets.isEmpty) return null;
     return _DraftExercise(
       name: _exerciseController.text.trim(),
-      category: _category,
+      category: _autoCategory(_exerciseController.text.trim()),
       sets: finalSets,
       notes: _notesController.text.trim(),
     );
@@ -375,8 +538,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         await _logService.saveWorkoutSession(WorkoutSession(
           id: 'session_${when.millisecondsSinceEpoch}',
           userId: uid,
-          workoutName: 'Logged Workout',
-          dayName: 'Logged Workout',
+          workoutName: _titleFor([for (final e in strength) e.name]),
+          dayName: 'Logged workout',
           startedAt: when,
           completedAt: when,
           durationSeconds: 0,
@@ -401,40 +564,138 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
         e.saved = true;
       }
 
-      // Refresh streak and counts. Today uses the usual path. A past date
-      // must not credit today, so it reloads from the saved history instead.
-      try {
-        if (mounted) {
-          final stats = Provider.of<StatisticsProvider>(context, listen: false);
-          if (_isToday) {
-            await stats.updateStreak();
-          } else {
-            await stats.loadStreakData();
-          }
-        }
-      } catch (_) {}
-
-      if (mounted) {
-        bool isPremium = true;
-        try {
-          isPremium =
-              Provider.of<SubscriptionProvider?>(context, listen: false)
-                      ?.isPremium ??
-                  true;
-        } catch (_) {}
-        await InterstitialAdService.onWorkoutFinished(isPremium: isPremium);
-        if (!mounted) return;
-        Navigator.pop(context);
-        _toast(_isToday
-            ? 'Workout saved & streak updated!'
-            : 'Workout saved for $_dateLabel');
-        unawaited(
-            InterstitialAdService.showIfDueAfterWorkout(isPremium: isPremium));
-      }
+      await _afterSave(_isToday
+          ? 'Workout saved and streak updated'
+          : 'Workout saved for $_dateLabel');
     } catch (e) {
+      debugPrint('Saving logged workout failed: $e');
       if (mounted) {
         setState(() => _isSaving = false);
-        _toast('Error saving log: $e');
+        _toast("Couldn't save. Check your connection and try again.");
+      }
+    }
+  }
+
+  /// "Chest and back", "Chest, back and legs", "Full body" or "Workout".
+  static String _titleFor(List<String> exerciseNames) {
+    final groups = <String>[];
+    for (final n in exerciseNames) {
+      final g = ExerciseData.categoryFor(n);
+      if (g != null && !groups.contains(g)) groups.add(g);
+    }
+    if (groups.isEmpty) return 'Workout';
+    if (groups.length >= 4) return 'Full body';
+    if (groups.length == 1) return '${groups.first} workout';
+    final lower = [groups.first, ...groups.skip(1).map((g) => g.toLowerCase())];
+    return lower.length == 2
+        ? '${lower[0]} and ${lower[1]}'
+        : '${lower.sublist(0, lower.length - 1).join(', ')} and ${lower.last}';
+  }
+
+  DateTime get _when {
+    final now = DateTime.now();
+    return _isToday
+        ? now
+        : DateTime(_date.year, _date.month, _date.day, now.hour, now.minute);
+  }
+
+  /// Streak, counts and the after-workout ad, then close with [message].
+  Future<void> _afterSave(String message) async {
+    // Refresh streak and counts. Today uses the usual path. A past date
+    // must not credit today, so it reloads from the saved history instead.
+    try {
+      if (mounted) {
+        final stats = Provider.of<StatisticsProvider>(context, listen: false);
+        if (_isToday) {
+          await stats.updateStreak();
+        } else {
+          await stats.loadStreakData();
+        }
+      }
+    } catch (_) {}
+
+    if (!mounted) return;
+    bool isPremium = true;
+    try {
+      isPremium =
+          Provider.of<SubscriptionProvider?>(context, listen: false)?.isPremium ??
+              true;
+    } catch (_) {}
+    await InterstitialAdService.onWorkoutFinished(isPremium: isPremium);
+    if (!mounted) return;
+    Navigator.pop(context);
+    _toast(message);
+    unawaited(InterstitialAdService.showIfDueAfterWorkout(isPremium: isPremium));
+  }
+
+  /// Saves the ticked plan exercises as that day's workout and ticks the
+  /// day off everywhere (Today, Train, Missed tags).
+  Future<void> _savePlanDay() async {
+    if (_isSaving) return;
+    final day = _planDay;
+    if (day == null) return;
+    final rows = _planRows.where((r) => r.include).toList();
+    if (rows.isEmpty) {
+      _toast('Tick at least one exercise you did');
+      return;
+    }
+    final exercises = <SessionExercise>[];
+    for (var i = 0; i < rows.length; i++) {
+      final r = rows[i];
+      final reps = int.tryParse(r.reps.text.trim()) ?? 0;
+      if (reps <= 0) {
+        _toast('Add the reps for ${r.name}');
+        return;
+      }
+      final kg = Units.parseToKg(r.weight.text) ?? 0.0;
+      exercises.add(SessionExercise(
+        exerciseName: r.name,
+        order: i,
+        sets: [
+          for (var s = 0; s < r.sets; s++)
+            WorkoutSet(weight: kg, reps: reps, isCompleted: true),
+        ],
+        isCompleted: true,
+      ));
+    }
+
+    setState(() => _isSaving = true);
+    try {
+      final when = _when;
+      String uid = '';
+      try {
+        uid = FirebaseAuth.instance.currentUser?.uid ?? '';
+      } catch (_) {}
+      await _logService.saveWorkoutSession(WorkoutSession(
+        id: 'session_${when.millisecondsSinceEpoch}',
+        userId: uid,
+        workoutName: '$day Routine',
+        dayName: day,
+        startedAt: when,
+        completedAt: when,
+        durationSeconds: 0,
+        status: rows.length == _planRows.length ? 'completed' : 'partial',
+        totalVolume: exercises.fold<double>(0, (sum, e) => sum + e.totalVolume),
+        exercises: exercises,
+      ));
+
+      // Tick the day off.
+      try {
+        if (mounted) {
+          Provider.of<WorkoutProvider?>(context, listen: false)
+              ?.markWorkoutDayCompleted(day, completedAt: when);
+        }
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool(
+            'completed_routine_${day}_${DateFormat('yyyy-MM-dd').format(when)}', true);
+      } catch (_) {}
+
+      await _afterSave('$day workout saved');
+    } catch (e) {
+      debugPrint('Saving plan day failed: $e');
+      if (mounted) {
+        setState(() => _isSaving = false);
+        _toast("Couldn't save. Check your connection and try again.");
       }
     }
   }
@@ -442,10 +703,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text('Log past workout', style: TextStyle(color: ColorManager.textPrimary)),
-        backgroundColor: ColorManager.background,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),
       body: SingleChildScrollView(
@@ -490,6 +749,48 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 ),
               ),
             ),
+            if (_planDays.isNotEmpty) ...[
+              SizedBox(height: 16.h),
+              Text(
+                'Which workout was it?',
+                style: TextStyle(
+                  color: ColorManager.textSecondary,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Wrap(
+                key: const Key('log_plan_day_picker'),
+                spacing: 8.w,
+                runSpacing: 8.h,
+                children: [
+                  for (final day in _planDays)
+                    _choice(
+                      key: Key('log_plan_day_${day.toLowerCase()}'),
+                      label: _planDayLabel(day),
+                      selected: _planDay == day,
+                      onTap: () => _selectPlanDay(day),
+                    ),
+                  _choice(
+                    key: const Key('log_plan_day_other'),
+                    label: 'Something else',
+                    selected: _planDay == null,
+                    onTap: () => _selectPlanDay(null),
+                  ),
+                ],
+              ),
+            ],
+            if (_planDay != null) ...[
+              SizedBox(height: 16.h),
+              Text(
+                'Untick anything you skipped and fix any numbers that were different.',
+                style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
+              ),
+              SizedBox(height: 8.h),
+              for (var i = 0; i < _planRows.length; i++) _buildPlanRow(i),
+            ],
+            if (_planDay == null) ...[
             if (_added.isNotEmpty) ...[
               SizedBox(height: 12.h),
               Container(
@@ -586,14 +887,14 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                   focusNode: focusNode,
                   style: TextStyle(color: ColorManager.textPrimary),
                   decoration: InputDecoration(
-                    labelText: 'Exercise Name',
+                    labelText: 'Exercise name',
                     hintText: 'e.g. Barbell Bench Press...',
                     hintStyle: TextStyle(color: ColorManager.textTertiary, fontSize: 13.sp),
                     labelStyle: TextStyle(color: ColorManager.textSecondary),
                     prefixIcon: Icon(Icons.fitness_center_rounded, color: ColorManager.primaryText),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
-                      borderSide: const BorderSide(color: ColorManager.primary, width: 2),
+                      borderSide: BorderSide(color: ColorManager.primary, width: 2),
                     ),
                     enabledBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(12.r),
@@ -670,7 +971,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(
-                children: _popularQuickChips.map((chip) {
+                children: _quickChips.map((chip) {
                   return Padding(
                     padding: EdgeInsets.only(right: 8.w),
                     child: ActionChip(
@@ -692,24 +993,9 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             ),
             SizedBox(height: 20.h),
             Row(
-              children: [
-                Text('Category: ', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
-                SizedBox(width: 12.w),
-                DropdownButton<String>(
-                  value: _category,
-                  dropdownColor: ColorManager.surface,
-                  style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold, fontSize: 16.sp),
-                  items: ['Strength', 'Cardio', 'Mobility', 'Other']
-                      .map((c) => DropdownMenuItem(value: c, child: Text(c)))
-                      .toList(),
-                  onChanged: (val) => setState(() => _category = val!),
-                ),
-              ],
-            ),
-            Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('Sets', style: TextStyle(color: ColorManager.textPrimary, fontSize: 18.sp, fontWeight: FontWeight.bold)),
+                Text('Sets', style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp, fontWeight: FontWeight.w700)),
                 TextButton.icon(
                   onPressed: () {
                     final firstWeight = double.tryParse(_weightControllers.first.text) ?? 60.0;
@@ -732,7 +1018,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                     );
                   },
                   icon: Icon(Icons.fitness_center_rounded, size: 16, color: ColorManager.primaryText),
-                  label: Text('Plate Math', style: TextStyle(color: ColorManager.primaryText, fontSize: 13.sp, fontWeight: FontWeight.bold)),
+                  label: Text('Plate math', style: TextStyle(color: ColorManager.primaryText, fontSize: 13.sp, fontWeight: FontWeight.bold)),
                 ),
               ],
             ),
@@ -753,7 +1039,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                         _buildTableHeaderCell('Set'),
                         _buildTableHeaderCell('Weight (${Units.label})'),
                         _buildTableHeaderCell('Reps'),
-                        _buildTableHeaderCell('Action'),
+                        _buildTableHeaderCell(''),
                       ],
                     ),
                     const Divider(),
@@ -851,7 +1137,7 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                     TextButton.icon(
                       onPressed: _addSet,
                       icon: Icon(Icons.add, color: ColorManager.primaryText),
-                      label: Text('Add Set', style: TextStyle(color: ColorManager.primaryText, fontWeight: FontWeight.bold)),
+                      label: Text('Add set', style: TextStyle(color: ColorManager.primaryText, fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -859,7 +1145,8 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
             ),
             
             SizedBox(height: 20.h),
-            TextField(
+            if (_showNotes || _notesController.text.isNotEmpty)
+              TextField(
               controller: _notesController,
               maxLines: 3,
               style: TextStyle(color: ColorManager.textPrimary),
@@ -870,10 +1157,24 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12.r), borderSide: BorderSide(color: ColorManager.divider)),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12.r),
-                  borderSide: const BorderSide(color: ColorManager.primary, width: 2),
+                  borderSide: BorderSide(color: ColorManager.primary, width: 2),
                 ),
               ),
             ),
+            if (!_showNotes && _notesController.text.isEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('log_add_note_button'),
+                  onPressed: () => setState(() => _showNotes = true),
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  icon: Icon(Icons.notes_rounded, size: 16.sp, color: ColorManager.textSecondary),
+                  label: Text(
+                    'Add a note',
+                    style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
+                  ),
+                ),
+              ),
             SizedBox(height: 16.h),
             SizedBox(
               width: double.infinity,
@@ -896,43 +1197,188 @@ class _WorkoutLogScreenState extends State<WorkoutLogScreen> {
                 ),
               ),
             ),
+            ],
             SizedBox(height: 14.h),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
                 key: const Key('log_save_button'),
-                onPressed: _isSaving ? null : _saveLog,
+                onPressed: _isSaving
+                    ? null
+                    : (_planDay != null ? _savePlanDay : _saveLog),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: ColorManager.primary,
                   foregroundColor: ColorManager.onMint,
                   disabledBackgroundColor: ColorManager.primary.withValues(alpha: 0.6),
-                  padding: EdgeInsets.symmetric(vertical: 15.h),
+                  padding: EdgeInsets.symmetric(vertical: 14.h),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
-                  elevation: 4,
+                  elevation: 0,
                 ),
                 child: _isSaving
                     ? SizedBox(
                         height: 20.h,
                         width: 20.h,
-                        child: const CircularProgressIndicator(
+                        child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: ColorManager.onMint,
                         ),
                       )
                     : Text(
                         () {
+                          if (_planDay != null) return 'Save $_planDay workout';
                           final total = _added.length +
                               (_exerciseController.text.trim().isNotEmpty ? 1 : 0);
                           return total > 1
-                              ? 'Save Workout ($total exercises)'
-                              : 'Save Workout';
+                              ? 'Save workout ($total exercises)'
+                              : 'Save workout';
                         }(),
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16.sp),
+                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14.sp),
                       ),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _choice({
+    required Key key,
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return ChoiceChip(
+      key: key,
+      label: Text(label),
+      selected: selected,
+      onSelected: _isSaving ? null : (_) => onTap(),
+      showCheckmark: false,
+      selectedColor: ColorManager.primarySoft,
+      backgroundColor: ColorManager.surface,
+      side: BorderSide(color: selected ? ColorManager.primary : ColorManager.divider),
+      labelStyle: TextStyle(
+        color: selected ? ColorManager.primaryText : ColorManager.textSecondary,
+        fontSize: 13.sp,
+        fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  /// One plan exercise: tick, name, then weight × reps and a sets stepper.
+  Widget _buildPlanRow(int i) {
+    final r = _planRows[i];
+    final on = r.include;
+    InputDecoration box() => InputDecoration(
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+          filled: true,
+          fillColor: ColorManager.surfaceDark,
+          border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8.r), borderSide: BorderSide.none),
+        );
+    final fieldStyle = TextStyle(
+      color: ColorManager.textPrimary,
+      fontSize: 14.sp,
+      fontWeight: FontWeight.w700,
+    );
+    final small = TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp);
+    return Container(
+      key: Key('log_plan_row_$i'),
+      margin: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.fromLTRB(4.w, 6.h, 12.w, 10.h),
+      decoration: BoxDecoration(
+        color: ColorManager.surface,
+        borderRadius: BorderRadius.circular(AppRadius.tile.r),
+        border: Border.all(color: ColorManager.divider),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Checkbox(
+                key: Key('log_plan_include_$i'),
+                value: on,
+                onChanged: _isSaving ? null : (v) => setState(() => r.include = v ?? true),
+                activeColor: ColorManager.success,
+                visualDensity: VisualDensity.compact,
+              ),
+              Expanded(
+                child: Text(
+                  r.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: on ? ColorManager.textPrimary : ColorManager.textTertiary,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    decoration: on ? null : TextDecoration.lineThrough,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (on)
+            Padding(
+              padding: EdgeInsets.only(left: 12.w),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 64.w,
+                    child: TextField(
+                      key: Key('log_plan_weight_$i'),
+                      controller: r.weight,
+                      textAlign: TextAlign.center,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      style: fieldStyle,
+                      decoration: box(),
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text(Units.label, style: small),
+                  SizedBox(width: 8.w),
+                  Text('×', style: small),
+                  SizedBox(width: 8.w),
+                  SizedBox(
+                    width: 52.w,
+                    child: TextField(
+                      key: Key('log_plan_reps_$i'),
+                      controller: r.reps,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      style: fieldStyle,
+                      decoration: box(),
+                    ),
+                  ),
+                  SizedBox(width: 4.w),
+                  Text('reps', style: small),
+                  const Spacer(),
+                  IconButton(
+                    key: Key('log_plan_sets_minus_$i'),
+                    tooltip: 'One set less',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: r.sets > 1 ? () => setState(() => r.sets--) : null,
+                    icon: Icon(Icons.remove_rounded, size: 18.sp, color: ColorManager.textSecondary),
+                  ),
+                  Text('${r.sets} ${r.sets == 1 ? 'set' : 'sets'}',
+                      key: Key('log_plan_sets_$i'),
+                      style: TextStyle(
+                        color: ColorManager.textPrimary,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      )),
+                  IconButton(
+                    key: Key('log_plan_sets_plus_$i'),
+                    tooltip: 'One set more',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: r.sets < 10 ? () => setState(() => r.sets++) : null,
+                    icon: Icon(Icons.add_rounded, size: 18.sp, color: ColorManager.primaryText),
+                  ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

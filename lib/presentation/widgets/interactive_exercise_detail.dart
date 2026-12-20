@@ -579,7 +579,7 @@ class _InteractiveExerciseDetailWidgetState
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ColorManager.surface,
-        title: Text('Delete Log?', style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold)),
+        title: Text('Delete log?', style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold)),
         content: Text(
           'Are you sure you want to delete this workout log? This will remove these sets from your history and charts.',
           style: TextStyle(color: ColorManager.textSecondary),
@@ -641,7 +641,7 @@ class _InteractiveExerciseDetailWidgetState
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Copied ${log.sets.length} sets to "Log Set" tab!', style: const TextStyle(color: Colors.white)),
+        content: Text('Copied ${log.sets.length} sets to "Log set" tab!', style: const TextStyle(color: Colors.white)),
         backgroundColor: ColorManager.successDark,
         duration: const Duration(seconds: 2),
       ),
@@ -749,7 +749,7 @@ class _InteractiveExerciseDetailWidgetState
 
         // How to Perform steps
         Text(
-          'How to Perform',
+          'How to perform',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 18.sp,
@@ -1196,7 +1196,7 @@ class _InteractiveExerciseDetailWidgetState
         ),
         SizedBox(height: 8.h),
         Text(
-          'Starts a workout with a rest timer. Sets are saved to History when you finish.',
+          'Starts a workout with a rest timer. Sets are saved to history when you finish.',
           textAlign: TextAlign.center,
           style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
         ),
@@ -1230,7 +1230,7 @@ class _InteractiveExerciseDetailWidgetState
       children: [
         // Progress Chart
         Text(
-          'Progression (Max Weight)',
+          'Progression (max weight)',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 16.sp,
@@ -1252,7 +1252,7 @@ class _InteractiveExerciseDetailWidgetState
 
         // Past Log Items
         Text(
-          'Workout Logs History',
+          'Workout logs history',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 16.sp,
@@ -1555,7 +1555,7 @@ class _InteractiveExerciseDetailWidgetState
                 child: Row(
                   children: [
                     _buildTabButton(0, 'Instructions'),
-                    _buildTabButton(1, 'Log Set'),
+                    _buildTabButton(1, 'Log set'),
                     _buildTabButton(2, 'History'),
                   ],
                 ),
@@ -1607,7 +1607,7 @@ class _InteractiveExerciseDetailWidgetState
                                   borderRadius: BorderRadius.circular(10.r),
                                 ),
                                 child: Text(
-                                  'Video Guide',
+                                  'Video guide',
                                   style: TextStyle(color: Colors.white, fontSize: 12.sp),
                                 ),
                               ),

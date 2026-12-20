@@ -178,17 +178,15 @@ class _TransformationOnboardingScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Personalize Your Challenge',
+          'Personalize your challenge',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: AppText.appBarTitle,
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         centerTitle: true,
         leading: IconButton(tooltip: 'Back', 
@@ -301,7 +299,7 @@ class _TransformationOnboardingScreenState
             Icon(Icons.verified_user_rounded, color: ColorManager.primaryText, size: 20.sp),
             SizedBox(width: 8.w),
             Text(
-              'Profile & Metrics',
+              'Profile & metrics',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 16.sp,
@@ -374,7 +372,7 @@ class _TransformationOnboardingScreenState
 
         // Target Weight
         _buildInputField(
-          label: 'Target Weight (Goal for ${_plan.durationDays} Days)',
+          label: 'Target weight (goal for ${_plan.durationDays} days)',
           controller: _targetWeightController,
           suffix: Units.label,
         ),
@@ -405,7 +403,7 @@ class _TransformationOnboardingScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Workout Environment',
+          'Workout environment',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 4.h),
@@ -434,7 +432,7 @@ class _TransformationOnboardingScreenState
             SizedBox(width: 12.w),
             Expanded(
               child: _buildLocationCard(
-                title: 'Home Workout',
+                title: 'Home workout',
                 icon: Icons.home_rounded,
                 selected: _workoutLocation == 'home',
                 onTap: () {
@@ -452,7 +450,7 @@ class _TransformationOnboardingScreenState
 
         // Workout Experience Level
         Text(
-          'Workout Experience',
+          'Workout experience',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 6.h),
@@ -474,7 +472,7 @@ class _TransformationOnboardingScreenState
 
         // Available Equipment
         Text(
-          'Available Equipment',
+          'Available equipment',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 6.h),
@@ -498,7 +496,7 @@ class _TransformationOnboardingScreenState
 
         // Workout Days / Week
         Text(
-          'Available Training Days per Week: $_daysPerWeek Days',
+          'Available training days per week: $_daysPerWeek days',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
         ),
         Slider(
@@ -513,7 +511,7 @@ class _TransformationOnboardingScreenState
 
         // Preferred Workout Duration
         Text(
-          'Target Workout Duration',
+          'Target workout duration',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 6.h),
@@ -547,7 +545,7 @@ class _TransformationOnboardingScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Nutrition & Preferences',
+          'Nutrition & preferences',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 4.h),
@@ -559,7 +557,7 @@ class _TransformationOnboardingScreenState
 
         // Dietary Preference
         Text(
-          'Dietary Type',
+          'Dietary type',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 6.h),
@@ -607,7 +605,7 @@ class _TransformationOnboardingScreenState
 
         // Physical Limitations / Injuries
         Text(
-          'Injuries or Joint Restrictions',
+          'Injuries or joint restrictions',
           style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
         ),
         SizedBox(height: 4.h),
@@ -669,7 +667,7 @@ class _TransformationOnboardingScreenState
                     ),
                   ),
                   Text(
-                    '${_plan.durationDays} Days • ${_plan.phases.length} Progressive Phases',
+                    '${_plan.durationDays} days • ${_plan.phases.length} progressive phases',
                     style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
                   ),
                 ],
@@ -696,7 +694,7 @@ class _TransformationOnboardingScreenState
                 children: [
                   Expanded(
                     child: Text(
-                      'CALIBRATED NUTRITION TARGET',
+                      'Calibrated nutrition target',
                       style: TextStyle(
                         color: ColorManager.primaryText,
                         fontSize: 11.sp,
@@ -707,7 +705,7 @@ class _TransformationOnboardingScreenState
                   ),
                   SizedBox(width: 6.w),
                   Text(
-                    '${_calculatedTDEE.toStringAsFixed(0)} kcal TDEE',
+                    '${_calculatedTDEE.toStringAsFixed(0)} kcal a day',
                     style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                   ),
                 ],
@@ -721,7 +719,7 @@ class _TransformationOnboardingScreenState
                     _calculatedTargetCalories.toStringAsFixed(0),
                     style: TextStyle(
                       color: ColorManager.textPrimary,
-                      fontSize: 24.sp,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -750,7 +748,7 @@ class _TransformationOnboardingScreenState
               ),
               SizedBox(height: 10.h),
               Text(
-                'Note: Calorie and macro values are scientifically estimated baselines. Individual metabolism and rate of progress vary.',
+                'Note: calorie and macro values are scientifically estimated baselines. Individual metabolism and rate of progress vary.',
                 style: TextStyle(
                   color: ColorManager.textTertiary,
                   fontSize: 12.sp,
@@ -773,7 +771,7 @@ class _TransformationOnboardingScreenState
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Personalized Training Setup',
+                'Personalized training setup',
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontSize: 12.sp,
@@ -858,7 +856,7 @@ class _TransformationOnboardingScreenState
             contentPadding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r), borderSide: BorderSide(color: ColorManager.divider)),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r), borderSide: BorderSide(color: ColorManager.divider)),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r), borderSide: const BorderSide(color: ColorManager.primary)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10.r), borderSide: BorderSide(color: ColorManager.primary)),
           ),
         ),
       ],
@@ -965,7 +963,7 @@ class _TransformationOnboardingScreenState
                 elevation: 0,
               ),
               child: Text(
-                isLastStep ? 'Launch Programme Roadmap' : 'Continue',
+                isLastStep ? 'Start programme' : 'Continue',
                 style: TextStyle(color: ColorManager.onMint, fontSize: 14.sp, fontWeight: FontWeight.bold),
               ),
             ),

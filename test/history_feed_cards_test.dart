@@ -63,11 +63,12 @@ Future<void> _pumpCard(WidgetTester tester, Widget child) async {
 
 void main() {
   group('groupLabel', () {
-    test('this week, last week, then months', () {
-      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 9), _now), 'This week');
-      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 8), _now), 'Last week');
-      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 2), _now), 'Last week');
-      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 1), _now), 'November');
+    test('past 7 days day-by-day, then months', () {
+      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 9), _now), 'Today');
+      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 8), _now), 'Yesterday');
+      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 4), _now), 'Wed, Nov 4');
+      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 2), _now), 'Earlier this month');
+      expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 11, 1), _now), 'Earlier this month');
       expect(WorkoutLogHistoryPage.groupLabel(DateTime(2026, 9, 20), _now), 'September');
       expect(WorkoutLogHistoryPage.groupLabel(DateTime(2025, 12, 31), _now), 'December 2025');
     });
@@ -90,9 +91,9 @@ void main() {
           .map((i) => i.header ?? (i.session != null ? 's:${i.session!.id}' : 'l:${i.log!.exerciseName}'))
           .toList();
       expect(shape, [
-        'This week',
+        'Today',
         's:new',
-        'Last week',
+        'Wed, Nov 4',
         'l:Barbell Curl',
         'October',
         's:old',

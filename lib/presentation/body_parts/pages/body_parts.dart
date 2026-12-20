@@ -100,9 +100,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
     final bool isSearching = _searchQuery.trim().isNotEmpty;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         leading: IconButton(tooltip: 'Back', 
@@ -122,7 +120,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Body Focus',
+                      'Body focus',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: AppText.pageTitle,
@@ -278,7 +276,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                                                   color: ColorManager.primary,
                                                   shape: BoxShape.circle,
                                                 ),
-                                                child: const Icon(
+                                                child: Icon(
                                                   Icons.arrow_forward_ios_rounded,
                                                   color: ColorManager.onMint,
                                                   size: 10,
@@ -388,7 +386,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                         child: Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: ColorManager.primary,
                             shape: BoxShape.circle,
                           ),
@@ -494,7 +492,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Filter Exercises',
+                            'Filter exercises',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -620,7 +618,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
                           elevation: 0,
                         ),
                         child:  Text(
-                          'Apply Filters',
+                          'Apply filters',
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
@@ -672,7 +670,7 @@ class _BodyPartsScreenState extends State<BodyPartsScreen> {
             onPressed: _resetFilters,
             icon: Icon(Icons.refresh_rounded, color: ColorManager.primaryText, size: 18),
             label: Text(
-              'Reset Filters',
+              'Reset filters',
               style: TextStyle(
                 color: ColorManager.primaryText,
                 fontWeight: FontWeight.bold,

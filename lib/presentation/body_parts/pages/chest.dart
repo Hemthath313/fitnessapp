@@ -9,8 +9,8 @@ class ChestExercisesPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BodyPartExercisesPage(
-      title: 'Chest Workouts',
-      tagline: 'Build a Powerful Chest',
+      title: 'Chest workouts',
+      tagline: 'Build a powerful chest',
       exercises: ExerciseData.chest,
       category: 'Chest',
       headerColors: [ColorManager.surface, ColorManager.background, ColorManager.surface],

@@ -325,9 +325,9 @@ void main() {
 
       expect(overflowErrors, isEmpty,
           reason: 'No RenderFlex overflow on 360dp AI Generator card');
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('3–6 Day Custom Splits'), findsOneWidget);
-      expect(find.text('Build Your Workout Routine'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('3–6 day custom splits'), findsOneWidget);
+      expect(find.text('Build your workout routine'), findsOneWidget);
 
       await _captureRepaintBoundary(tester, key, 'phase2_ai_generator_360dp.png');
     });
@@ -348,8 +348,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(overflowErrors, isEmpty);
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('3–6 Day Custom Splits'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('3–6 day custom splits'), findsOneWidget);
 
       await _captureRepaintBoundary(tester, key, 'phase2_ai_generator_390dp.png');
     });
@@ -370,8 +370,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(overflowErrors, isEmpty);
-      expect(find.text('PLAN BUILDER'), findsOneWidget);
-      expect(find.text('3–6 Day Custom Splits'), findsOneWidget);
+      expect(find.text('Plan builder'), findsOneWidget);
+      expect(find.text('3–6 day custom splits'), findsOneWidget);
 
       await _captureRepaintBoundary(tester, key, 'phase2_ai_generator_430dp.png');
     });
@@ -396,7 +396,7 @@ void main() {
 
       expect(overflowErrors, isEmpty,
           reason: 'No RenderFlex overflow on 360dp Calorie tracker');
-      expect(find.text('Daily Calorie Tracker'), findsOneWidget);
+      expect(find.text('Daily calorie tracker'), findsOneWidget);
       expect(find.text('2250 kcal'), findsOneWidget);
       expect(find.text('1450 kcal'), findsOneWidget);
       expect(find.text('800 kcal'), findsOneWidget);
@@ -420,7 +420,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(overflowErrors, isEmpty);
-      expect(find.text('Daily Calorie Tracker'), findsOneWidget);
+      expect(find.text('Daily calorie tracker'), findsOneWidget);
 
       await _captureRepaintBoundary(tester, key, 'phase2_calorie_tracker_390dp.png');
     });
@@ -441,7 +441,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(overflowErrors, isEmpty);
-      expect(find.text('Daily Calorie Tracker'), findsOneWidget);
+      expect(find.text('Daily calorie tracker'), findsOneWidget);
 
       await _captureRepaintBoundary(tester, key, 'phase2_calorie_tracker_430dp.png');
     });
@@ -623,9 +623,9 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(overflowErrors, isEmpty);
-      expect(find.text('Not Set'), findsOneWidget);
+      expect(find.text('Not set'), findsOneWidget);
       expect(find.text('--'), findsOneWidget);
-      expect(find.text('Set daily calorie target in Profile'), findsOneWidget);
+      expect(find.text('Set daily calorie target in profile'), findsOneWidget);
     });
 
     testWidgets('13. Comprehensive verification: No RenderFlex overflow across entire Dashboard Column',

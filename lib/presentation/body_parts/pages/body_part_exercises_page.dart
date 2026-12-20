@@ -23,10 +23,10 @@ class BodyPartExercisesPage extends StatefulWidget {
     this.headerColors,
   });
 
-  /// App bar title, e.g. "Chest Workouts".
+  /// App bar title, e.g. "Chest workouts".
   final String title;
 
-  /// Headline above the search box, e.g. "Build a Powerful Chest".
+  /// Headline above the search box, e.g. "Build a powerful chest".
   final String tagline;
 
   /// The catalog for this body part.
@@ -81,14 +81,12 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
     final filteredExercises = _filteredExercises;
     return ExerciseBrowseExit(
       child: Scaffold(
-      backgroundColor: ColorManager.background,
       bottomNavigationBar: const ExerciseBrowseBanner(),
       body: CustomScrollView(
         slivers: [
           // Plain app bar: one title, no decoration.
           SliverAppBar(
             pinned: true,
-            backgroundColor: ColorManager.background,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             centerTitle: false,
@@ -236,7 +234,7 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
                         child: Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: ColorManager.primary,
                             shape: BoxShape.circle,
                           ),
@@ -331,7 +329,7 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
                       children: [
                         Expanded(
                           child: Text(
-                            'Filter Exercises',
+                            'Filter exercises',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
@@ -471,7 +469,7 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
                           elevation: 0,
                         ),
                         child:  Text(
-                          'Apply Filters',
+                          'Apply filters',
                           style: TextStyle(
                             fontSize: 14.sp,
                             fontWeight: FontWeight.bold,
@@ -523,7 +521,7 @@ class _BodyPartExercisesPageState extends State<BodyPartExercisesPage> {
             onPressed: _resetFilters,
             icon: Icon(Icons.refresh_rounded, color: ColorManager.primaryText, size: 18),
             label: Text(
-              'Reset Filters',
+              'Reset filters',
               style: TextStyle(
                 color: ColorManager.primaryText,
                 fontWeight: FontWeight.bold,

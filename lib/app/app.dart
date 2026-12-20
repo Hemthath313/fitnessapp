@@ -106,35 +106,34 @@ class _MyAppState extends State<MyApp> {
         iconTheme: const IconThemeData(color: ColorManager.lightTextPrimary),
         titleTextStyle: TextStyle(
           color: ColorManager.lightTextPrimary,
-          fontSize: 20.sp,
+          fontSize: 18.sp,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.5,
         ),
       ),
 
-      // Card Theme (crisp block-based borders across all screens)
+      // Card Theme (soft borderless minimalist surface)
       cardTheme: CardThemeData(
         color: ColorManager.lightSurface,
-        elevation: 0,
-        shadowColor: const Color(0x140F172A),
+        elevation: 1,
+        shadowColor: const Color(0x14141518),
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: ColorManager.lightDivider, width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
 
-      // Elevated Button Theme (>= 48dp touch target)
+      // Elevated Button Theme (>= 48dp touch target): Brand Blue with white text
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: ColorManager.primary,
-          foregroundColor: ColorManager.onMint,
+          backgroundColor: ColorManager.brand,
+          foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.button),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           textStyle: TextStyle(
             fontSize: 16.sp,
@@ -228,9 +227,9 @@ class _MyAppState extends State<MyApp> {
       // Chip Theme
       chipTheme: ChipThemeData(
         backgroundColor: ColorManager.lightSurfaceDark,
-        selectedColor: ColorManager.primary,
+        selectedColor: ColorManager.brand,
         labelStyle: TextStyle(color: ColorManager.lightTextPrimary),
-        secondaryLabelStyle: TextStyle(color: ColorManager.onMint),
+        secondaryLabelStyle: TextStyle(color: Colors.white),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
@@ -246,7 +245,7 @@ class _MyAppState extends State<MyApp> {
         ),
         titleTextStyle: TextStyle(
           color: ColorManager.lightTextPrimary,
-          fontSize: 20.sp,
+          fontSize: 18.sp,
           fontWeight: FontWeight.bold,
         ),
         contentTextStyle: TextStyle(
@@ -276,14 +275,14 @@ class _MyAppState extends State<MyApp> {
 
       // Progress Indicator Theme
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: ColorManager.primary,
+        color: ColorManager.brand,
         linearTrackColor: ColorManager.lightSurfaceDark,
       ),
 
       // Floating Action Button Theme
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: ColorManager.primary,
-        foregroundColor: ColorManager.onMint,
+        backgroundColor: ColorManager.brand,
+        foregroundColor: Colors.white,
         elevation: 4,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -302,11 +301,11 @@ class _MyAppState extends State<MyApp> {
         ColorManager.darkTextSecondary,
       ),
       colorScheme: AppTheme.darkColorScheme,
-      scaffoldBackgroundColor: ColorManager.darkBackground,
+      scaffoldBackgroundColor: Colors.transparent,
 
       // AppBar Theme
       appBarTheme: AppBarTheme(
-        backgroundColor: ColorManager.darkBackground,
+        backgroundColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
@@ -314,34 +313,33 @@ class _MyAppState extends State<MyApp> {
         iconTheme: const IconThemeData(color: ColorManager.darkTextPrimary),
         titleTextStyle: TextStyle(
           color: ColorManager.darkTextPrimary,
-          fontSize: 20.sp,
+          fontSize: 18.sp,
           fontWeight: FontWeight.bold,
           letterSpacing: 0.3,
         ),
       ),
 
-      // Card Theme (crisp block-based slate borders in Dark Mode)
+      // Card Theme (borderless matte graphite surface in Dark Mode)
       cardTheme: CardThemeData(
         color: ColorManager.darkSurface,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.card),
-          side: const BorderSide(color: ColorManager.darkDivider, width: 1),
         ),
         margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       ),
 
-      // Elevated Button Theme (>= 48dp touch target)
+      // Elevated Button Theme (>= 48dp touch target): Brand Blue with white text
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: ColorManager.primary,
-          foregroundColor: ColorManager.onMint,
+          backgroundColor: ColorManager.brand,
+          foregroundColor: Colors.white,
           elevation: 0,
           minimumSize: const Size(48, 48),
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.button),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
           textStyle: TextStyle(
             fontSize: 16.sp,
@@ -435,9 +433,9 @@ class _MyAppState extends State<MyApp> {
       // Chip Theme
       chipTheme: ChipThemeData(
         backgroundColor: ColorManager.darkSurface,
-        selectedColor: ColorManager.primary,
+        selectedColor: ColorManager.brand,
         labelStyle: TextStyle(color: ColorManager.darkTextPrimary),
-        secondaryLabelStyle: TextStyle(color: ColorManager.onMint),
+        secondaryLabelStyle: TextStyle(color: Colors.white),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(8),
@@ -453,7 +451,7 @@ class _MyAppState extends State<MyApp> {
         ),
         titleTextStyle: TextStyle(
           color: ColorManager.darkTextPrimary,
-          fontSize: 20.sp,
+          fontSize: 18.sp,
           fontWeight: FontWeight.bold,
         ),
         contentTextStyle: TextStyle(
@@ -483,14 +481,14 @@ class _MyAppState extends State<MyApp> {
 
       // Progress Indicator Theme
       progressIndicatorTheme: const ProgressIndicatorThemeData(
-        color: ColorManager.primary,
-        linearTrackColor: ColorManager.darkSurface,
+        color: ColorManager.brand,
+        linearTrackColor: ColorManager.darkDivider,
       ),
 
       // Floating Action Button Theme
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        backgroundColor: ColorManager.primary,
-        foregroundColor: ColorManager.onMint,
+        backgroundColor: ColorManager.brand,
+        foregroundColor: Colors.white,
         elevation: 4,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -570,11 +568,36 @@ class _MyAppState extends State<MyApp> {
                     themeMode: themeProvider.themeMode,
                     routerConfig: router,
                     builder: (context, child) {
-                      return MediaQuery(
-                        data: MediaQuery.of(context).copyWith(
-                          textScaler: const TextScaler.linear(1.0), // Clamps system text scale factor to standard size
+                      // Status bar icons follow the theme on every screen.
+                      // Screens without an app bar (the tabs) used to keep
+                      // the splash screen's white icons, which vanished on
+                      // the light page. Screens with their own app bar or a
+                      // dark photo header still set their own.
+                      final dark = themeProvider.isDarkMode;
+                      return AnnotatedRegion<SystemUiOverlayStyle>(
+                        value: SystemUiOverlayStyle(
+                          statusBarColor: Colors.transparent,
+                          statusBarIconBrightness:
+                              dark ? Brightness.light : Brightness.dark,
+                          statusBarBrightness:
+                              dark ? Brightness.dark : Brightness.light,
+                          systemNavigationBarColor: dark
+                              ? ColorManager.darkSurface
+                              : ColorManager.lightBackground,
+                          systemNavigationBarIconBrightness:
+                              dark ? Brightness.light : Brightness.dark,
                         ),
-                        child: child!,
+                        child: MediaQuery(
+                          data: MediaQuery.of(context).copyWith(
+                            textScaler: const TextScaler.linear(1.0), // Clamps system text scale factor to standard size
+                          ),
+                          child: DecoratedBox(
+                            decoration: ColorManager.appBackgroundDecoration(
+                              isDark: dark,
+                            ),
+                            child: child!,
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -586,12 +609,12 @@ class _MyAppState extends State<MyApp> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const CircularProgressIndicator(
-                              color: ColorManager.primary,
+                              color: ColorManager.brand,
                               strokeWidth: 5,
                             ),
                             const SizedBox(height: 24),
                             Text(
-                              'Applying Theme...',
+                              'Applying theme...',
                               style: TextStyle(
                                 color: Colors.white,
                                 fontSize: 18.sp,

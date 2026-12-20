@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Brand charcoal (#121314) so the hand-off to the Flutter splash has no white flash. -->
+<!-- Brand navy (#0A0E15) so the hand-off to the Flutter splash has no white flash. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/launch_background" />
 </layer-list>

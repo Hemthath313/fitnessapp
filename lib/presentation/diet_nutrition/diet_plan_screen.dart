@@ -2,7 +2,6 @@ import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'dart:convert';
 import 'package:fitness_app/presentation/diet_nutrition/widgets/pro_feature_gate.dart';
-import 'package:fitness_app/presentation/diet_nutrition/widgets/custom_meal_dialog.dart';
 import 'package:fitness_app/presentation/diet_nutrition/nutrition_targets.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -12,9 +11,11 @@ import 'package:fitness_app/presentation/diet_nutrition/meals/meal_details.dart'
 import 'package:fitness_app/presentation/diet_nutrition/summary_card.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
+import 'package:fitness_app/utils/router/router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 /// What differs between the Bulking, Cutting and Maintain plans. Everything
@@ -29,15 +30,15 @@ class DietPlanConfig {
   final String assetFile;
 
   static const bulking = DietPlanConfig(
-    title: 'Bulking Meal Plan',
+    title: 'Bulking meal plan',
     assetFile: 'bulkingdiet.json',
   );
   static const cutting = DietPlanConfig(
-    title: 'Cutting Meal Plan',
+    title: 'Cutting meal plan',
     assetFile: 'cuttingdiet.json',
   );
   static const maintain = DietPlanConfig(
-    title: 'Maintenance Meal Plan',
+    title: 'Maintenance meal plan',
     assetFile: 'maintaindiet.json',
   );
 }
@@ -277,8 +278,7 @@ class _DietPlanScreenState extends State<DietPlanScreen>
   }
 
   /// Today's totals: plan meals ticked off here PLUS food logged by hand,
-  /// the same total Home and "Meals today" show. (Only the plan part is
-  /// saved in the day's meal record, so nothing is counted twice.)
+  /// the same total Home and "Meals today" show.
   Widget _buildSummaryCard() {
     ConsumptionProvider? consumption;
     try {
@@ -288,8 +288,10 @@ class _DietPlanScreenState extends State<DietPlanScreen>
     }
     final loggedKcal = consumption?.manualCaloriesToday.round() ?? 0;
     final kcal = consumedCalories + loggedKcal;
-    final protein = consumedProtein + (consumption?.manualProteinToday.round() ?? 0);
-    final carbs = consumedCarbs + (consumption?.manualCarbsToday.round() ?? 0);
+    final protein =
+        consumedProtein + (consumption?.manualProteinToday.round() ?? 0);
+    final carbs =
+        consumedCarbs + (consumption?.manualCarbsToday.round() ?? 0);
     final fats = consumedFats + (consumption?.manualFatsToday.round() ?? 0);
     int left(int goal, int used) => goal - used < 0 ? 0 : goal - used;
 
@@ -313,12 +315,49 @@ class _DietPlanScreenState extends State<DietPlanScreen>
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Includes $loggedKcal kcal you logged in Meals today.',
+              'Includes $loggedKcal kcal logged in Food today.',
               key: const Key('diet_plan_logged_note'),
               style: TextStyle(color: ColorManager.textSecondary, fontSize: 12),
             ),
           ),
       ],
+    );
+  }
+
+  /// One line pointing to the unified Food screen for water & other foods.
+  Widget _buildLogHereNote() {
+    return Material(
+      color: ColorManager.primary.withValues(alpha: 0.10),
+      borderRadius: BorderRadius.circular(AppRadius.tile),
+      child: InkWell(
+        key: const Key('diet_plan_log_on_food'),
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        onTap: () => context.push(Routes.foodRoute),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: Row(
+            children: [
+              Icon(
+                Icons.check_circle_outline_rounded,
+                size: 18,
+                color: ColorManager.primaryText,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Tick meals here or log other food in Food',
+                  style: TextStyle(
+                      color: ColorManager.textPrimary,
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600),
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  size: 18, color: ColorManager.primaryText),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -336,6 +375,7 @@ class _DietPlanScreenState extends State<DietPlanScreen>
           return MealCard(
             meal: meals[index],
             index: index,
+            showTick: true,
             onToggleMeal: (value) => _toggleMeal(index, value),
             onTap: () => _showMealDetails(index),
           );
@@ -346,7 +386,8 @@ class _DietPlanScreenState extends State<DietPlanScreen>
 
   Widget _buildAddCustomMealButton() {
     return GestureDetector(
-      onTap: _showAddCustomMealDialog,
+      key: const Key('diet_plan_add_food_button'),
+      onTap: () => context.push(Routes.newMealRoute),
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 6),
         padding: const EdgeInsets.all(16),
@@ -358,7 +399,7 @@ class _DietPlanScreenState extends State<DietPlanScreen>
         ),
         child: Center(
           child: Text(
-            '+ Add Custom Meal',
+            '+ Add food or custom meal',
             style: TextStyle(
               color: ColorManager.primaryText,
               fontWeight: FontWeight.bold,
@@ -367,32 +408,6 @@ class _DietPlanScreenState extends State<DietPlanScreen>
         ),
       ),
     );
-  }
-
-  Future<void> _showAddCustomMealDialog() async {
-    final input = await showCustomMealDialog(context);
-    if (input == null || !mounted) return;
-    _addCustomMeal(input);
-  }
-
-  void _addCustomMeal(CustomMealInput input) {
-    final newMeal = {
-      'name': input.name,
-      'calories': input.calories,
-      'protein': input.protein,
-      'carbs': input.carbs,
-      'fats': input.fats,
-      'foods': [],
-      'isCompleted': false,
-      'isCustom': true,
-      'image': 'assets/images/chana_salad.jpeg', // placeholder for custom meals
-    };
-
-    setState(() {
-      meals.add(newMeal);
-    });
-
-    _updateRemainingMacros(); // Save to Firestore immediately
   }
 
   void _deleteCustomMeal(int index) {
@@ -517,10 +532,8 @@ class _DietPlanScreenState extends State<DietPlanScreen>
   Widget build(BuildContext context) {
     return ProFeatureGate(
       child: Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
           iconTheme: IconThemeData(color: ColorManager.textPrimary),
-          backgroundColor: ColorManager.background,
           elevation: 0,
           scrolledUnderElevation: 0,
           centerTitle: true,
@@ -540,7 +553,9 @@ class _DietPlanScreenState extends State<DietPlanScreen>
                 child: Column(
                   children: [
                     _buildSummaryCard(),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
+                    _buildLogHereNote(),
+                    const SizedBox(height: 12),
                     Expanded(child: _buildMealList()),
                   ],
                 ),

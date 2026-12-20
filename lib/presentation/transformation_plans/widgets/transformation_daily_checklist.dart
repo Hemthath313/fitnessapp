@@ -40,10 +40,8 @@ class TransformationDailyChecklist extends StatelessWidget {
           consumptionProvider: consumptionProvider,
         );
 
-        final blueprint = transformationProvider.activeBlueprint;
-        final primaryColor = blueprint != null
-            ? Color(int.parse(blueprint.gradientColorHex.replaceFirst('0x', ''), radix: 16))
-            : ColorManager.primary;
+        // One action colour for every programme (the app's blue).
+        final Color primaryColor = ColorManager.primary;
 
         if (compact) {
           return _buildCompactDashboardSummary(
@@ -91,7 +89,7 @@ class TransformationDailyChecklist extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  'Today\'s Accountability',
+                  'Today\'s accountability',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -110,7 +108,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
-                  log.hasEnoughData ? '${log.dailyAdherenceScore.round()}% Adherence' : 'In Progress',
+                  log.hasEnoughData ? '${log.dailyAdherenceScore.round()}% Adherence' : 'In progress',
                   style: TextStyle(
                     color: log.hasEnoughData ? primaryColor : ColorManager.textSecondary,
                     fontSize: 12.sp,
@@ -129,7 +127,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                 child: _buildCompactItem(
                   label: 'Workout',
                   value: log.isRestDay
-                      ? 'Rest Day'
+                      ? 'Rest day'
                       : (log.workoutStatus == AccountabilityStatus.completed ? 'Done' : 'Pending'),
                   isComplete: log.isRestDay || log.workoutStatus == AccountabilityStatus.completed,
                   color: primaryColor,
@@ -264,7 +262,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                         SizedBox(width: 8.w),
                         Expanded(
                           child: Text(
-                            'Daily Accountability Checklist',
+                            'Daily accountability checklist',
                             style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 14.sp,
@@ -430,7 +428,7 @@ class TransformationDailyChecklist extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  isRest ? 'Rest & Recovery Day' : 'Daily Workout Session',
+                  isRest ? 'Rest and recovery day' : 'Daily workout',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -461,7 +459,7 @@ class TransformationDailyChecklist extends StatelessWidget {
               borderRadius: BorderRadius.circular(6.r),
             ),
             child: Text(
-              isRest ? 'Rest Day' : (isDone ? 'Completed' : 'Pending'),
+              isRest ? 'Rest day' : (isDone ? 'Completed' : 'Pending'),
               style: TextStyle(
                 color: isRest
                     ? ColorManager.infoText
@@ -516,7 +514,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Calorie Target',
+                            'Calorie target',
                             style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 13.sp,
@@ -568,7 +566,7 @@ class TransformationDailyChecklist extends StatelessWidget {
               ),
               InkWell(
                 key: const Key('checklist_view_meals_button'),
-                onTap: () => context.push(Routes.transformationNutritionRoute),
+                onTap: () => context.push(Routes.foodRoute),
                 child: Text(
                   'View meals',
                   style: TextStyle(
@@ -624,7 +622,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Protein Target',
+                            'Protein target',
                             style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 13.sp,
@@ -721,7 +719,7 @@ class TransformationDailyChecklist extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            'Water Hydration Goal',
+                            'Water hydration goal',
                             style: TextStyle(
                               color: ColorManager.textPrimary,
                               fontSize: 13.sp,
@@ -829,7 +827,7 @@ class TransformationDailyChecklist extends StatelessWidget {
     IconData levelIcon = Icons.hotel_rounded;
 
     if (level == 'good') {
-      levelTitle = 'Well Rested & Energetic';
+      levelTitle = 'Well rested and energetic';
       levelColor = ColorManager.success;
       levelIcon = Icons.bolt_rounded;
     } else if (level == 'moderate') {
@@ -867,7 +865,7 @@ class TransformationDailyChecklist extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Daily Recovery & Sleep',
+                  'Daily recovery & sleep',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,

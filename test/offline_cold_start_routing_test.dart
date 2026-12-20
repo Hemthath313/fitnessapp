@@ -647,7 +647,7 @@ void main() {
       expect(find.text('Verification failed. Tap Retry to try again.'), findsOneWidget);
       expect(find.byKey(const Key('splash_offline_retry_button')), findsOneWidget);
 
-      // Now backend becomes healthy, user taps "Retry Now"
+      // Now backend becomes healthy, user taps "Retry now"
       firestoreShouldSucceed = true;
       await tester.tap(find.byKey(const Key('splash_offline_retry_button')));
       await tester.pump();

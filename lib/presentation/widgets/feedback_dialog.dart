@@ -114,7 +114,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 20.h),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
+                  gradient: LinearGradient(
                     colors: [ColorManager.gradientStart, ColorManager.gradientEnd],
                   ),
                   borderRadius: BorderRadius.only(
@@ -204,7 +204,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(RadiusManager.r15),
-                          borderSide: const BorderSide(color: ColorManager.primary, width: 1.5),
+                          borderSide: BorderSide(color: ColorManager.primary, width: 1.5),
                         ),
                       ),
                     ),
@@ -243,7 +243,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                         Expanded(
                           child: Container(
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
+                              gradient: LinearGradient(
                                 colors: [ColorManager.gradientStart, ColorManager.gradientEnd],
                               ),
                               borderRadius: BorderRadius.circular(RadiusManager.r15),
@@ -260,7 +260,7 @@ class _FeedbackDialogState extends State<FeedbackDialog> {
                                         ? SizedBox(
                                             width: 16.w,
                                             height: 16.w,
-                                            child: const CircularProgressIndicator(
+                                            child: CircularProgressIndicator(
                                               strokeWidth: 2,
                                               color: ColorManager.onMint,
                                             ),

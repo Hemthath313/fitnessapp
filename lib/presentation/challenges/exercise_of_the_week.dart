@@ -54,11 +54,9 @@ class _ExerciseOfTheWeekScreenState extends State<ExerciseOfTheWeekScreen> {
     final daysLeft = ChallengeData.daysUntilNextFeatured(today);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        title: Text('Exercise of the Week',
+        title: Text('Exercise of the week',
             style: TextStyle(color: ColorManager.textPrimary)),
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),
@@ -230,7 +228,7 @@ class _ExerciseOfTheWeekScreenState extends State<ExerciseOfTheWeekScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'FORM CUES',
+          'Form cues',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: AppType.title,
@@ -262,7 +260,7 @@ class _ExerciseOfTheWeekScreenState extends State<ExerciseOfTheWeekScreen> {
               Icon(Icons.warning_amber_rounded, color: accent, size: 20.sp),
               SizedBox(width: 8.w),
               Text(
-                'COMMON MISTAKES',
+                'Common mistakes',
                 style: TextStyle(
                   color: accent,
                   fontSize: AppType.bodyLarge,

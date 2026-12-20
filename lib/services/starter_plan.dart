@@ -33,7 +33,7 @@ Future<bool> activateFreeStarterPlan(
     messenger.showSnackBar(
       SnackBar(
         content: const Text(
-          '3-Day Starter Routine activated! Ready for your workout.',
+          '3-day starter routine activated! Ready for your workout.',
           style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
         ),
         backgroundColor: ColorManager.successDark,

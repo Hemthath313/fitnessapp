@@ -668,6 +668,22 @@ class ExerciseData {
       ],
     ),
     Exercise(
+      name: 'Dumbbell Romanian Deadlift',
+      videoPath: 'assets/videos/legs/legs_dumbbell_romanian_deadlift.mp4',
+      description:
+          'A hip hinge with dumbbells that builds the hamstrings, glutes and lower back. The home version of the barbell Romanian deadlift.',
+      target: 'Hamstrings, Glutes, Lower Back',
+      equipment: 'Dumbbells',
+      difficulty: 'Beginner',
+      setsReps: '3 sets × 8-12 reps',
+      instructions: [
+        'Stand tall with a dumbbell in each hand in front of your thighs, knees slightly bent.',
+        'Push your hips back and lower the dumbbells along your legs, keeping your back flat.',
+        'Stop when you feel a stretch in your hamstrings, around mid-shin.',
+        'Squeeze your glutes and push your hips forward to stand back up.',
+      ],
+    ),
+    Exercise(
       name: 'Dumbbell Single Leg Squat',
       videoPath: 'assets/videos/legs/legs_dumbell_single_leg_squat.mp4',
       description:
@@ -2526,8 +2542,8 @@ class ExerciseData {
     'romanian deadlift': 'Barbell Straight Leg Deadlift',
     'rdl': 'Barbell Straight Leg Deadlift',
     'trap bar deadlift': 'Barbell Straight Leg Deadlift',
-    'dumbbell romanian deadlift': 'Barbell Straight Leg Deadlift',
-    'dumbbell rdl': 'Barbell Straight Leg Deadlift',
+    'dumbbell rdl': 'Dumbbell Romanian Deadlift',
+    'db rdl': 'Dumbbell Romanian Deadlift',
     'straight leg deadlift': 'Barbell Straight Leg Deadlift',
     'stiff leg deadlift': 'Barbell Straight Leg Deadlift',
     'one-arm dumbbell row': 'Dumbbell Bent Over Row',

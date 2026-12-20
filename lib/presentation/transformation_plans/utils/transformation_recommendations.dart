@@ -40,9 +40,9 @@ class TransformationRecommendations {
     if (completionRatio >= 0.85 && totalCompleted >= 7) {
       insights.add(
         const TransformationInsight(
-          title: 'Optimal Training Consistency',
+          title: 'Optimal training consistency',
           message:
-              'You have completed 85%+ of your scheduled sessions. To continue progressive overload, aim to add 2–5% load to your compound movements this week while maintaining strict form.',
+              'You have completed 85%+ of your scheduled sessions. To continue weight progression, aim to add 2–5% load to your compound movements this week while maintaining strict form.',
           type: 'progression',
           iconEmoji: '🔥',
         ),
@@ -50,7 +50,7 @@ class TransformationRecommendations {
     } else if (completionRatio < 0.60 && expectedDaysSoFar >= 7) {
       insights.add(
         const TransformationInsight(
-          title: 'Schedule Sustainability',
+          title: 'Schedule sustainability',
           message:
               'You have missed several scheduled workout days. Do not stress or rush to double up workouts; focus on completing at least 3 priority sessions each week for sustained progress.',
           type: 'consistency',
@@ -76,7 +76,7 @@ class TransformationRecommendations {
           // Weight dropping too fast (> 1.2 kg / week)
           insights.add(
             TransformationInsight(
-              title: 'Rapid Weight Drop Detected',
+              title: 'Rapid weight drop detected',
               message:
                   'Your weight is decreasing at over ${Units.weightText(1.2)} per week. To prevent muscle loss and metabolic fatigue, consider adding 150–200 kcal of complex carbohydrates or healthy fats to your daily targets.',
               type: 'nutrition',
@@ -87,9 +87,9 @@ class TransformationRecommendations {
           // Plateau in weight loss
           insights.add(
             const TransformationInsight(
-              title: 'Weight Plateau Observation',
+              title: 'Weight plateau observation',
               message:
-                  'Weight has remained flat over the last several weeks. Verify that portion sizes and cooking oils are accurately logged in Meals today, and ensure your daily step goal is met.',
+                  'Weight has remained flat over the last several weeks. Verify that portion sizes and cooking oils are accurately logged in meals today, and ensure your daily step goal is met.',
               type: 'nutrition',
               iconEmoji: '⚖️',
             ),
@@ -99,7 +99,7 @@ class TransformationRecommendations {
         if (avgWeeklyChange > 0.6) {
           insights.add(
             TransformationInsight(
-              title: 'Surplus Calorie Pace',
+              title: 'Surplus calorie pace',
               message:
                   'You are gaining weight faster than ${Units.weightText(0.6)} per week. Consider moderating your surplus slightly to minimize fat accumulation while maximizing lean muscle synthesis.',
               type: 'nutrition',
@@ -116,9 +116,9 @@ class TransformationRecommendations {
       if (latestCheckIn.fatigueLevel == 'High / Fatigued') {
         insights.add(
           const TransformationInsight(
-            title: 'Recovery & Fatigue Alert',
+            title: 'Recovery & fatigue alert',
             message:
-                'You reported elevated fatigue in your latest check-in. Prioritize 7–8 hours of quality sleep, increase daily water intake, and consider taking an active rest day before your next heavy session.',
+                'You reported elevated fatigue in your latest check-in. prioritize 7–8 hours of quality sleep, increase daily water intake, and consider taking an active rest day before your next heavy session.',
             type: 'recovery',
             iconEmoji: '💤',
           ),
@@ -130,7 +130,7 @@ class TransformationRecommendations {
     if (insights.isEmpty) {
       insights.add(
         const TransformationInsight(
-          title: 'Steady Progression',
+          title: 'Steady progression',
           message:
               'Stay consistent with your daily calorie target and workout plan. Small daily achievements build extraordinary long-term transformations.',
           type: 'progression',

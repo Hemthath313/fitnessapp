@@ -1,14 +1,16 @@
 import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
-import 'package:fitness_app/presentation/home/widgets/gradient_hero_card.dart';
 import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
+import 'package:fitness_app/services/home_widget_sync.dart';
 import 'package:fitness_app/services/notification_service.dart';
-import 'package:fitness_app/utils/managers/card_size_manager.dart';
+import 'package:fitness_app/utils/managers/app_font.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
+import 'package:fitness_app/utils/workout_focus.dart';
+import 'package:fitness_app/presentation/workout_logs/workout_log_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
@@ -16,7 +18,9 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:fitness_app/presentation/home/widgets/routine_no_plan_card.dart';
-import 'package:fitness_app/presentation/home/widgets/routine_toolkit_cards.dart';
+import 'package:fitness_app/presentation/home/widgets/routine_toolkit_cards.dart'
+    show showOneRepMaxDialog;
+import 'package:fitness_app/presentation/workout_tools/plate_calculator_sheet.dart';
 import 'package:fitness_app/presentation/home/widgets/transformation_hero_card.dart';
 
 class HomeAiRoutineCard extends StatefulWidget {
@@ -27,8 +31,8 @@ class HomeAiRoutineCard extends StatefulWidget {
 }
 
 class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
-  final PageController _pageController = PageController(viewportFraction: 0.92);
-  int _currentPageIndex = 0;
+  /// Day picked from the day dots; null = today (or the next training day).
+  String? _selectedDay;
   Set<String> _localCompletedRoutineDaysToday = <String>{};
 
   static const List<String> _weekDays = [
@@ -45,12 +49,6 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
   void initState() {
     super.initState();
     _checkLocalCompletion();
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
   }
 
   Future<void> _checkLocalCompletion() async {
@@ -152,6 +150,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
         await statsProvider.resetWeeklyTarget();
       }
       _localCompletedRoutineDaysToday = <String>{};
+      _selectedDay = null;
       try {
         await NotificationService().cancelWorkoutDayReminders();
         await NotificationService().cancelRestDayReminders();
@@ -170,6 +169,23 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
         if (transformationProvider != null &&
             transformationProvider.hasActiveTransformation) {
           return TransformationHeroCard(transformationProvider: transformationProvider);
+        }
+
+        // Still finding out whether a programme is running (first load
+        // after app start): a quiet placeholder instead of the weekly-plan
+        // or "no plan" card, which would flash and then be replaced.
+        if (transformationProvider != null && !transformationProvider.isReady) {
+          return Padding(
+            key: const Key('home_hero_loading'),
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Container(
+              height: 240.h,
+              decoration: BoxDecoration(
+                color: ColorManager.surface,
+                borderRadius: BorderRadius.circular(AppRadius.hero.r),
+              ),
+            ),
+          );
         }
 
         // Priority 2: Active AI Workout Routine
@@ -195,7 +211,7 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
                   workoutProvider.isDayWorkoutCompletedToday(todayName) ||
                   workoutProvider.isDayWorkoutCompletedThisWeek(todayName));
 
-          return _buildHorizontalScrollerHub(
+          return _buildTodayHero(
             context: context,
             grouped: grouped,
             isCompletedToday: isCompletedToday,
@@ -204,13 +220,16 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
         }
 
         // Priority 3: No Active Workout Plan
+        HomeWidgetSync.pushAfterFrame(HomeWidgetToday.noPlan);
         return const NoPlanCard();
       },
     );
   }
 
-  /// Compact Horizontal Scroller Hub (Nike/Hevy/Apple Fitness inspired)
-  Widget _buildHorizontalScrollerHub({
+  /// Bold "Today" hero: one big answer to "what do I do today?", one action
+  /// button, and the week as a row of day dots. No boxed cards, no swipe
+  /// deck: the day dots pick which day the hero shows.
+  Widget _buildTodayHero({
     required BuildContext context,
     required Map<String, List<WorkoutModel>> grouped,
     required bool isCompletedToday,
@@ -223,722 +242,496 @@ class _HomeAiRoutineCardState extends State<HomeAiRoutineCard> {
     final sortedDays = grouped.keys.toList()
       ..sort((a, b) => _weekDays.indexOf(a).compareTo(_weekDays.indexOf(b)));
 
-    // Prepare Cards List for the Horizontal Scroller Deck
-    final List<Widget> scrollerCards = [];
-    final Map<String, int> dayToCardIndex = {};
+    // The day the hero shows: a day the user tapped, else today, else the
+    // next scheduled day.
+    final String focusDay = isTodayWorkoutDay
+        ? todayName
+        : (nextWorkoutDay.isNotEmpty ? nextWorkoutDay : sortedDays.first);
+    final String day =
+        (_selectedDay != null && grouped.containsKey(_selectedDay))
+            ? _selectedDay!
+            : focusDay;
+    final List<WorkoutModel> workouts = grouped[day]!;
+    final bool isToday = day == todayName;
+    final bool isDone = _isDayDone(day, todayName, isCompletedToday, workoutProvider);
+
+    final exerciseNames = workouts
+        .map((w) => w.name.replaceAll(RegExp(r'^\[\w+\]\s*'), '').trim())
+        .toList();
+
+    // Home-screen widget: always today, whichever day the user tapped.
+    _pushHomeWidget(
+      grouped: grouped,
+      todayName: todayName,
+      nextWorkoutDay: nextWorkoutDay,
+      isCompletedToday: isCompletedToday,
+    );
 
     final String? missedDayName =
         _findMissedWorkoutDay(todayName, grouped, workoutProvider);
     final List<WorkoutModel>? missedWorkouts =
         missedDayName != null ? grouped[missedDayName] : null;
 
-    // Card 1: Active Focus Card (Today if scheduled, or Next Up if today is rest)
-    if (isTodayWorkoutDay) {
-      dayToCardIndex[todayName] = scrollerCards.length;
-      scrollerCards.add(_buildActiveDayCard(
-        context: context,
-        dayName: todayName,
-        workouts: grouped[todayName]!,
-        isToday: true,
-        isCompleted: isCompletedToday,
-        isNextUp: false,
-        missedDayName: missedDayName,
-        missedWorkouts: missedWorkouts,
-      ));
+    // Status line above the big title.
+    final String status;
+    final Color statusColor;
+    if (isDone) {
+      status = isToday ? 'Done today · nice work' : 'Done this week · $day';
+      statusColor = ColorManager.successText;
+    } else if (isToday) {
+      status = 'Today · $day';
+      statusColor = ColorManager.primaryText;
+    } else if (!isTodayWorkoutDay && day == nextWorkoutDay) {
+      status = 'Rest day today · next up $day';
+      statusColor = ColorManager.infoText;
     } else {
-      // Today is Rest Day -> Focus Card is Next Scheduled Day (e.g. Friday)
-      if (nextWorkoutDay.isNotEmpty && grouped.containsKey(nextWorkoutDay)) {
-        dayToCardIndex[nextWorkoutDay] = scrollerCards.length;
-        scrollerCards.add(_buildActiveDayCard(
-          context: context,
-          dayName: nextWorkoutDay,
-          workouts: grouped[nextWorkoutDay]!,
-          isToday: false,
-          isCompleted: false,
-          isNextUp: true,
-          restDayName: todayName,
-          missedDayName: missedDayName,
-          missedWorkouts: missedWorkouts,
-        ));
-      }
+      status = 'Coming up · $day';
+      statusColor = ColorManager.textSecondary;
     }
 
-    // Add remaining days in the split (e.g. Wednesday completed, Monday upcoming)
-    for (var day in sortedDays) {
-      if (dayToCardIndex.containsKey(day)) continue; // Already added as focus card
-      dayToCardIndex[day] = scrollerCards.length;
-      final bool isDayDone = (day == todayName && isCompletedToday) ||
-          _localCompletedRoutineDaysToday.contains(day.toLowerCase()) ||
-          workoutProvider.isDayWorkoutCompletedThisWeek(day);
-
-      scrollerCards.add(_buildStandardSplitCard(
-        context: context,
-        dayName: day,
-        workouts: grouped[day]!,
-        isDone: isDayDone,
-      ));
+    final String buttonLabel;
+    if (isDone) {
+      buttonLabel = 'Repeat workout';
+    } else if (isToday) {
+      buttonLabel = "Start today's workout";
+    } else if (!isTodayWorkoutDay && day == nextWorkoutDay) {
+      buttonLabel = "Start $day's workout early";
+    } else {
+      buttonLabel = "Start $day's workout";
     }
 
-    // Card: AI Split Customizer & Quick Modifier
-    scrollerCards.add(RoutineCustomizerCard(activeDays: sortedDays));
+    final int minutes = (workouts.length * 8).clamp(20, 90).toInt();
+    final String preview = exerciseNames.take(3).join(' · ') +
+        (exerciseNames.length > 3 ? '  +${exerciseNames.length - 3} more' : '');
 
-    // Card: Pro Workout Toolkit (Plate Math + 1RM)
-    scrollerCards.add(const ProToolkitCard());
+    final focus = _focusLabel(exerciseNames, day);
 
-    // Card: Adaptive Strength Partner & PR Vault
-    scrollerCards.add(const StrengthPartnerCard());
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 1. Header Bar: Title, Split Subtitle & Quick Re-plan
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w),
-          child: Row(
+    // The workout card: artwork circle on the right, everything else on the
+    // left, day dots along the bottom. One card, one action.
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Container(
+        key: const Key('home_today_card'),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: ColorManager.surface,
+          borderRadius: BorderRadius.circular(AppRadius.hero.r),
+          boxShadow: ColorManager.cardShadow,
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -28.w,
+              top: 56.h,
+              child: ExcludeSemantics(
+                child: Container(
+                  width: 112.w,
+                  height: 112.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: ColorManager.primarySoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(workoutFocusIcon(focus),
+                      size: 52.w, color: ColorManager.primaryText),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 8.h, 8.w, 14.h),
+              child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // 1. Status line, with Re-plan and a quiet menu on the same row
+          //    (no extra header: the day dots below show the schedule).
+          Row(
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Text(
+                  status,
+                  key: const Key('home_today_status'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: statusColor,
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              TextButton(
+                // Re-plan: starter, builder, splits or a programme.
+                onPressed: () => context.push(Routes.choosePlanRoute),
+                style: TextButton.styleFrom(
+                  foregroundColor: ColorManager.primaryText,
+                  minimumSize: Size(44.w, 40.w),
+                  padding: EdgeInsets.symmetric(horizontal: 8.w),
+                ),
+                child: Text(
+                  'Re-plan',
+                  style: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.w600),
+                ),
+              ),
+              _buildPlanMenu(context, workoutProvider),
+            ],
+          ),
+          SizedBox(height: 2.h),
+          Padding(
+            padding: EdgeInsets.only(right: 84.w),
+            child: Text(
+            focus.toUpperCase(),
+            key: const Key('home_today_title'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: AppFonts.displayFamily,
+              color: ColorManager.textPrimary,
+              fontSize: 24.sp,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.5,
+              height: 1.1,
+            ),
+          ),
+          ),
+          SizedBox(height: 4.h),
+          Padding(
+            padding: EdgeInsets.only(right: 84.w),
+            child: Text(
+              '${workouts.length} exercises · about $minutes min',
+              style: TextStyle(color: ColorManager.textSecondary, fontSize: 13.sp),
+            ),
+          ),
+          if (preview.isNotEmpty) ...[
+            SizedBox(height: 2.h),
+            Padding(
+              padding: EdgeInsets.only(right: 84.w),
+              child: Text(
+                preview,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(color: ColorManager.textTertiary, fontSize: 13.sp),
+              ),
+            ),
+          ],
+
+          // Missed workout catch-up: an opt-in line, not another card.
+          if (missedDayName != null &&
+              missedWorkouts != null &&
+              missedWorkouts.isNotEmpty &&
+              !isDone &&
+              missedDayName != day) ...[
+            SizedBox(height: 8.h),
+            InkWell(
+              onTap: () => _startSession(context, missedDayName, missedWorkouts),
+              borderRadius: BorderRadius.circular(AppRadius.small.r),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 8.h),
+                child: Row(
                   children: [
-                    Row(
-                      children: [
-                        Icon(Icons.auto_awesome, color: ColorManager.primaryText, size: 16.sp),
-                        SizedBox(width: 6.w),
-                        Flexible(
-                          child: Text(
-                            'Workout Schedule',
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: ColorManager.white,
-                              fontSize: 18.sp,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                    Icon(Icons.history_rounded,
+                        color: ColorManager.warningText, size: 18.sp),
+                    SizedBox(width: 6.w),
+                    Expanded(
+                      child: Text(
+                        "Missed $missedDayName? Do it now",
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ColorManager.warningText,
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
                         ),
-                      ],
+                      ),
                     ),
-                    SizedBox(height: 2.h),
-                    Text(
-                      '${sortedDays.length}-Day Split (${sortedDays.join(' · ')})',
-                      style: TextStyle(
-                        color: ColorManager.textSecondary,
-                        fontSize: 12.sp,
+                    // Did it but didn't log it: a pre-filled log, ticks it off.
+                    TextButton(
+                      key: const Key('home_missed_already_did'),
+                      onPressed: () =>
+                          WorkoutLogScreen.openForPlanDay(context, missedDayName),
+                      style: TextButton.styleFrom(
+                        visualDensity: VisualDensity.compact,
+                        padding: EdgeInsets.symmetric(horizontal: 8.w),
+                      ),
+                      child: Text(
+                        'Already did it',
+                        style: TextStyle(
+                          color: ColorManager.textSecondary,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              ElevatedButton.icon(
-                // Re-plan: starter, builder, splits or a programme.
-                onPressed: () => context.push(Routes.choosePlanRoute),
-                icon: Icon(Icons.refresh_rounded, size: 13.sp, color: ColorManager.onMint),
-                label: Text(
-                  'Re-plan',
-                  style: TextStyle(
-                    color: ColorManager.onMint,
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
+            ),
+          ],
+          SizedBox(height: 14.h),
+
+          // 3. One action.
+          SizedBox(
+            width: double.infinity,
+            height: 46.h,
+            child: isDone
+                ? OutlinedButton.icon(
+                    key: const Key('home_today_start_button'),
+                    onPressed: () => _startSession(context, day, workouts),
+                    icon: Icon(Icons.refresh_rounded, size: 20.sp),
+                    label: Text(
+                      buttonLabel,
+                      style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w700),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: ColorManager.textPrimary,
+                      side: BorderSide(color: ColorManager.divider, width: 1.5),
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.button.r),
+                      ),
+                    ),
+                  )
+                : ElevatedButton.icon(
+                    key: const Key('home_today_start_button'),
+                    onPressed: () => _startSession(context, day, workouts),
+                    icon: Icon(Icons.play_arrow_rounded,
+                        size: 22.sp, color: ColorManager.onMint),
+                    label: Text(
+                      buttonLabel,
+                      style: TextStyle(
+                        color: ColorManager.onMint,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: ColorManager.primary,
+                      foregroundColor: ColorManager.onMint,
+                      elevation: 0,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(AppRadius.button.r),
+                      ),
+                    ),
                   ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: ColorManager.primary,
-                  padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 6.h),
-                  minimumSize: Size.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8.r)),
-                ),
-              ),
-              SizedBox(width: 4.w),
-              IconButton(
-                onPressed: () => _confirmResetPlan(context, workoutProvider),
-                icon: Icon(Icons.delete_outline_rounded, color: ColorManager.errorText),
-                iconSize: 18.sp,
-                tooltip: 'Reset Schedule',
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(),
-              ),
-            ],
           ),
-        ),
-        SizedBox(height: 10.h),
+          SizedBox(height: 16.h),
 
-        // 2. Interactive 7-Day Anchor Strip (Mon to Sun)
-        _buildSevenDayAnchorStrip(
-          todayName: todayName,
-          nextWorkoutDay: nextWorkoutDay,
-          grouped: grouped,
-          dayToCardIndex: dayToCardIndex,
-          isCompletedToday: isCompletedToday,
-          workoutProvider: workoutProvider,
-        ),
-        SizedBox(height: 12.h),
-
-        // 3. Compact Horizontal Scroller Deck (same height as the Challenges shelf)
-        SizedBox(
-          height: AppCardSize.shelfHeight(context),
-          child: PageView.builder(
-            controller: _pageController,
-            itemCount: scrollerCards.length,
-            onPageChanged: (idx) {
-              setState(() {
-                _currentPageIndex = idx;
-              });
-            },
-            itemBuilder: (context, index) {
-              return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 5.w),
-                child: scrollerCards[index],
-              );
-            },
+          // 4. The week as day dots: tap a training day to see it above.
+          _buildWeekDots(
+            todayName: todayName,
+            selectedDay: day,
+            grouped: grouped,
+            isCompletedToday: isCompletedToday,
+            workoutProvider: workoutProvider,
           ),
-        ),
-        SizedBox(height: 8.h),
-
-        // 4. Dot Page Indicator
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(scrollerCards.length, (idx) {
-            final bool isSelected = idx == _currentPageIndex;
-            return Container(
-              margin: EdgeInsets.symmetric(horizontal: 3.w),
-              width: isSelected ? 16.w : 6.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: isSelected ? ColorManager.primary : ColorManager.divider,
-                borderRadius: BorderRadius.circular(4.r),
+        ],
               ),
-            );
-          }),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+
+  bool _isDayDone(String day, String todayName, bool isCompletedToday,
+      WorkoutProvider workoutProvider) {
+    return (day == todayName && isCompletedToday) ||
+        _localCompletedRoutineDaysToday.contains(day.toLowerCase()) ||
+        workoutProvider.isDayWorkoutCompletedThisWeek(day);
+  }
+
+  void _startSession(
+      BuildContext context, String dayName, List<WorkoutModel> workouts) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => DayWorkoutSessionPage(
+          dayName: dayName,
+          workouts: workouts,
+        ),
+      ),
+    ).then((_) {
+      _checkLocalCompletion();
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Less-used plan actions live here so the hero keeps one button.
+  Widget _buildPlanMenu(BuildContext context, WorkoutProvider workoutProvider) {
+    return PopupMenuButton<String>(
+      key: const Key('home_plan_menu'),
+      tooltip: 'Plan options',
+      icon: Icon(Icons.more_horiz_rounded, color: ColorManager.textSecondary),
+      color: ColorManager.surface,
+      shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.tile.r)),
+      onSelected: (value) {
+        switch (value) {
+          case 'plates':
+            PlateCalculatorSheet.show(context);
+            break;
+          case 'max':
+            showOneRepMaxDialog(context);
+            break;
+          case 'bests':
+            context.push(Routes.strengthAnalyticsRoute);
+            break;
+          case 'reset':
+            _confirmResetPlan(context, workoutProvider);
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        _menuItem('plates', Icons.fitness_center_rounded, 'Plate calculator',
+            ColorManager.textPrimary),
+        _menuItem('max', Icons.calculate_rounded, 'Estimated max',
+            ColorManager.textPrimary),
+        _menuItem('bests', Icons.emoji_events_rounded, 'Personal bests',
+            ColorManager.textPrimary),
+        const PopupMenuDivider(),
+        _menuItem('reset', Icons.delete_outline_rounded, 'Reset plan',
+            ColorManager.errorText),
       ],
     );
   }
 
-  /// Interactive 7-Day Anchor Strip: Tapping any scheduled day animates directly to that card!
-  Widget _buildSevenDayAnchorStrip({
-    required String todayName,
-    required String nextWorkoutDay,
-    required Map<String, List<WorkoutModel>> grouped,
-    required Map<String, int> dayToCardIndex,
-    required bool isCompletedToday,
-    required WorkoutProvider workoutProvider,
-  }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
-      child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 6.h),
-        decoration: BoxDecoration(
-          color: ColorManager.surfaceDark,
-          borderRadius: BorderRadius.circular(AppRadius.small.r),
-          border: Border.all(color: ColorManager.divider),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: _weekDays.map((day) {
-            final isToday = day == todayName;
-            final hasWorkout = grouped.containsKey(day);
-            final isNext = day == nextWorkoutDay;
-            final isDayDone = (isToday && isCompletedToday) ||
-                _localCompletedRoutineDaysToday.contains(day.toLowerCase()) ||
-                workoutProvider.isDayWorkoutCompletedThisWeek(day);
-            final dayShort = day.substring(0, 3);
-
-            Color bgColor = Colors.transparent;
-            Color textColor = ColorManager.textTertiary;
-            Border? border;
-
-            if (isToday) {
-              // Today: brand-blue outline; a soft green tint once it's done
-              // (same treatment as the other completed days).
-              final bool todayDone = hasWorkout && isCompletedToday;
-              bgColor = todayDone
-                  ? ColorManager.successText.withValues(alpha: 0.14)
-                  : ColorManager.primary.withValues(alpha: 0.14);
-              textColor = todayDone
-                  ? ColorManager.successText
-                  : ColorManager.primaryText;
-              border = Border.all(
-                color: todayDone ? ColorManager.successText : ColorManager.primaryText,
-                width: 1.4,
-              );
-            } else if (isDayDone) {
-              bgColor = ColorManager.successText.withValues(alpha: 0.14);
-              textColor = ColorManager.successText;
-              border = Border.all(color: ColorManager.successText.withValues(alpha: 0.6), width: 1);
-            } else if (isNext) {
-              bgColor = ColorManager.primary.withValues(alpha: 0.15);
-              textColor = ColorManager.primaryText;
-              border = Border.all(color: ColorManager.primary.withValues(alpha: 0.6), width: 1);
-            } else if (hasWorkout) {
-              textColor = ColorManager.textPrimary;
-            }
-
-            return Expanded(
-              child: InkWell(
-                onTap: () {
-                  if (dayToCardIndex.containsKey(day)) {
-                    _pageController.animateToPage(
-                      dayToCardIndex[day]!,
-                      duration: const Duration(milliseconds: 320),
-                      curve: Curves.easeInOut,
-                    );
-                  }
-                },
-                borderRadius: BorderRadius.circular(8.r),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 4.h),
-                  decoration: BoxDecoration(
-                    color: bgColor,
-                    borderRadius: BorderRadius.circular(8.r),
-                    border: border,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          dayShort,
-                          style: TextStyle(
-                            color: textColor,
-                            fontSize: 12.sp,
-                            fontWeight: isToday || isNext || hasWorkout || isDayDone ? FontWeight.bold : FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                      SizedBox(height: 2.h),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: isToday && !hasWorkout
-                            ? Text('REST', style: TextStyle(color: ColorManager.infoText, fontSize: 12.sp, fontWeight: FontWeight.bold))
-                            : isDayDone
-                                ? Text('DONE', style: TextStyle(color: ColorManager.successText, fontSize: 12.sp, fontWeight: FontWeight.bold))
-                                : isNext
-                                    ? Text('NEXT', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold))
-                                    : hasWorkout
-                                        ? Text('${grouped[day]!.length}ex', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp))
-                                        : Text('—', style: TextStyle(color: ColorManager.textDisabled, fontSize: 12.sp)),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ),
+  PopupMenuItem<String> _menuItem(
+      String value, IconData icon, String label, Color color) {
+    return PopupMenuItem<String>(
+      value: value,
+      child: Row(
+        children: [
+          Icon(icon, size: 20.sp, color: color),
+          SizedBox(width: 12.w),
+          Text(label, style: TextStyle(color: color, fontSize: 14.sp)),
+        ],
       ),
     );
   }
 
-  /// Card 1: Active Focus Card (Immediate Next Session or Completed Today)
-  /// Picks the mint anatomy cut-out that best matches the exercises of a day.
-  String _anatomyAssetFor(List<String> exerciseNames, String dayName) {
-    final text = exerciseNames.join(' ').toLowerCase();
-    const rules = <String, List<String>>{
-      'chest': ['chest', 'bench', 'push-up', 'push up', 'fly', 'pec'],
-      'back': ['back', 'row', 'pull-up', 'pull up', 'lat', 'deadlift', 'pulldown'],
-      'shoulders': ['shoulder', 'overhead', 'lateral', 'delt', 'press'],
-      'biceps': ['bicep', 'curl'],
-      'triceps': ['tricep', 'dip', 'pushdown', 'extension', 'skull'],
-      'legs': ['leg', 'squat', 'lunge', 'calf', 'glute', 'hamstring', 'quad'],
-      'abs': ['abs', 'crunch', 'plank', 'core', 'sit-up', 'sit up'],
-      'cardio': ['cardio', 'run', 'jump', 'burpee', 'hiit', 'cycle'],
-    };
-    String? best;
-    int bestScore = 0;
-    rules.forEach((key, words) {
-      var score = 0;
-      for (final w in words) {
-        if (text.contains(w)) score++;
-      }
-      if (score > bestScore) {
-        bestScore = score;
-        best = key;
-      }
-    });
-    const fallback = ['chest', 'back', 'legs', 'shoulders', 'abs', 'biceps', 'cardio'];
-    final idx = _weekDays.indexOf(dayName);
-    best ??= fallback[(idx < 0 ? 0 : idx) % fallback.length];
-    return 'assets/images/anatomy_mint/mint_$best.png';
-  }
-
-  /// Gradient day card (blue on even weekdays, coral on odd). A finished day
-  /// keeps its colour; only the small status pill says it's done.
-  /// built on the shared [GradientHeroCard].
-  Widget _gradientDayShell({
-    required String dayName,
-    required List<String> exerciseNames,
-    required bool isDone,
-    required Widget child,
+  /// Seven day dots. Done = green tick, selected = action-colour ring,
+  /// training day = filled dot, rest day = empty ring.
+  Widget _buildWeekDots({
+    required String todayName,
+    required String selectedDay,
+    required Map<String, List<WorkoutModel>> grouped,
+    required bool isCompletedToday,
+    required WorkoutProvider workoutProvider,
   }) {
-    final idx = _weekDays.indexOf(dayName);
-    final bool warm = idx >= 0 && idx.isOdd;
-    return GradientHeroCard(
-      tone: warm ? HeroTone.coral : HeroTone.teal,
-      imageAsset: _anatomyAssetFor(exerciseNames, dayName),
-      imageSize: 118.w,
-      imageTop: 26.h,
-      radius: AppRadius.hero.r,
-      padding: EdgeInsets.all(14.w),
-      child: child,
-    );
-  }
+    return Row(
+      children: _weekDays.map((day) {
+        final bool hasWorkout = grouped.containsKey(day);
+        final bool isToday = day == todayName;
+        final bool isSelected = day == selectedDay;
+        final bool done = hasWorkout &&
+            _isDayDone(day, todayName, isCompletedToday, workoutProvider);
+        final double size = 30.w;
 
-  Widget _buildActiveDayCard({
-    required BuildContext context,
-    required String dayName,
-    required List<WorkoutModel> workouts,
-    required bool isToday,
-    required bool isCompleted,
-    required bool isNextUp,
-    String? restDayName,
-    String? missedDayName,
-    List<WorkoutModel>? missedWorkouts,
-  }) {
-    final exerciseNames = workouts
-        .map((w) => w.name.replaceAll(RegExp(r'^\[\w+\]\s*'), '').trim())
-        .toList();
+        Widget dot;
+        if (done) {
+          dot = Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: ColorManager.success.withValues(alpha: 0.18),
+              border: isSelected
+                  ? Border.all(color: ColorManager.primary, width: 2)
+                  : null,
+            ),
+            child: Icon(Icons.check_rounded,
+                size: 16.sp, color: ColorManager.successText),
+          );
+        } else if (hasWorkout) {
+          dot = Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isSelected ? ColorManager.primary : ColorManager.surfaceLight,
+            ),
+          );
+        } else {
+          dot = Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: ColorManager.divider, width: 1.5),
+            ),
+          );
+        }
 
-    return _gradientDayShell(
-      dayName: dayName,
-      exerciseNames: exerciseNames,
-      isDone: isCompleted,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // Top Row: Status Chip + Estimated Meta
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(20.r),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        isCompleted ? Icons.check_circle_rounded : Icons.flash_on_rounded,
-                        size: 11.sp,
-                        color: isCompleted ? const Color(0xFF6EE7B7) : Colors.white,
-                      ),
-                      SizedBox(width: 4.w),
-                      Flexible(
-                        child: Text(
-                          isCompleted
-                              ? 'DONE TODAY'
-                              : (isNextUp ? 'NEXT UP (TOMORROW)' : 'TODAY\'S TARGET'),
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11.sp,
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(width: 6.w),
-              if (restDayName != null)
-                Flexible(
-                  child: Text(
-                    'Today: $restDayName Rest',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: const Color(0xFFBFDBFE), fontSize: 12.sp, fontWeight: FontWeight.w600),
-                  ),
-                )
-              else
-                Flexible(
-                  child: Text(
-                    '${workouts.length} exercises · about 45 min',
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.white60, fontSize: 12.sp),
-                  ),
-                ),
-            ],
-          ),
-
-          // Title & Focus
-          Padding(
- padding: EdgeInsets.only(right: 84.w),
- child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '$dayName Routine',
-                style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
-              ),
-              SizedBox(height: 2.h),
-              Text(
-                isCompleted
-                    ? 'All ${workouts.length} exercises logged. Streak extended!'
-                    : 'Your exercises for today, with rest timers and set tracking.',
-                style: TextStyle(color: Colors.white70, fontSize: 12.sp),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
- ),
-
-          // Exercise Pills Horizontal Wrap / Preview
-          Padding(
- padding: EdgeInsets.only(right: 70.w),
- child: Wrap(
-            spacing: 5.w,
-            runSpacing: 4.h,
-            children: [
-              ...exerciseNames.take(3).map((name) => Container(
-                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(6.r),
-                  border: Border.all(color: Colors.white24),
-                ),
-                child: Text(
-                  name,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              )),
-              if (exerciseNames.length > 3)
-                Container(
-                  padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 3.h),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
-                  child: Text(
-                    '+${exerciseNames.length - 3} more',
-                    style: TextStyle(color: Colors.white, fontSize: 12.sp, fontWeight: FontWeight.bold),
-                  ),
-                ),
-            ],
-          ),
- ),
-
-          // Missed Workout Catch-Up Action (Non-destructive, opt-in)
-          if (missedDayName != null &&
-              missedWorkouts != null &&
-              missedWorkouts.isNotEmpty &&
-              !isCompleted &&
-              missedDayName != dayName)
-            InkWell(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DayWorkoutSessionPage(
-                      dayName: missedDayName,
-                      workouts: missedWorkouts,
-                    ),
-                  ),
-                ).then((_) {
-                  _checkLocalCompletion();
-                  if (mounted) setState(() {});
-                });
-              },
-              borderRadius: BorderRadius.circular(8.r),
-              child: Container(
-                margin: EdgeInsets.only(bottom: 6.h),
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-                decoration: BoxDecoration(
-                  color: ColorManager.premium.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8.r),
-                  border: Border.all(color: ColorManager.premium.withValues(alpha: 0.4)),
-                ),
-                child: Row(
+        final String state = done
+            ? 'done'
+            : (hasWorkout ? 'training day' : 'rest day');
+        return Expanded(
+          child: Semantics(
+            button: hasWorkout,
+            selected: isSelected,
+            label: '$day${isToday ? ', today' : ''}, $state',
+            child: InkWell(
+              onTap: hasWorkout
+                  ? () => setState(() => _selectedDay = day)
+                  : null,
+              borderRadius: BorderRadius.circular(AppRadius.small.r),
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 6.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.history_toggle_off_rounded,
-                        color: const Color(0xFFFDE68A), size: 14.sp),
-                    SizedBox(width: 5.w),
-                    Expanded(
+                    ExcludeSemantics(
                       child: Text(
-                        'Missed $missedDayName? Tap to resume missed workout',
+                        day.substring(0, 3),
                         style: TextStyle(
-                          color: const Color(0xFFFDE68A),
+                          color: isToday
+                              ? ColorManager.textPrimary
+                              : ColorManager.textTertiary,
                           fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
+                          fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    Icon(Icons.chevron_right_rounded,
-                        color: const Color(0xFFFDE68A), size: 14.sp),
+                    SizedBox(height: 6.h),
+                    dot,
                   ],
                 ),
               ),
             ),
-
-          // Bottom Action Button
-          SizedBox(
-            width: double.infinity,
-            height: 38.h,
-            child: ElevatedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DayWorkoutSessionPage(
-                      dayName: dayName,
-                      workouts: workouts,
-                    ),
-                  ),
-                ).then((_) {
-                  _checkLocalCompletion();
-                  if (mounted) setState(() {});
-                });
-              },
-              icon: Icon(
-                isCompleted ? Icons.refresh_rounded : Icons.play_arrow_rounded,
-                size: 16.sp,
-                color: Colors.white,
-              ),
-              label: Text(
-                isCompleted
-                    ? 'Repeat $dayName Workout'
-                    : (isNextUp ? 'Start $dayName Workout Early' : "Start today's workout"),
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                // Done: quiet outlined button. Not done: solid dark button.
-                backgroundColor: isCompleted ? Colors.transparent : Colors.black.withValues(alpha: 0.35),
-                elevation: 0,
-                shadowColor: Colors.transparent,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppRadius.button.r),
-                  side: isCompleted
-                      ? const BorderSide(color: Colors.white38)
-                      : BorderSide.none,
-                ),
-                padding: EdgeInsets.zero,
-              ),
-            ),
           ),
-        ],
-      ),
+        );
+      }).toList(),
     );
   }
 
-  /// Card 2: Standard Split Day Card (e.g. Wednesday or Monday)
-  Widget _buildStandardSplitCard({
-    required BuildContext context,
-    required String dayName,
-    required List<WorkoutModel> workouts,
-    required bool isDone,
+  String _focusLabel(List<String> exerciseNames, String dayName) =>
+      workoutFocusLabel(exerciseNames, dayName);
+
+  List<String> _namesFor(List<WorkoutModel> workouts) => workouts
+      .map((w) => w.name.replaceAll(RegExp(r'^\[\w+\]\s*'), '').trim())
+      .toList();
+
+  void _pushHomeWidget({
+    required Map<String, List<WorkoutModel>> grouped,
+    required String todayName,
+    required String nextWorkoutDay,
+    required bool isCompletedToday,
   }) {
-    final exerciseNames = workouts
-        .map((w) => w.name.replaceAll(RegExp(r'^\[\w+\]\s*'), '').trim())
-        .toList();
-
-    return _gradientDayShell(
-      dayName: dayName,
-      exerciseNames: exerciseNames,
-      isDone: isDone,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            children: [
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  isDone ? '✓ DONE' : 'SCHEDULED',
-                  style: TextStyle(
-                    color: isDone ? ColorManager.successLight : Colors.white70,
-                    fontSize: 12.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-              const Spacer(),
-              Text('${workouts.length} Exercises', style: TextStyle(color: Colors.white60, fontSize: 12.sp)),
-            ],
-          ),
-
-          Padding(
- padding: EdgeInsets.only(right: 84.w),
- child: Text(
-            '$dayName Routine',
-            style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.bold),
-          ),
- ),
-
-          Padding(
- padding: EdgeInsets.only(right: 70.w),
- child: Wrap(
-            spacing: 5.w,
-            runSpacing: 4.h,
-            children: [
-              ...exerciseNames.take(3).map((name) => Container(
-                padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.circular(6.r),
-                ),
-                child: Text(name, style: TextStyle(color: Colors.white70, fontSize: 12.sp)),
-              )),
-              if (exerciseNames.length > 3)
-                Text('+${exerciseNames.length - 3} more', style: TextStyle(color: Colors.white60, fontSize: 12.sp)),
-            ],
-          ),
- ),
-
-          SizedBox(
-            width: double.infinity,
-            height: 36.h,
-            child: OutlinedButton.icon(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DayWorkoutSessionPage(
-                      dayName: dayName,
-                      workouts: workouts,
-                    ),
-                  ),
-                ).then((_) {
-                  _checkLocalCompletion();
-                  if (mounted) setState(() {});
-                });
-              },
-              icon: Icon(isDone ? Icons.refresh_rounded : Icons.play_arrow_rounded, size: 14.sp, color: Colors.white),
-              label: Text(
-                isDone ? 'Repeat Session' : 'Start $dayName Session',
-                style: TextStyle(color: Colors.white, fontSize: 12.sp, fontWeight: FontWeight.bold),
-              ),
-              style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: Colors.white38),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
-                padding: EdgeInsets.zero,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    final today = grouped[todayName];
+    if (today != null) {
+      final names = _namesFor(today);
+      HomeWidgetSync.pushAfterFrame(HomeWidgetToday.workout(
+        title: _focusLabel(names, todayName),
+        exercises: names.length,
+        done: isCompletedToday,
+      ));
+      return;
+    }
+    final next = grouped[nextWorkoutDay];
+    HomeWidgetSync.pushAfterFrame(HomeWidgetToday.restDay(
+      next: next == null
+          ? null
+          : '${_focusLabel(_namesFor(next), nextWorkoutDay)} on $nextWorkoutDay',
+    ));
   }
-
 }

@@ -4,6 +4,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_app/data/exercise_data.dart';
+import 'package:fitness_app/data/plan_templates.dart';
+import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/model/personal_record_model.dart';
 import 'package:fitness_app/model/workout_log.dart';
 import 'package:fitness_app/model/workout_session_model.dart';
@@ -23,6 +25,8 @@ import 'package:fitness_app/services/progression_service.dart';
 import 'package:fitness_app/services/session_reward_service.dart';
 import 'package:fitness_app/services/update_service.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
+import 'package:fitness_app/services/repeat_workout.dart';
+import 'package:fitness_app/presentation/workout_logs/widgets/repeat_workout_widgets.dart';
 import 'package:fitness_app/utils/haptics.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
@@ -42,6 +46,10 @@ class DayWorkoutSessionPage extends StatefulWidget {
   final List<dynamic> workouts; // List of WorkoutModel, Exercise, or maps
   final String? planId;
   final int? planDay;
+
+  /// Shown in the top bar instead of "<day> Routine", e.g. the programme
+  /// day's workout "Back and biceps thickness". Display only.
+  final String? title;
   final VideoControllerFactory? videoControllerFactory;
   final VideoViewBuilder? videoViewBuilder;
 
@@ -51,6 +59,7 @@ class DayWorkoutSessionPage extends StatefulWidget {
     required this.workouts,
     this.planId,
     this.planDay,
+    this.title,
     this.videoControllerFactory,
     this.videoViewBuilder,
   });
@@ -104,6 +113,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
 
   /// One-time "how logging works" card for people new to the app.
   bool _showHowTo = false;
+  List<WorkoutSession> _recentQuickSessions = const [];
 
   // Non-blocking Persistent Rest Timer
   Timer? _restTimer;
@@ -118,6 +128,21 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
   bool _isWarmupExpanded = false;
   bool _isCooldownExpanded = false;
 
+  // One exercise at a time: only the current exercise is open. Done ones fold
+  // into a short ticked row, the rest wait as compact rows.
+  /// Exercise the user opened by tapping its row. null = the first exercise
+  /// that still has sets to do, so the workout moves on by itself.
+  int? _openIndex;
+  final Map<int, GlobalKey> _cardKeys = {};
+
+  /// Same workout logged earlier today (shown as a note at the top).
+  DateTime? _earlierAt;
+  bool _earlierWasComplete = false;
+
+  /// Exercises done in an unfinished session earlier today, with set counts.
+  /// They start folded so the user carries on with the rest.
+  final Map<String, int> _doneEarlier = {};
+
   @override
   void initState() {
     super.initState();
@@ -129,6 +154,8 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
     _initExercises();
     _loadHistoryAndProgression();
     _loadSectionPrefs();
+    _loadEarlierToday();
+    _loadRecentQuickSessions();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await _offerResumeIfDraft();
       // A quick workout starts empty: go straight to picking an exercise.
@@ -196,6 +223,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       String rawName;
       int totalSets = 3;
       int targetReps = 8;
+      String? planReps; // "8-12", "5", "10 min" when the plan saved it
       String? customVideoPath;
       String? customDescription;
       String? customTarget;
@@ -207,6 +235,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         rawName = (w['name'] as String?) ?? (w['workoutName'] as String?) ?? '';
         totalSets = (w['setNumber'] as num?)?.toInt() ?? 3;
         targetReps = (w['repNumber'] as num?)?.toInt() ?? 8;
+        planReps = w['reps']?.toString();
         customVideoPath = w['videoPath'] as String?;
         customDescription = w['description'] as String?;
         customTarget = w['target'] as String?;
@@ -228,24 +257,45 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         rawName = w.name as String;
         totalSets = (w.setNumber as num?)?.toInt() ?? 3;
         targetReps = (w.repNumber as num?)?.toInt() ?? 8;
+        if (w is WorkoutModel) planReps = w.reps;
       }
 
       final cleanName = ExerciseData.normalizeExerciseName(rawName);
+      final planRange = PlanTemplates.parseRepRange(planReps);
+      // Timed cardio ("10 min"). Plans saved before minutes were kept
+      // stored the fat-loss finisher as 1 set of a cardio exercise.
+      int? timedMinutes = PlanTemplates.parseMinutes(planReps);
+      if (timedMinutes == null &&
+          planReps == null &&
+          w is WorkoutModel &&
+          totalSets == 1 &&
+          _isCardioExercise(cleanName)) {
+        timedMinutes = targetReps > 0 ? targetReps : 10;
+      }
+      if (timedMinutes != null) totalSets = 1;
       final cachedLog = WorkoutLogService.getCachedLastLog(cleanName);
-      final initialProgression = ProgressionService.calculateNextTarget(
-        exerciseName: cleanName,
-        previousLog: cachedLog,
-        defaultTargetReps: targetReps,
-        equipment: customEquipment,
-        category: widget.dayName,
-      );
-      final defaultWeightStr = initialProgression.formattedWeight;
+      final initialProgression = timedMinutes != null
+          ? null
+          : ProgressionService.calculateNextTarget(
+              exerciseName: cleanName,
+              previousLog: cachedLog,
+              defaultTargetReps: planRange?.min ?? targetReps,
+              equipment: customEquipment,
+              category: widget.dayName,
+              planMinReps: planRange?.min,
+              planMaxReps: planRange?.max,
+            );
+      final defaultWeightStr = initialProgression?.formattedWeight ?? '';
+      if (planRange != null) targetReps = planRange.min;
 
       return _SessionExerciseState(
         exerciseName: cleanName,
         order: index,
         defaultSets: totalSets,
         defaultReps: targetReps,
+        planMinReps: planRange?.min,
+        planMaxReps: planRange?.max,
+        timedMinutes: timedMinutes,
         customVideoPath: customVideoPath,
         customDescription: customDescription,
         customTarget: customTarget,
@@ -261,7 +311,12 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         repControllers: List.generate(
           totalSets,
           (i) {
-            if (cachedLog != null && cachedLog.sets.isNotEmpty) {
+            if (timedMinutes != null) {
+              return TextEditingController(text: '$timedMinutes');
+            }
+            if (initialProgression != null &&
+                cachedLog != null &&
+                cachedLog.sets.isNotEmpty) {
               if (initialProgression.type == ProgressionType.increaseWeight) {
                 return TextEditingController(
                   text: '${initialProgression.targetMinReps}',
@@ -282,6 +337,11 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
 
   Future<void> _loadHistoryAndProgression() async {
     for (var ex in _exercises) {
+      // Timed cardio has no weight or reps to suggest.
+      if (ex.isTimed) {
+        if (mounted) setState(() => ex.isLoadingHistory = false);
+        continue;
+      }
       WorkoutLog? previousLog;
       try {
         previousLog = await _logService.getLastExerciseLog(ex.exerciseName);
@@ -294,6 +354,8 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         defaultTargetReps: ex.defaultReps,
         equipment: ex.customEquipment,
         category: widget.dayName,
+        planMinReps: ex.planMinReps,
+        planMaxReps: ex.planMaxReps,
       );
 
       if (mounted) {
@@ -440,9 +502,9 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           'Perform this exercise with controlled form and full range of motion.',
       target: ex.customTarget ??
           (ProgressionService.isCompound(ex.exerciseName)
-              ? 'Compound Movement'
-              : 'Target Muscle Group'),
-      equipment: ex.customEquipment ?? 'Standard Gym Equipment',
+              ? 'Main lift'
+              : 'Target muscles'),
+      equipment: ex.customEquipment ?? 'Gym equipment',
       difficulty: ex.customDifficulty ?? 'Intermediate',
       setsReps: setsRepsLabel,
       instructions: (ex.customInstructions != null &&
@@ -494,6 +556,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 } else {
                   _skipRestTimer();
                 }
+                _advanceIfDone(ex);
               }
               _saveDraft();
             }
@@ -527,7 +590,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 children: [
                   Expanded(
                     child: Text(
-                      'Substitute Exercise',
+                      'Substitute exercise',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontSize: 18.sp,
@@ -602,6 +665,8 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       previousLog: previousLog,
       defaultTargetReps: ex.defaultReps,
       category: widget.dayName,
+      planMinReps: ex.planMinReps,
+      planMaxReps: ex.planMaxReps,
     );
 
     if (mounted) {
@@ -653,6 +718,307 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       count += ex.isCompleted.length;
     }
     return count;
+  }
+
+  // ---- One exercise at a time ------------------------------------------
+
+  bool _isDoneEarlier(_SessionExerciseState ex) =>
+      ex.completedSetsCount == 0 &&
+      _doneEarlier.containsKey(ex.exerciseName.toLowerCase());
+
+  /// The exercise shown open. -1 when every set is done.
+  int get _currentIndex {
+    final o = _openIndex;
+    if (o != null && o >= 0 && o < _exercises.length) return o;
+    final next = _exercises
+        .indexWhere((e) => !e.isAllCompleted && !_isDoneEarlier(e));
+    if (next != -1) return next;
+    return _exercises.indexWhere((e) => !e.isAllCompleted);
+  }
+
+  /// The exercise after the open one that still needs doing.
+  int get _upNextIndex {
+    final c = _currentIndex;
+    if (c == -1) return -1;
+    bool waiting(int j) =>
+        !_exercises[j].isAllCompleted && !_isDoneEarlier(_exercises[j]);
+    for (var j = c + 1; j < _exercises.length; j++) {
+      if (waiting(j)) return j;
+    }
+    for (var j = 0; j < c; j++) {
+      if (waiting(j)) return j;
+    }
+    return -1;
+  }
+
+  void _openExercise(int index) {
+    setState(() => _openIndex = index);
+    _scrollToCard(index);
+  }
+
+  void _scrollToCard(int index) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = _cardKeys[index]?.currentContext;
+      if (ctx == null || !mounted) return;
+      Scrollable.ensureVisible(
+        ctx,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+        alignment: 0.05,
+      );
+    });
+  }
+
+  /// When the open exercise has every set ticked, fold it and open the next.
+  void _advanceIfDone(_SessionExerciseState ex) {
+    if (!ex.isAllCompleted || !mounted) return;
+    final idx = _exercises.indexOf(ex);
+    if (_openIndex != null && _openIndex != idx) return;
+    setState(() => _openIndex = null);
+    final next = _currentIndex;
+    if (next != -1 && next != idx) _scrollToCard(next);
+  }
+
+  /// Looks for this workout logged earlier today, so coming back shows what
+  /// is already done instead of starting from zero.
+  Future<void> _loadEarlierToday() async {
+    if (widget.dayName == DayWorkoutSessionPage.quickWorkoutName) return;
+    try {
+      final sessions = await _logService.getSessionsFuture(limit: 30);
+      final now = DateTime.now();
+      final today = sessions.where((s) {
+        final d = s.startedAt.toLocal();
+        return s.dayName == widget.dayName &&
+            d.year == now.year &&
+            d.month == now.month &&
+            d.day == now.day;
+      }).toList();
+      if (today.isEmpty || !mounted) return;
+      today.sort((a, b) => b.startedAt.compareTo(a.startedAt));
+      final latest = today.first;
+      final done = <String, int>{};
+      for (final s in today) {
+        for (final e in s.exercises) {
+          final n = e.completedSetsCount;
+          final key = e.exerciseName.toLowerCase();
+          if (n > (done[key] ?? 0)) done[key] = n;
+        }
+      }
+      setState(() {
+        _earlierAt = latest.startedAt.toLocal();
+        _earlierWasComplete = latest.status == 'completed';
+        _doneEarlier.clear();
+        if (!_earlierWasComplete) _doneEarlier.addAll(done);
+      });
+    } catch (_) {}
+  }
+
+  Widget _buildEarlierTodayNote() {
+    final at = _earlierAt;
+    if (at == null) return const SizedBox.shrink();
+    final time = TimeOfDay.fromDateTime(at).format(context);
+    final text = _earlierWasComplete
+        ? 'You finished this workout today at $time. Doing it again saves a second session.'
+        : 'You did part of this workout today at $time. Done exercises are ticked, carry on with the rest.';
+    return Container(
+      key: const Key('session_earlier_today_note'),
+      margin: EdgeInsets.only(bottom: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: ColorManager.success.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(AppRadius.tile.r),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.check_circle_rounded, size: 18.sp, color: ColorManager.successText),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp, height: 1.3),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Best ticked set, e.g. "4 sets · 88 lb × 6".
+  String _doneSummary(_SessionExerciseState ex) {
+    if (ex.isTimed) return '${_timedMinutesOf(ex)} min';
+    double best = -1;
+    String bestText = '';
+    String bestReps = '';
+    for (var i = 0; i < ex.isCompleted.length; i++) {
+      if (!ex.isCompleted[i]) continue;
+      final w = double.tryParse(ex.weightControllers[i].text.trim()) ?? 0;
+      if (w > best) {
+        best = w;
+        bestText = ex.weightControllers[i].text.trim();
+        bestReps = ex.repControllers[i].text.trim();
+      }
+    }
+    final sets = ex.completedSetsCount;
+    final setsText = '$sets ${sets == 1 ? 'set' : 'sets'}';
+    if (best > 0) return '$setsText · $bestText ${Units.label} × $bestReps';
+    if (bestReps.isNotEmpty) return '$setsText · $bestReps reps';
+    return setsText;
+  }
+
+  Widget _buildExerciseSlot(_SessionExerciseState ex, int index) {
+    final key = _cardKeys.putIfAbsent(index, () => GlobalKey());
+    final child = index == _currentIndex
+        ? _buildExerciseCard(ex, index)
+        : _buildExerciseRow(ex, index);
+    return KeyedSubtree(key: key, child: child);
+  }
+
+  /// Folded exercise: a ticked summary when done, a short preview otherwise.
+  Widget _buildExerciseRow(_SessionExerciseState ex, int index) {
+    final done = ex.isAllCompleted;
+    final someDone = !done && ex.completedSetsCount > 0;
+    final earlier = !done && _isDoneEarlier(ex);
+    final upNext = index == _upNextIndex;
+    final target = ex.progression?.targetSummary.replaceFirst('Target: ', '');
+
+    final String subtitle;
+    if (done) {
+      subtitle = _doneSummary(ex);
+    } else if (someDone) {
+      subtitle = '${ex.completedSetsCount} of ${ex.isCompleted.length} sets done';
+    } else if (earlier) {
+      final n = _doneEarlier[ex.exerciseName.toLowerCase()] ?? 0;
+      subtitle = 'Done earlier today · $n ${n == 1 ? 'set' : 'sets'}';
+    } else if (ex.isTimed) {
+      subtitle = '${_timedMinutesOf(ex)} min';
+    } else {
+      subtitle = target == null
+          ? '${ex.isCompleted.length} sets'
+          : '${ex.isCompleted.length} sets · $target';
+    }
+    final ticked = done || earlier;
+
+    final Widget leading;
+    if (ticked) {
+      leading = Container(
+        width: 28.w,
+        height: 28.w,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: done ? ColorManager.success : ColorManager.success.withValues(alpha: 0.18),
+        ),
+        child: Icon(Icons.check_rounded,
+            size: 16.sp, color: done ? Colors.white : ColorManager.successText),
+      );
+    } else {
+      leading = Container(
+        width: 28.w,
+        height: 28.w,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: ColorManager.surfaceDark,
+          border: someDone
+              ? Border.all(color: ColorManager.successText, width: 1.5)
+              : null,
+        ),
+        child: Text(
+          '${index + 1}',
+          style: TextStyle(
+            color: ColorManager.textSecondary,
+            fontSize: 12.sp,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      key: Key('session_exercise_card_${ex.order}'),
+      padding: EdgeInsets.only(bottom: 8.h),
+      child: Material(
+        color: ColorManager.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(AppRadius.tile.r),
+          side: BorderSide(
+            color: upNext
+                ? ColorManager.primary.withValues(alpha: 0.35)
+                : ColorManager.divider,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          key: Key('session_exercise_open_${ex.order}'),
+          onTap: () => _openExercise(index),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+            child: Row(
+              children: [
+                leading,
+                SizedBox(width: 10.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ex.exerciseName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ticked ? ColorManager.textSecondary : ColorManager.textPrimary,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ticked ? ColorManager.successText : ColorManager.textTertiary,
+                          fontSize: 12.sp,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (upNext) ...[
+                  SizedBox(width: 8.w),
+                  Container(
+                    padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                    decoration: BoxDecoration(
+                      color: ColorManager.primarySoft,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Text(
+                      'Up next',
+                      style: TextStyle(
+                        color: ColorManager.primaryText,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+                SizedBox(width: 6.w),
+                done
+                    ? Text(
+                        'Edit',
+                        style: TextStyle(
+                          color: ColorManager.primaryText,
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      )
+                    : Icon(Icons.chevron_right_rounded,
+                        size: 20.sp, color: ColorManager.textTertiary),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   String _formatTimer(int seconds) {
@@ -979,7 +1345,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
               onPressed: () => Navigator.pop(c, true),
               style: ElevatedButton.styleFrom(
                   backgroundColor: ColorManager.primary),
-              child: const Text('Resume',
+              child: Text('Resume',
                   style: TextStyle(
                       color: ColorManager.onMint, fontWeight: FontWeight.bold)),
             ),
@@ -1034,6 +1400,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
             ex.isCompleted[j] = done[j];
           }
         }
+        _openIndex = null;
       });
     } catch (e) {
       debugPrint('Could not restore workout draft: $e');
@@ -1051,10 +1418,55 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       if (warm != null || cool != null) {
         setState(() {
           _isWarmupExpanded = warm ?? _isWarmupExpanded;
-          _isCooldownExpanded = cool ?? _isCooldownExpanded;
+          // Keep Cool-down collapsed on an empty Quick workout so the user can
+          // focus on picking or repeating exercises first.
+          _isCooldownExpanded =
+              _exercises.isEmpty ? false : (cool ?? _isCooldownExpanded);
         });
       }
     } catch (_) {}
+  }
+
+  Future<void> _loadRecentQuickSessions() async {
+    if (widget.dayName != DayWorkoutSessionPage.quickWorkoutName &&
+        _exercises.isNotEmpty) {
+      return;
+    }
+    try {
+      final sessions = await _logService.getSessionsFuture(limit: 20);
+      final quickName = DayWorkoutSessionPage.quickWorkoutName.toLowerCase();
+      final quickOnly = sessions
+          .where((s) =>
+              s.exercises.isNotEmpty &&
+              (s.dayName.trim().toLowerCase() == quickName ||
+                  s.workoutName.trim().toLowerCase() == quickName))
+          .toList()
+        ..sort((a, b) =>
+            RepeatWorkout.dateOf(b).compareTo(RepeatWorkout.dateOf(a)));
+      if (!mounted) return;
+      setState(() => _recentQuickSessions = quickOnly.take(10).toList());
+    } catch (_) {}
+  }
+
+  String _quickSessionTitle(WorkoutSession session) {
+    final names = session.exercises
+        .map((e) => e.exerciseName.trim())
+        .where((n) => n.isNotEmpty)
+        .toList();
+    if (names.isEmpty) return DayWorkoutSessionPage.quickWorkoutName;
+    if (names.length == 1) return names.first;
+    if (names.length == 2) return '${names[0]}, ${names[1]}';
+    return '${names.first} + ${names.length - 1} more';
+  }
+
+  String _quickDateHeader(DateTime dt) {
+    final now = DateTime.now();
+    final day = DateTime(dt.year, dt.month, dt.day);
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(day).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    return DateFormat('EEE, d MMM').format(dt);
   }
 
   Future<void> _rememberSection(String key, bool open) async {
@@ -1074,7 +1486,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         builder: (c) => AlertDialog(
           backgroundColor: ColorManager.surface,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-          title: Text('Exit Workout?', style: TextStyle(color: ColorManager.textPrimary)),
+          title: Text('Exit workout?', style: TextStyle(color: ColorManager.textPrimary)),
           content: Text('No sets have been logged yet.', style: TextStyle(color: ColorManager.textSecondary)),
           actions: [
             TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
@@ -1098,7 +1510,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           children: [
             Icon(Icons.save_outlined, color: ColorManager.primaryText, size: 22.sp),
             SizedBox(width: 8.w),
-            Text('Finish Early?', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+            Text('Finish early?', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
@@ -1108,7 +1520,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(c, 'continue'),
-            child: Text('Continue Workout', style: TextStyle(color: ColorManager.textTertiary)),
+            child: Text('Continue workout', style: TextStyle(color: ColorManager.textTertiary)),
           ),
           TextButton(
             onPressed: () => Navigator.pop(c, 'discard'),
@@ -1120,7 +1532,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
               backgroundColor: ColorManager.primary,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
             ),
-            child: const Text('Save & Finish', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
+            child: Text('Save & finish', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -1220,7 +1632,6 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         if (leave && mounted) _closeSession();
       },
       child: Scaffold(
-        backgroundColor: ColorManager.background,
         appBar: AppBar(
           backgroundColor: ColorManager.surface,
           elevation: 0,
@@ -1235,40 +1646,64 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           title: Column(
             children: [
               Text(
-                widget.dayName == DayWorkoutSessionPage.quickWorkoutName
-                    ? DayWorkoutSessionPage.quickWorkoutName
-                    : '${widget.dayName} Routine',
+                widget.title ??
+                    (widget.dayName == DayWorkoutSessionPage.quickWorkoutName
+                        ? DayWorkoutSessionPage.quickWorkoutName
+                        : '${widget.dayName} Routine'),
+                key: const Key('session_title'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontWeight: FontWeight.bold,
                   fontSize: 16.sp,
                 ),
               ),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.timer_outlined, size: 12.sp, color: ColorManager.primaryText),
-                    SizedBox(width: 4.w),
-                    Text(_formatTimer(_elapsedSeconds), style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
-                    SizedBox(width: 8.w),
-                    Text('•', style: TextStyle(color: ColorManager.textTertiary)),
-                    SizedBox(width: 8.w),
-                    Text('${Units.fmt(_totalSessionVolume, 0)} ${Units.label}', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
-                    SizedBox(width: 8.w),
-                    Text('•', style: TextStyle(color: ColorManager.textTertiary)),
-                    SizedBox(width: 8.w),
-                    Text('$_totalCompletedSets/$_totalPlannedSets sets', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
-                  ],
-                ),
+              // Top bar: title and the timer only. Sets and volume sit in
+              // the slim progress row underneath.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.timer_outlined, size: 14.sp, color: ColorManager.primaryText),
+                  SizedBox(width: 4.w),
+                  Text(_formatTimer(_elapsedSeconds), style: TextStyle(color: ColorManager.primaryText, fontSize: 14.sp, fontWeight: FontWeight.bold)),
+                ],
               ),
             ],
+          ),
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(30.h),
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 8.h),
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      Text('$_totalCompletedSets/$_totalPlannedSets sets', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp, fontWeight: FontWeight.w600)),
+                      const Spacer(),
+                      Text('${Units.fmt(_totalSessionVolume, 0)} ${Units.label} lifted', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
+                    ],
+                  ),
+                  SizedBox(height: 4.h),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(3.r),
+                    child: LinearProgressIndicator(
+                      value: _totalPlannedSets > 0
+                          ? (_totalCompletedSets / _totalPlannedSets).clamp(0.0, 1.0)
+                          : 0.0,
+                      minHeight: 3.h,
+                      color: ColorManager.primary,
+                      backgroundColor: ColorManager.divider,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
           actions: [
             IconButton(
               icon: Icon(Icons.fitness_center_rounded, color: ColorManager.primaryText, size: 20.sp),
-              tooltip: 'Plate Calculator',
+              tooltip: 'Plate calculator',
               onPressed: () => PlateCalculatorSheet.show(context),
             ),
             Padding(
@@ -1295,6 +1730,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
           children: [
             // Single Scrollable Table of Warmup, Exercises, and Cooldown
             ListView.builder(
+              cacheExtent: 600,
               padding: EdgeInsets.only(
                 left: 14.w,
                 right: 14.w,
@@ -1306,9 +1742,15 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 if (_showHowTo && rawIndex == 0) return _buildHowToCard();
                 final index = _showHowTo ? rawIndex - 1 : rawIndex;
                 if (index == 0) {
-                  return _buildWarmupCard();
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildEarlierTodayNote(),
+                      _buildWarmupCard(),
+                    ],
+                  );
                 } else if (index <= _exercises.length) {
-                  return _buildExerciseCard(_exercises[index - 1], index - 1);
+                  return _buildExerciseSlot(_exercises[index - 1], index - 1);
                 } else if (index == _exercises.length + 1) {
                   return _buildAddExerciseButton();
                 } else {
@@ -1424,18 +1866,17 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
 
     return Container(
       key: Key('session_exercise_card_${ex.order}'),
-      margin: EdgeInsets.only(bottom: 16.h),
+      margin: EdgeInsets.only(bottom: 8.h),
       decoration: BoxDecoration(
         color: ColorManager.surface,
-        boxShadow: ColorManager.cardShadow,
         borderRadius: BorderRadius.circular(AppRadius.tile.r),
         border: Border.all(
           color: ex.isAllCompleted
               ? ColorManager.successText.withValues(alpha: 0.5)
-              : ColorManager.divider,
+              : ColorManager.primary.withValues(alpha: 0.45),
         ),
       ),
-      padding: EdgeInsets.all(14.w),
+      padding: EdgeInsets.fromLTRB(12.w, 10.h, 12.w, 4.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1459,7 +1900,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                                 '${exerciseIndex + 1}. ${ex.exerciseName}',
                                 style: TextStyle(
                                   color: ColorManager.textPrimary,
-                                  fontSize: 16.sp,
+                                  fontSize: 14.sp,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
@@ -1473,33 +1914,25 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                           ],
                         ),
                         SizedBox(height: 2.h),
-                        Wrap(
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8.w,
-                          runSpacing: 4.h,
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-                              decoration: BoxDecoration(
-                                color: ColorManager.surfaceDark,
-                                borderRadius: BorderRadius.circular(4.r),
-                              ),
-                              child: Text(
-                                isCompound ? 'MAIN LIFT' : 'EXTRA',
+                        Text.rich(
+                          TextSpan(
+                            children: [
+                              TextSpan(
+                                text: isCompound ? 'Main lift' : 'Extra',
                                 style: TextStyle(
-                                  color: isCompound ? ColorManager.primaryText : ColorManager.textTertiary,
-                                  fontSize: 12.sp,
-                                  fontWeight: FontWeight.bold,
+                                  color: isCompound ? ColorManager.primaryText : ColorManager.textSecondary,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ),
-                            Text(
-                              '${ex.completedSetsCount}/${ex.isCompleted.length} sets completed',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
-                            ),
-                          ],
+                              TextSpan(
+                                text: ' · ${ex.completedSetsCount}/${ex.isCompleted.length} sets'
+                                    '${ex.previousLog != null && ex.previousLog!.sets.isNotEmpty ? ' · Last ${Units.fmtSmart(ex.previousLog!.sets.reduce((a, b) => a.weight >= b.weight ? a : b).weight)} ${Units.label}×${ex.previousLog!.sets.reduce((a, b) => a.weight >= b.weight ? a : b).reps}' : ''}',
+                              ),
+                            ],
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                         ),
                       ],
                     ),
@@ -1507,68 +1940,39 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 ),
               ),
               SizedBox(width: 6.w),
-              // Guide / Video Demonstration Button
-              InkWell(
+              // Guide and Swap as small icon buttons: less text on the card.
+              _buildCardIconButton(
                 key: Key('session_exercise_guide_${ex.order}'),
+                icon: Icons.ondemand_video_rounded,
+                tooltip: 'How to do it',
                 onTap: () => _showExerciseDetails(ex),
-                borderRadius: BorderRadius.circular(8.r),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-                  decoration: BoxDecoration(
-                    color: ColorManager.surfaceDark,
-                    borderRadius: BorderRadius.circular(8.r),
-                    border: Border.all(color: ColorManager.divider),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.ondemand_video_rounded, size: 14.sp, color: ColorManager.primaryText),
-                      SizedBox(width: 4.w),
-                      Text('Guide', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
               ),
               SizedBox(width: 6.w),
-              // Swap Button
-              InkWell(
+              _buildCardIconButton(
                 key: Key('session_exercise_swap_${ex.order}'),
+                icon: Icons.swap_horiz_rounded,
+                tooltip: 'Swap exercise',
                 onTap: () => _showSubstituteModal(ex),
-                borderRadius: BorderRadius.circular(8.r),
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 5.h),
-                  decoration: BoxDecoration(
-                    color: ColorManager.surfaceDark,
-                    borderRadius: BorderRadius.circular(8.r),
-                    border: Border.all(color: ColorManager.divider),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.swap_horiz_rounded, size: 14.sp, color: ColorManager.primaryText),
-                      SizedBox(width: 4.w),
-                      Text('Swap', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                ),
               ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 8.h),
+
+          // Timed cardio: minutes and one tick, no weight or reps.
+          if (ex.isTimed) _buildTimedRow(ex),
 
           // 2. Progressive Overload Target Banner (Deterministic Double Progression)
-          if (ex.progression != null)
+          if (ex.progression != null && !ex.isTimed)
             Container(
-              margin: EdgeInsets.only(bottom: 12.h),
-              padding: EdgeInsets.all(10.w),
+              margin: EdgeInsets.only(bottom: 8.h),
+              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 8.h),
               decoration: BoxDecoration(
                 color: ColorManager.primary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(10.r),
-                border: Border.all(color: ColorManager.primary.withValues(alpha: 0.25)),
               ),
               child: Row(
                 children: [
-                  Icon(Icons.bolt_rounded, color: ColorManager.primaryText, size: 18.sp),
+                  Icon(Icons.bolt_rounded, color: ColorManager.primaryText, size: 16.sp),
                   SizedBox(width: 8.w),
                   Expanded(
                     child: Column(
@@ -1600,7 +2004,9 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                         SizedBox(height: 2.h),
                         Text(
                           ex.progression!.reason,
-                          style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp, height: 1.3),
                         ),
                       ],
                     ),
@@ -1609,28 +2015,84 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
               ),
             ),
 
-          // 3. Set Table Headers: [SET] | [PREV] | [KG] | [REPS] | [DONE]
+          // 3. Minimal Pill Table Headers: [SET] | [WEIGHT] | [REPS] | [DONE]
+          if (!ex.isTimed)
           Padding(
-            padding: EdgeInsets.symmetric(vertical: 4.h),
+            padding: EdgeInsets.only(bottom: 2.h),
             child: Row(
               children: [
-                SizedBox(width: 28.w, child: Center(child: Text('SET', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
-                SizedBox(width: 56.w, child: Center(child: Text('LAST', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
-                Expanded(flex: 6, child: Center(child: Text(Units.label.toUpperCase(), style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
-                Expanded(flex: 5, child: Center(child: Text('REPS', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
-                SizedBox(width: 48.w, child: Center(child: Text('DONE', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold)))),
+                SizedBox(
+                  width: 30.w,
+                  child: Center(
+                    child: Text(
+                      'SET',
+                      style: TextStyle(
+                        color: ColorManager.textTertiary,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  flex: 5,
+                  child: Center(
+                    child: Text(
+                      Units.label.toUpperCase(),
+                      style: TextStyle(
+                        color: ColorManager.textTertiary,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                Expanded(
+                  flex: 4,
+                  child: Center(
+                    child: Text(
+                      'REPS',
+                      style: TextStyle(
+                        color: ColorManager.textTertiary,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: 8.w),
+                SizedBox(
+                  width: 40.w,
+                  child: Center(
+                    child: Text(
+                      'DONE',
+                      style: TextStyle(
+                        color: ColorManager.textTertiary,
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
-          const Divider(height: 1),
 
-          // 4. Set Rows
-          ...List.generate(ex.isCompleted.length, (setIdx) {
-            return _buildSetRow(ex, setIdx, isCompound);
-          }),
+          // 4. Pill-Style Set Rows
+          if (!ex.isTimed)
+            ...List.generate(ex.isCompleted.length, (setIdx) {
+              return _buildSetRow(ex, setIdx, isCompound);
+            }),
 
-          // 5. Card Footer: [+ Add Set] & [- Remove Set]
-          SizedBox(height: 8.h),
+          // 5. Clean Card Footer: [+ Add Set] & [- Remove Set]
+          SizedBox(height: 2.h),
+          if (!ex.isTimed)
           Row(
             children: [
               TextButton.icon(
@@ -1641,24 +2103,11 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                   });
                   _saveDraft();
                 },
-                icon: Icon(Icons.add_rounded, size: 14.sp, color: ColorManager.primaryText),
-                label: Text('Add Set', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
+                style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                icon: Icon(Icons.add_rounded, size: 16.sp, color: ColorManager.primaryText),
+                label: Text('Add set', style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold)),
               ),
-              Expanded(
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton(
-                    key: Key('session_weight_step_${ex.order}'),
-                    onPressed: () => _cycleWeightStep(ex, isCompound),
-                    child: Text(
-                      '± ${_fmtKg(_stepFor(ex, isCompound))} ${Units.label} per tap',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
-                    ),
-                  ),
-                ),
-              ),
+              const Spacer(),
               if (ex.isCompleted.length > 1)
                 TextButton(
                   key: Key('session_remove_set_${ex.order}'),
@@ -1668,7 +2117,10 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                     });
                     _saveDraft();
                   },
-                  child: Text('Remove Set', style: TextStyle(color: ColorManager.errorText, fontSize: 12.sp)),
+                  // Quiet grey (not red) so it isn't mistaken for the main action
+                  // mid-workout; it removes the last set only.
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+                  child: Text('Remove last set', style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp)),
                 ),
             ],
           ),
@@ -1677,246 +2129,343 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
     );
   }
 
+  static bool _isCardioExercise(String name) {
+    final n = name.toLowerCase();
+    return ExerciseData.cardio.any((e) => e.name.toLowerCase() == n);
+  }
+
+  int _timedMinutesOf(_SessionExerciseState ex) =>
+      int.tryParse(ex.repControllers.first.text.trim()) ?? ex.timedMinutes ?? 10;
+
+  /// One row for timed cardio: "10 min" with − / + and a done tick.
+  Widget _buildTimedRow(_SessionExerciseState ex) {
+    final done = ex.isCompleted.first;
+    final minutes = _timedMinutesOf(ex);
+    void setMinutes(int m) {
+      setState(() => ex.setProgrammaticReps(0, '${m.clamp(1, 180)}'));
+      _saveDraft();
+    }
+
+    Widget stepButton(String key, IconData icon, VoidCallback? onTap) =>
+        InkWell(
+          key: Key(key),
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18.r),
+          child: Container(
+            width: 34.w,
+            height: 34.w,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: ColorManager.surfaceDark,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18.sp, color: ColorManager.primaryText),
+          ),
+        );
+
+    return Padding(
+      key: Key('session_timed_row_${ex.order}'),
+      padding: EdgeInsets.only(top: 4.h, bottom: 8.h),
+      child: Row(
+        children: [
+          Icon(Icons.timer_outlined, size: 20.sp, color: ColorManager.primaryText),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Text(
+              '$minutes min',
+              key: Key('session_timed_minutes_${ex.order}'),
+              style: TextStyle(
+                color: ColorManager.textPrimary,
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          stepButton('session_timed_less_${ex.order}', Icons.remove_rounded,
+              done || minutes <= 1 ? null : () => setMinutes(minutes - 1)),
+          SizedBox(width: 8.w),
+          stepButton('session_timed_more_${ex.order}', Icons.add_rounded,
+              done ? null : () => setMinutes(minutes + 1)),
+          SizedBox(width: 12.w),
+          InkWell(
+            key: Key('session_timed_done_${ex.order}'),
+            onTap: () {
+              setState(() => ex.isCompleted[0] = !ex.isCompleted[0]);
+              if (ex.isCompleted[0]) {
+                Haptics.light();
+                _skipRestTimer();
+                _advanceIfDone(ex);
+              }
+              _saveDraft();
+            },
+            borderRadius: BorderRadius.circular(22.r),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 36.w,
+              height: 36.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: done ? ColorManager.success : ColorManager.surfaceDark,
+              ),
+              child: Icon(
+                Icons.check_rounded,
+                size: 20.sp,
+                color: done ? Colors.white : ColorManager.textTertiary,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCardIconButton({
+    required Key key,
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback onTap,
+  }) {
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        key: key,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8.r),
+        child: Container(
+          width: 34.w,
+          height: 34.w,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: ColorManager.surfaceDark,
+            borderRadius: BorderRadius.circular(8.r),
+          ),
+          child: Icon(icon, size: 18.sp, color: ColorManager.primaryText),
+        ),
+      ),
+    );
+  }
+
   Widget _buildSetRow(_SessionExerciseState ex, int setIdx, bool isCompound) {
     final isDone = ex.isCompleted[setIdx];
+    final firstOpenIdx = ex.isCompleted.indexOf(false);
+    final bool isActiveNext = !isDone && setIdx == firstOpenIdx;
     final resolvedExercise = _resolveExerciseForSession(ex);
     final isBarbell = PlateCalculatorSheet.isBarbellExercise(
       name: resolvedExercise.name,
       equipment: resolvedExercise.equipment,
     );
+    final pillColor = isDone
+        ? ColorManager.success.withValues(alpha: 0.14)
+        : ColorManager.surfaceDark;
 
-    // Previous Performance Ghost Value
-    String prevStr = '—';
-    if (ex.previousLog != null && setIdx < ex.previousLog!.sets.length) {
-      final prevSet = ex.previousLog!.sets[setIdx];
-      prevStr = '${Units.fmtSmart(prevSet.weight)}×${prevSet.reps}';
-    }
-
-    final row = Container(
+    final row = Padding(
       padding: EdgeInsets.symmetric(vertical: 2.h),
-      decoration: BoxDecoration(
-        // Soft green wash on a finished set; works on dark and white cards.
-        color: isDone ? ColorManager.success.withValues(alpha: 0.12) : Colors.transparent,
-        borderRadius: BorderRadius.circular(8.r),
-      ),
       child: Row(
         children: [
-          // 1. Set Number Badge
+          // 1. Minimal Set Number / Active Dot / Set-Type Trigger
           SizedBox(
-            width: 28.w,
-            child: Center(
-              child: Tooltip(
-                message: 'Tap to mark as warm-up, drop set or to failure',
-                child: InkWell(
-                  key: Key('session_set_type_${ex.order}_$setIdx'),
-                  onTap: () => _showSetTypeSheet(ex, setIdx),
-                  borderRadius: BorderRadius.circular(10.r),
-                  child: SizedBox(
-                    width: 28.w,
-                    height: 44.h,
-                    child: Center(
-                      child: Container(
-                        width: 22.w,
-                        height: 22.h,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: isDone
-                              ? ColorManager.successDark
-                              : _setTypeColor(ex.setTypes[setIdx])
-                                  .withValues(alpha: ex.setTypes[setIdx] == SetType.normal ? 1 : 0.25),
-                          border: ex.setTypes[setIdx] == SetType.normal
-                              ? null
-                              : Border.all(color: _setTypeColor(ex.setTypes[setIdx]), width: 1),
-                        ),
-                        child: Center(
-                          child: Text(
-                            _setTypeLabel(ex.setTypes[setIdx], setIdx),
-                            style: TextStyle(
-                              color: isDone ? Colors.white : ColorManager.textSecondary,
-                              fontSize: 12.sp,
-                              fontWeight: FontWeight.bold,
+            width: 30.w,
+            height: 34.h,
+            child: Tooltip(
+              message: 'Tap to mark as warm-up, drop set or to failure',
+              child: InkWell(
+                key: Key('session_set_type_${ex.order}_$setIdx'),
+                onTap: () => _showSetTypeSheet(ex, setIdx),
+                borderRadius: BorderRadius.circular(14.r),
+                child: Center(
+                  child: ex.setTypes[setIdx] != SetType.normal
+                      ? Container(
+                          width: 22.w,
+                          height: 22.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: _setTypeColor(ex.setTypes[setIdx]).withValues(alpha: 0.18),
+                            border: Border.all(color: _setTypeColor(ex.setTypes[setIdx]), width: 1),
+                          ),
+                          child: Center(
+                            child: Text(
+                              _setTypeLabel(ex.setTypes[setIdx], setIdx),
+                              style: TextStyle(
+                                color: _setTypeColor(ex.setTypes[setIdx]),
+                                fontSize: 11.sp,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
-                  ),
+                        )
+                      : isActiveNext
+                          ? Container(
+                              width: 7.w,
+                              height: 7.w,
+                              decoration: const BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: ColorManager.calorie,
+                              ),
+                            )
+                          : Text(
+                              '${setIdx + 1}',
+                              style: TextStyle(
+                                color: isDone ? ColorManager.successText : ColorManager.textSecondary,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
                 ),
               ),
             ),
           ),
+          SizedBox(width: 8.w),
 
-          // 2. Ghost Text: Previous Performance
-          SizedBox(
-            width: 56.w,
-            child: Center(
-              child: Text(
-                prevStr,
-                style: TextStyle(
-                  color: ColorManager.textTertiary,
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-
-          // 3. Weight Input Field + Stepper (+ Barbell Plate Calculator)
+          // 2. Weight Stadium Pill ([ 80 kg ]) — tap to type, long-press for quick +/- stepper
           Expanded(
-            flex: 6,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildStepperButton(
-                  icon: Icons.remove,
-                  onTap: isDone ? null : () {
-                    final curr = double.tryParse(ex.weightControllers[setIdx].text) ?? 0.0;
-                    final next = (curr - _stepFor(ex, isCompound)).clamp(0.0, 500.0);
-                    ex.weightControllers[setIdx].text = _fmtKg(next);
-                    setState(() {});
-                  },
+            flex: 5,
+            child: GestureDetector(
+              onLongPress: isDone ? null : () => _showQuickSetAdjustSheet(ex, setIdx, isCompound),
+              child: Container(
+                height: 34.h,
+                padding: EdgeInsets.symmetric(horizontal: isBarbell ? 6.w : 10.w),
+                decoration: BoxDecoration(
+                  color: pillColor,
+                  borderRadius: BorderRadius.circular(22.r),
                 ),
-                SizedBox(width: isBarbell ? 2.w : 4.w),
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: isBarbell ? 38.w : 46.w),
-                    child: SizedBox(
-                      height: 36.h,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
                       child: TextField(
                         key: Key('session_weight_input_${ex.order}_$setIdx'),
                         controller: ex.weightControllers[setIdx],
                         enabled: !isDone,
                         keyboardType: const TextInputType.numberWithOptions(decimal: true),
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: ColorManager.textPrimary,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
                         decoration: InputDecoration(
-                          hintText: '—',
-                          hintStyle: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
-                          contentPadding: EdgeInsets.zero,
-                          filled: true,
-                          fillColor: ColorManager.surfaceDark,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6.r), borderSide: BorderSide.none),
+                          hintText: '0',
+                          hintStyle: TextStyle(color: ColorManager.textTertiary, fontSize: 14.sp),
+                          isDense: true,
+                          filled: false,
+                          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
                         ),
                       ),
                     ),
-                  ),
+                    Text(
+                      Units.label,
+                      style: TextStyle(
+                        color: ColorManager.textSecondary,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    if (isBarbell) ...[
+                      SizedBox(width: 4.w),
+                      _buildPlateCalcButton(ex, setIdx, isDone),
+                    ],
+                  ],
                 ),
-                SizedBox(width: isBarbell ? 2.w : 4.w),
-                _buildStepperButton(
-                  icon: Icons.add,
-                  onTap: isDone ? null : () {
-                    final curr = double.tryParse(ex.weightControllers[setIdx].text) ?? 0.0;
-                    final next = (curr + _stepFor(ex, isCompound)).clamp(0.0, 500.0);
-                    ex.weightControllers[setIdx].text = _fmtKg(next);
-                    setState(() {});
-                  },
-                ),
-                if (isBarbell) ...[
-                  SizedBox(width: 3.w),
-                  _buildPlateCalcButton(ex, setIdx, isDone),
-                ],
-              ],
+              ),
             ),
           ),
+          SizedBox(width: 8.w),
 
-          // 4. Reps Input Field + Stepper
+          // 3. Reps Stadium Pill ([ 6x ]) — tap to type, long-press for quick +/- stepper
           Expanded(
-            flex: 5,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildStepperButton(
-                  icon: Icons.remove,
-                  onTap: isDone ? null : () {
-                    final curr = int.tryParse(ex.repControllers[setIdx].text) ?? ex.defaultReps;
-                    final next = (curr - 1).clamp(1, 100);
-                    ex.repControllers[setIdx].text = '$next';
-                    setState(() {});
-                  },
+            flex: 4,
+            child: GestureDetector(
+              onLongPress: isDone ? null : () => _showQuickSetAdjustSheet(ex, setIdx, isCompound),
+              child: Container(
+                height: 34.h,
+                padding: EdgeInsets.symmetric(horizontal: 10.w),
+                decoration: BoxDecoration(
+                  color: pillColor,
+                  borderRadius: BorderRadius.circular(22.r),
                 ),
-                SizedBox(width: 4.w),
-                Flexible(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: 38.w),
-                    child: SizedBox(
-                      height: 36.h,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Expanded(
                       child: TextField(
                         key: Key('session_reps_input_${ex.order}_$setIdx'),
                         controller: ex.repControllers[setIdx],
                         enabled: !isDone,
                         keyboardType: TextInputType.number,
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: ColorManager.textPrimary, fontSize: 13.sp, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                          color: ColorManager.textPrimary,
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w700,
+                        ),
                         decoration: InputDecoration(
-                          contentPadding: EdgeInsets.zero,
-                          filled: true,
-                          fillColor: ColorManager.surfaceDark,
-                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(6.r), borderSide: BorderSide.none),
+                          hintText: '${ex.defaultReps}',
+                          hintStyle: TextStyle(color: ColorManager.textTertiary, fontSize: 14.sp),
+                          isDense: true,
+                          filled: false,
+                          contentPadding: EdgeInsets.symmetric(vertical: 8.h),
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          disabledBorder: InputBorder.none,
                         ),
                       ),
                     ),
-                  ),
+                    Text(
+                      'x',
+                      style: TextStyle(
+                        color: ColorManager.textSecondary,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
-                SizedBox(width: 4.w),
-                _buildStepperButton(
-                  icon: Icons.add,
-                  onTap: isDone ? null : () {
-                    final curr = int.tryParse(ex.repControllers[setIdx].text) ?? ex.defaultReps;
-                    final next = curr + 1;
-                    ex.repControllers[setIdx].text = '$next';
-                    setState(() {});
-                  },
-                ),
-              ],
+              ),
             ),
           ),
+          SizedBox(width: 8.w),
 
-          // 5. 1-Tap Done Button
+          // 4. Clean Circular Check Toggle (Green filled circle when completed)
           SizedBox(
-            width: 48.w,
-            child: Center(
-              child: InkWell(
-                key: Key('session_set_done_${ex.order}_$setIdx'),
-                onTap: () {
-                  setState(() {
-                    ex.isCompleted[setIdx] = !ex.isCompleted[setIdx];
-                  });
+            width: 40.w,
+            height: 40.h,
+            child: InkWell(
+              key: Key('session_set_done_${ex.order}_$setIdx'),
+              onTap: () {
+                setState(() {
+                  ex.isCompleted[setIdx] = !ex.isCompleted[setIdx];
+                });
 
-                  if (ex.isCompleted[setIdx]) {
-                    // Felt confirmation for every ticked set.
-                    Haptics.light();
-                    // Rest only while sets remain. After the last set of the
-                    // whole workout there is nothing to rest for.
-                    if (_totalCompletedSets < _totalPlannedSets) {
-                      _triggerRestTimer(isCompound);
-                    } else {
-                      _skipRestTimer();
-                    }
+                if (ex.isCompleted[setIdx]) {
+                  Haptics.light();
+                  if (_totalCompletedSets < _totalPlannedSets) {
+                    _triggerRestTimer(isCompound);
+                  } else {
+                    _skipRestTimer();
                   }
-                  _saveDraft();
-                },
-                borderRadius: BorderRadius.circular(10.r),
-                child: SizedBox(
-                  width: 48.w,
-                  height: 44.h,
-                  child: Center(
-                    child: Container(
-                      width: 32.w,
-                      height: 32.h,
-                      decoration: BoxDecoration(
-                        // Deep green so the white tick stays readable (5.5:1).
-                        color: isDone ? ColorManager.successDark : ColorManager.surfaceDark,
-                        borderRadius: BorderRadius.circular(8.r),
-                        border: Border.all(
-                          color: isDone ? ColorManager.successDark : ColorManager.divider,
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.check_rounded,
-                        size: 16.sp,
-                        color: isDone ? Colors.white : ColorManager.textTertiary,
-                      ),
-                    ),
+                  _advanceIfDone(ex);
+                }
+                _saveDraft();
+              },
+              borderRadius: BorderRadius.circular(22.r),
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  width: 32.w,
+                  height: 32.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isDone ? ColorManager.success : ColorManager.surfaceDark,
+                  ),
+                  child: Icon(
+                    Icons.check_rounded,
+                    size: 18.sp,
+                    color: isDone ? Colors.white : ColorManager.textTertiary,
                   ),
                 ),
               ),
@@ -1937,7 +2486,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
         padding: EdgeInsets.only(right: 16.w),
         decoration: BoxDecoration(
           color: ColorManager.error.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(8.r),
+          borderRadius: BorderRadius.circular(22.r),
         ),
         child: Icon(Icons.delete_outline_rounded,
             color: ColorManager.errorText, size: 20.sp),
@@ -1948,6 +2497,132 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       },
       child: row,
     );
+  }
+
+  Future<void> _showQuickSetAdjustSheet(
+    _SessionExerciseState ex,
+    int setIdx,
+    bool isCompound,
+  ) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ColorManager.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (_, setModalState) {
+            final weightText = ex.weightControllers[setIdx].text.isEmpty
+                ? '0'
+                : ex.weightControllers[setIdx].text;
+            final repsText = ex.repControllers[setIdx].text.isEmpty
+                ? '${ex.defaultReps}'
+                : ex.repControllers[setIdx].text;
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 20.h),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Set ${setIdx + 1} · ${ex.exerciseName}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: ColorManager.textPrimary,
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 16.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Weight (${Units.label})', style: TextStyle(color: ColorManager.textSecondary, fontSize: 14.sp)),
+                        Row(
+                          children: [
+                            _buildStepperButton(
+                              icon: Icons.remove,
+                              onTap: () {
+                                final curr = double.tryParse(ex.weightControllers[setIdx].text) ?? 0.0;
+                                final next = (curr - _stepFor(ex, isCompound)).clamp(0.0, 500.0);
+                                ex.weightControllers[setIdx].text = _fmtKg(next);
+                                setState(() {});
+                                setModalState(() {});
+                              },
+                            ),
+                            SizedBox(width: 12.w),
+                            Text('$weightText ${Units.label}', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                            SizedBox(width: 12.w),
+                            _buildStepperButton(
+                              icon: Icons.add,
+                              onTap: () {
+                                final curr = double.tryParse(ex.weightControllers[setIdx].text) ?? 0.0;
+                                final next = (curr + _stepFor(ex, isCompound)).clamp(0.0, 500.0);
+                                ex.weightControllers[setIdx].text = _fmtKg(next);
+                                setState(() {});
+                                setModalState(() {});
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 12.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Reps', style: TextStyle(color: ColorManager.textSecondary, fontSize: 14.sp)),
+                        Row(
+                          children: [
+                            _buildStepperButton(
+                              icon: Icons.remove,
+                              onTap: () {
+                                final curr = int.tryParse(ex.repControllers[setIdx].text) ?? ex.defaultReps;
+                                final next = (curr - 1).clamp(1, 100);
+                                ex.repControllers[setIdx].text = '$next';
+                                setState(() {});
+                                setModalState(() {});
+                              },
+                            ),
+                            SizedBox(width: 12.w),
+                            Text('${repsText}x', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+                            SizedBox(width: 12.w),
+                            _buildStepperButton(
+                              icon: Icons.add,
+                              onTap: () {
+                                final curr = int.tryParse(ex.repControllers[setIdx].text) ?? ex.defaultReps;
+                                final next = curr + 1;
+                                ex.repControllers[setIdx].text = '$next';
+                                setState(() {});
+                                setModalState(() {});
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                    SizedBox(height: 8.h),
+                    TextButton(
+                      onPressed: () {
+                        _cycleWeightStep(ex, isCompound);
+                        setModalState(() {});
+                      },
+                      child: Text(
+                        'Step size: ± ${_fmtKg(_stepFor(ex, isCompound))} ${Units.label} (tap to change)',
+                        style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+    _saveDraft();
   }
 
   Widget _buildStepperButton({required IconData icon, VoidCallback? onTap}) {
@@ -1982,7 +2657,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
 
   Widget _buildPlateCalcButton(_SessionExerciseState ex, int setIdx, bool isDone) {
     return Tooltip(
-      message: 'Barbell Plate Calculator',
+      message: 'Barbell plate calculator',
       child: InkWell(
         key: Key('session_plate_calc_${ex.order}_$setIdx'),
         onTap: isDone ? null : () => _openPlateCalculator(ex, setIdx),
@@ -2208,7 +2883,11 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
       setTypes: List.generate(sets, (_) => SetType.normal),
       isCompleted: List.generate(sets, (_) => false),
     );
-    setState(() => _exercises.add(ex));
+    setState(() {
+      _exercises.add(ex);
+      _openIndex = _exercises.length - 1;
+    });
+    _scrollToCard(_exercises.length - 1);
     _loadHistoryAndProgression();
   }
 
@@ -2504,6 +3183,131 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                   borderRadius: BorderRadius.circular(AppRadius.button.r)),
             ),
           ),
+          if (isEmptyQuickStart && _recentQuickSessions.isNotEmpty) ...[
+            SizedBox(height: 16.h),
+            Text(
+              'Previous quick workouts',
+              key: const Key('session_recent_workouts_header'),
+              style: TextStyle(
+                color: ColorManager.textPrimary,
+                fontSize: 14.sp,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            SizedBox(height: 8.h),
+            ...() {
+              final grouped = <String, List<WorkoutSession>>{};
+              for (final s in _recentQuickSessions) {
+                final header = _quickDateHeader(RepeatWorkout.dateOf(s));
+                grouped.putIfAbsent(header, () => []).add(s);
+              }
+              final widgets = <Widget>[];
+              for (final entry in grouped.entries) {
+                widgets.add(
+                  Padding(
+                    padding: EdgeInsets.only(top: 6.h, bottom: 6.h, left: 2.w),
+                    child: Text(
+                      entry.key,
+                      style: TextStyle(
+                        color: ColorManager.textSecondary,
+                        fontSize: 12.sp,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                );
+                for (final session in entry.value) {
+                  final title = _quickSessionTitle(session);
+                  final count = session.exercises.length;
+                  final countLabel =
+                      count == 1 ? '1 exercise' : '$count exercises';
+                  final timeLabel =
+                      DateFormat('h:mm a').format(RepeatWorkout.dateOf(session));
+                  widgets.add(
+                    Container(
+                      margin: EdgeInsets.only(bottom: 8.h),
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 12.w, vertical: 10.h),
+                      decoration: BoxDecoration(
+                        color: ColorManager.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.tile.r),
+                        border: Border.all(color: ColorManager.divider),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.all(8.w),
+                            decoration: BoxDecoration(
+                              color:
+                                  ColorManager.primary.withValues(alpha: 0.12),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.fitness_center_rounded,
+                              size: 16.sp,
+                              color: ColorManager.primaryText,
+                            ),
+                          ),
+                          SizedBox(width: 10.w),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: ColorManager.textPrimary,
+                                    fontSize: 13.5.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                Text(
+                                  '$countLabel · $timeLabel',
+                                  style: TextStyle(
+                                    color: ColorManager.textTertiary,
+                                    fontSize: 11.5.sp,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 8.w),
+                          TextButton.icon(
+                            key: Key('quick_repeat_${session.id}'),
+                            onPressed: () =>
+                                launchRepeatWorkout(context, session),
+                            style: TextButton.styleFrom(
+                              backgroundColor:
+                                  ColorManager.primary.withValues(alpha: 0.14),
+                              foregroundColor: ColorManager.primaryText,
+                              padding: EdgeInsets.symmetric(
+                                  horizontal: 10.w, vertical: 6.h),
+                              minimumSize: Size.zero,
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                            icon: Icon(Icons.replay_rounded, size: 14.sp),
+                            label: Text(
+                              'Repeat',
+                              style: TextStyle(
+                                fontSize: 12.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+              }
+              return widgets;
+            }(),
+          ],
         ],
       ),
     );
@@ -2548,7 +3352,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 ? SizedBox(
                     width: 20.w,
                     height: 20.h,
-                    child: const CircularProgressIndicator(
+                    child: CircularProgressIndicator(
                         strokeWidth: 2, color: ColorManager.onMint))
                 : Text('Finish workout',
                     style: TextStyle(
@@ -2587,7 +3391,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'REST TIMER',
+                    'Rest timer',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: ColorManager.primaryText, fontSize: 11.sp, fontWeight: FontWeight.bold, letterSpacing: 0.6),
@@ -2681,7 +3485,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Dynamic Warm-Up (5–10 min)',
+                          'Dynamic warm-up (5–10 min)',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 13.sp,
@@ -2690,7 +3494,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                         ),
                         SizedBox(height: 2.h),
                         Text(
-                          'Prepare muscles, activate joint capsules & raise core temp',
+                          '5 minutes of easy moves to warm up your body before lifting',
                           style: TextStyle(
                             color: ColorManager.textSecondary,
                             fontSize: 12.sp,
@@ -2803,7 +3607,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Cool-Down & Recovery (5 min)',
+                          'Cool-down & recovery (5 min)',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 13.sp,
@@ -2812,7 +3616,7 @@ class _DayWorkoutSessionPageState extends State<DayWorkoutSessionPage>
                         ),
                         SizedBox(height: 2.h),
                         Text(
-                          'Gentle stretching, parasympathetic reset & stiffness reduction',
+                          'A few gentle stretches to relax and feel less stiff tomorrow',
                           style: TextStyle(
                             color: ColorManager.textSecondary,
                             fontSize: 12.sp,
@@ -2906,6 +3710,14 @@ class _SessionExerciseState {
   final int order;
   final int defaultSets;
   final int defaultReps;
+
+  /// The plan's rep range ("8-12" → 8 and 12); null uses the defaults.
+  final int? planMinReps;
+  final int? planMaxReps;
+
+  /// Minutes for timed cardio ("10 min"); null for normal sets.
+  final int? timedMinutes;
+  bool get isTimed => timedMinutes != null;
   String? customVideoPath;
   String? customDescription;
   String? customTarget;
@@ -2932,6 +3744,9 @@ class _SessionExerciseState {
     required this.order,
     required this.defaultSets,
     required this.defaultReps,
+    this.planMinReps,
+    this.planMaxReps,
+    this.timedMinutes,
     this.customVideoPath,
     this.customDescription,
     this.customTarget,

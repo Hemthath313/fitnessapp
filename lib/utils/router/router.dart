@@ -1,6 +1,7 @@
 import 'package:fitness_app/data/workout_splits_data.dart';
+import 'package:fitness_app/presentation/diet_nutrition/food_screen.dart';
 import 'package:fitness_app/model/transformation_plan_model.dart';
-import 'package:fitness_app/presentation/auth/pages/add_data_page.dart';
+import 'package:fitness_app/presentation/auth/pages/profile_setup_flow.dart';
 import 'package:fitness_app/presentation/auth/pages/auth_page.dart';
 import 'package:fitness_app/presentation/auth/pages/forgot_password_page.dart';
 import 'package:fitness_app/presentation/auth/pages/login_or_register_page.dart';
@@ -35,12 +36,12 @@ import 'package:fitness_app/presentation/consumption/pages/new_meal_page.dart';
 import 'package:fitness_app/presentation/diet_nutrition/bulking_diet.dart';
 import 'package:fitness_app/presentation/diet_nutrition/cutting_diet/cutting_diet.dart';
 import 'package:fitness_app/presentation/diet_nutrition/diet_main.dart';
-import 'package:fitness_app/presentation/diet_nutrition/meals_today_screen.dart';
 import 'package:fitness_app/presentation/workouts/pages/choose_plan_screen.dart';
 import 'package:fitness_app/presentation/diet_nutrition/maintain_diet/maintain_diet.dart';
 import 'package:fitness_app/presentation/email_verification/email_verify.dart';
 import 'package:fitness_app/presentation/main/pages/main_page.dart';
 import 'package:fitness_app/presentation/post_workout/recovery.dart';
+import 'package:fitness_app/presentation/guides/pro_pdf_guides_page.dart';
 import 'package:fitness_app/presentation/profile/pages/change_measurements_page.dart';
 import 'package:fitness_app/presentation/profile/pages/change_weight_page.dart';
 import 'package:fitness_app/presentation/profile/pages/edit_profile_page.dart';
@@ -108,6 +109,8 @@ class Routes {
   static const String absRoute = '/absExercises';
   static const String backRoute = '/backRoutes';
   static const String dietRoute = '/diet';
+  /// One screen for food and water (calories, macros, water, meal tools).
+  static const String foodRoute = '/food';
   static const String bulkingDietRoute = '/bulkingDietRoute';
   static const String cuttingDietRoute = '/cuttingDietRoute';
   static const String maintainDietRoute = '/maintainDietRoute';
@@ -121,6 +124,7 @@ class Routes {
   static const String fullBodySplit = '/fullBodySplit';
   static const String upperLowerSplit = '/upperLowerSplit';
   static const String recoveryRoute = '/recovery';
+  static const String proPdfGuidesRoute = '/proPdfGuides';
   static const String workoutLogRoute = '/workoutLog';
   static const String workoutHistoryRoute = '/workoutHistory';
   static const String exerciseOfTheWeekRoute = '/exerciseOfTheWeek';
@@ -226,6 +230,11 @@ final GoRouter router = GoRouter(
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey, PostWorkoutRecoveryPage())),
     GoRoute(
+        path: Routes.proPdfGuidesRoute,
+        pageBuilder: (context, state) =>
+            PageTransitions.buildPageWithSlideTransition(
+                state.pageKey, const ProPdfGuidesPage())),
+    GoRoute(
         path: Routes.emailVerify,
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
@@ -320,6 +329,11 @@ final GoRouter router = GoRouter(
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey, LatExercisesPage())),
     GoRoute(
+        path: Routes.foodRoute,
+        pageBuilder: (context, state) =>
+            PageTransitions.buildPageWithSlideTransition(
+                state.pageKey, const FoodScreen())),
+    GoRoute(
         path: Routes.dietRoute,
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
@@ -371,15 +385,17 @@ final GoRouter router = GoRouter(
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey, const ChoosePlanScreen())),
     GoRoute(
+        // "Meals today" now lives on the Food screen (one place to log
+        // food); old links to this path land there.
         path: Routes.mealsTodayRoute,
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, const MealsTodayScreen())),
+                state.pageKey, const FoodScreen())),
     GoRoute(
         path: Routes.addDataRoute,
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
-                state.pageKey, AddDataPage())),
+                state.pageKey, const ProfileSetupFlow())),
     GoRoute(
         path: Routes.planReadyRoute,
         // Without the data from the profile form there is nothing to show.
@@ -422,8 +438,8 @@ final GoRouter router = GoRouter(
             state.pageKey,
             PlanReadyScreen(
               args: args,
-              onBuildWorkout: () => leave(buildWorkout: true),
-              onSkip: () => leave(buildWorkout: false),
+              // Continue → Pro screen (free users, once) → dashboard.
+              onContinue: () => leave(buildWorkout: false),
             ),
           );
         }),
@@ -486,9 +502,17 @@ final GoRouter router = GoRouter(
         pageBuilder: (context, state) =>
             PageTransitions.buildPageWithSlideTransition(
                 state.pageKey,
+                // extra: a DateTime (a day tapped in History) or
+                // {'date': DateTime, 'day': 'Monday'} ("I already did this").
                 WorkoutLogScreen(
-                    initialDate:
-                        state.extra is DateTime ? state.extra as DateTime : null))),
+                    initialDate: state.extra is DateTime
+                        ? state.extra as DateTime
+                        : (state.extra is Map
+                            ? (state.extra as Map)['date'] as DateTime?
+                            : null),
+                    planDay: state.extra is Map
+                        ? (state.extra as Map)['day'] as String?
+                        : null))),
     GoRoute(
         path: Routes.workoutHistoryRoute,
         pageBuilder: (context, state) =>
@@ -571,6 +595,7 @@ final GoRouter router = GoRouter(
                 initialWorkouts: workouts,
                 planId: planId,
                 planDay: planDay,
+                title: extraMap?['title']?.toString(),
               ));
         }),
     GoRoute(

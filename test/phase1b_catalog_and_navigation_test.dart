@@ -20,21 +20,21 @@ import 'package:go_router/go_router.dart';
 
 void main() {
   group('Phase 1B — Exercise Catalog Integrity', () {
-    test('Every category is populated with expected exercise counts (145 total)', () {
+    test('Every category is populated with expected exercise counts (146 total)', () {
       expect(ExerciseData.chest.length, 13);
       expect(ExerciseData.back.length, 20);
       expect(ExerciseData.lats.length, 20);
-      expect(ExerciseData.legs.length, 24);
+      expect(ExerciseData.legs.length, 25);
       expect(ExerciseData.shoulders.length, 27);
       expect(ExerciseData.biceps.length, 17);
       expect(ExerciseData.triceps.length, 21);
       expect(ExerciseData.arms.length, 38);
       expect(ExerciseData.abs.length, 13);
       expect(ExerciseData.cardio.length, 10);
-      expect(ExerciseData.all.length, 145);
+      expect(ExerciseData.all.length, 146);
     });
 
-    test('All 145 exercises have valid non-empty metadata and unique canonical names', () {
+    test('All 146 exercises have valid non-empty metadata and unique canonical names', () {
       final seenNames = <String>{};
       for (final exercise in ExerciseData.all) {
         expect(exercise.name.trim(), isNotEmpty,
@@ -128,9 +128,9 @@ void main() {
   });
 
   group('Phase 1B — AI Workout Generator & Quick Log Catalog Access', () {
-    test('WorkoutLogScreen autocomplete suggestedExercises includes all 8 categories (145 exercises)', () {
+    test('WorkoutLogScreen autocomplete suggestedExercises includes all 8 categories (146 exercises)', () {
       final suggestions = WorkoutLogScreen.suggestedExercises;
-      expect(suggestions.length, 145);
+      expect(suggestions.length, 146);
 
       // Verify every category has representative exercises in autocomplete
       expect(suggestions, contains('Barbell Bench Press')); // Chest
@@ -143,9 +143,9 @@ void main() {
       expect(suggestions, contains('Battling Ropes')); // Cardio
     });
 
-    test('WorkoutGeneratorScreen availableCatalog exposes all 145 exercises across all 8 categories', () {
+    test('WorkoutGeneratorScreen availableCatalog exposes all 146 exercises across all 8 categories', () {
       final catalog = WorkoutGeneratorScreen.availableCatalog;
-      expect(catalog.length, 145);
+      expect(catalog.length, 146);
       final categoriesRepresented = catalog
           .map((e) => ExerciseData.categoryFor(e.name))
           .whereType<String>()
@@ -253,7 +253,7 @@ void main() {
       await tester.tap(find.text('Biceps'));
       await tester.pumpAndSettle();
       expect(visitedRoutes, contains(Routes.bicepsRoute));
-      expect(find.text('Biceps Workouts'), findsOneWidget);
+      expect(find.text('Biceps workouts'), findsOneWidget);
 
       router.pop();
       await tester.pumpAndSettle();
@@ -261,7 +261,7 @@ void main() {
       await tester.tap(find.text('Triceps'));
       await tester.pumpAndSettle();
       expect(visitedRoutes, contains(Routes.tricepsRoute));
-      expect(find.text('Triceps Workouts'), findsOneWidget);
+      expect(find.text('Triceps workouts'), findsOneWidget);
     });
   });
 

@@ -164,10 +164,12 @@ void main() {
 
         expect(find.textContaining('5-Day Split'), findsOneWidget);
 
-        // Trigger HomeAiRoutineCard reset icon button
-        final resetScheduleButton = find.byTooltip('Reset Schedule');
-        expect(resetScheduleButton, findsOneWidget);
-        await tester.tap(resetScheduleButton);
+        // Reset lives in the HomeAiRoutineCard "Plan options" menu
+        final planMenuButton = find.byTooltip('Plan options');
+        expect(planMenuButton, findsOneWidget);
+        await tester.tap(planMenuButton);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Reset plan'));
         await tester.pumpAndSettle();
 
         expect(find.text('Reset your plan?'), findsOneWidget);
@@ -183,7 +185,7 @@ void main() {
         expect(prefsAfterHomeReset.getInt('weekly_target_count'), isNull);
 
         // Both HomeAiRoutineCard and WeeklyScheduleWidget reflect no active plan
-        expect(find.text('Build Your Workout Plan'), findsOneWidget);
+        expect(find.text('Build your workout plan'), findsOneWidget);
         expect(find.text('No plan yet'), findsOneWidget);
 
         // Part B: Re-populate a 5-day plan and delete via WeeklyScheduleWidget._deleteWeeklyPlan
@@ -197,12 +199,12 @@ void main() {
         expect(workoutProvider.groupedSplitWorkouts.length, 5);
         expect(statsProvider.weeklyTarget, 5);
 
-        final weeklyResetButton = find.byTooltip('Reset Plan');
+        final weeklyResetButton = find.byTooltip('Reset plan');
         expect(weeklyResetButton, findsOneWidget);
         await tester.tap(weeklyResetButton);
         await tester.pumpAndSettle();
 
-        expect(find.text('Reset Weekly Plan?'), findsOneWidget);
+        expect(find.text('Reset weekly plan?'), findsOneWidget);
         await tester.tap(find.widgetWithText(TextButton, 'Reset'));
         await tester.pumpAndSettle();
 
@@ -213,7 +215,7 @@ void main() {
         expect(statsProvider.weeklyTarget, 3);
         expect(prefsAfterWeeklyReset.getStringList('scheduled_workout_days'), isNull);
         expect(prefsAfterWeeklyReset.getInt('weekly_target_count'), isNull);
-        expect(find.text('Build Your Workout Plan'), findsOneWidget);
+        expect(find.text('Build your workout plan'), findsOneWidget);
         expect(find.text('No plan yet'), findsOneWidget);
       },
     );
@@ -366,7 +368,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Preview is rendered
-        expect(find.text('Your Weekly Split'), findsOneWidget);
+        expect(find.text('Your weekly split'), findsOneWidget);
 
         // Active schedule and weekly target MUST NOT have been mutated by preview
         expect(
@@ -383,7 +385,7 @@ void main() {
         workoutProvider.onAddNewWorkoutsForTesting = (_) async {
           throw Exception('Simulated persistence failure');
         };
-        final saveBtn = find.text('Save to Schedule');
+        final saveBtn = find.text('Save to schedule');
         await tester.ensureVisible(saveBtn);
         await tester.tap(saveBtn);
         await tester.pumpAndSettle();
@@ -451,16 +453,16 @@ void main() {
         await tester.pumpAndSettle();
 
         // Today is Wednesday (scheduled), Monday was missed
-        expect(find.text("TODAY'S TARGET"), findsOneWidget);
-        expect(find.text('Wednesday Routine'), findsOneWidget);
+        expect(find.text('Today · Wednesday'), findsOneWidget);
+        expect(find.byKey(const Key('home_today_title')), findsOneWidget);
         expect(
-          find.text('Missed Monday? Tap to resume missed workout'),
+          find.text('Missed Monday? Do it now'),
           findsOneWidget,
         );
 
         // Tap the missed Monday catch-up action
         await tester.tap(
-          find.text('Missed Monday? Tap to resume missed workout'),
+          find.text('Missed Monday? Do it now'),
         );
         await tester.pumpAndSettle();
 
@@ -500,13 +502,13 @@ void main() {
           isFalse,
         );
 
-        // 3. HomeAiRoutineCard still shows Wednesday Routine as TODAY'S TARGET (incomplete)
-        expect(find.text("TODAY'S TARGET"), findsOneWidget);
-        expect(find.text('Wednesday Routine'), findsOneWidget);
+        // 3. HomeAiRoutineCard still shows Wednesday as today's workout (incomplete)
+        expect(find.text('Today · Wednesday'), findsOneWidget);
+        expect(find.byKey(const Key('home_today_title')), findsOneWidget);
         expect(find.text('Start Workout Session'), findsOneWidget);
         expect(find.text('COMPLETED TODAY ✓'), findsNothing);
         expect(
-          find.text('Missed Monday? Tap to resume missed workout'),
+          find.text('Missed Monday? Do it now'),
           findsNothing,
         );
 
@@ -559,8 +561,8 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text("TODAY'S TARGET"), findsOneWidget);
-        expect(find.text('Wednesday Routine'), findsOneWidget);
+        expect(find.text('Today · Wednesday'), findsOneWidget);
+        expect(find.byKey(const Key('home_today_title')), findsOneWidget);
         expect(find.text('COMPLETED TODAY ✓'), findsNothing);
 
         // Log a standalone ad-hoc exercise and a custom non-routine workout on Wednesday
@@ -596,8 +598,8 @@ void main() {
           workoutProvider.isDayWorkoutCompletedThisWeek('Wednesday'),
           isFalse,
         );
-        expect(find.text("TODAY'S TARGET"), findsOneWidget);
-        expect(find.text('Wednesday Routine'), findsOneWidget);
+        expect(find.text('Today · Wednesday'), findsOneWidget);
+        expect(find.byKey(const Key('home_today_title')), findsOneWidget);
         expect(find.text('Start Workout Session'), findsOneWidget);
         expect(find.text('COMPLETED TODAY ✓'), findsNothing);
       },
@@ -700,8 +702,8 @@ void main() {
           find.text('3-Day Split (Monday · Wednesday · Friday)'),
           findsOneWidget,
         );
-        expect(find.text("TODAY'S TARGET"), findsOneWidget);
-        expect(find.text('Wednesday Routine'), findsOneWidget);
+        expect(find.text('Today · Wednesday'), findsOneWidget);
+        expect(find.byKey(const Key('home_today_title')), findsOneWidget);
 
         // 5. Re-plan opens "Choose your plan"; Plan Builder is reachable from it
         expect(find.text('Re-plan'), findsOneWidget);

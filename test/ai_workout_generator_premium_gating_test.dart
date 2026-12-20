@@ -154,7 +154,7 @@ void main() {
         expect(find.text('PREMIUM_SCREEN_DESTINATION'), findsOneWidget);
 
         // Plan was NOT generated
-        expect(find.text('Your Weekly Split'), findsNothing);
+        expect(find.text('Your weekly split'), findsNothing);
       },
     );
 
@@ -184,7 +184,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // One button on Home opens "Choose your plan"
-        expect(find.text('Or tap to activate Free 3-Day Starter Plan'), findsNothing);
+        expect(find.text('Or tap to activate free 3-day starter plan'), findsNothing);
         await tester.tap(find.text('Choose a plan'));
         await tester.pumpAndSettle();
 
@@ -206,7 +206,7 @@ void main() {
 
         // Success snackbar displayed
         expect(
-          find.text('3-Day Starter Routine activated! Ready for your workout.'),
+          find.text('3-day starter routine activated! Ready for your workout.'),
           findsOneWidget,
         );
       },
@@ -249,7 +249,7 @@ void main() {
 
         // Directly navigated to Premium screen without generating
         expect(find.text('PREMIUM_SCREEN_DESTINATION'), findsOneWidget);
-        expect(find.text('Your Weekly Split'), findsNothing);
+        expect(find.text('Your weekly split'), findsNothing);
       },
     );
 
@@ -333,12 +333,11 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        final sparkleIcon = find.byIcon(Icons.auto_awesome_rounded);
-        expect(sparkleIcon, findsOneWidget);
-
-        // No hidden sub-tabs: what used to be "Explore" is in the same scroll.
+        // Train tab: this week's plan as day rows, then programmes and tools
+        // in the same scroll (no hidden sub-tabs).
+        expect(find.byKey(const Key('train_week_plan')), findsOneWidget);
         expect(find.text('Explore'), findsNothing);
-        expect(find.text('More ways to train'), findsOneWidget);
+        expect(find.text('Programmes and challenges'), findsOneWidget);
         expect(find.byKey(const Key('workouts_more_recovery')), findsOneWidget);
         expect(find.byKey(const Key('workouts_more_splits')), findsOneWidget);
 
@@ -389,12 +388,12 @@ void main() {
         await tester.pump(const Duration(milliseconds: 1300));
         await tester.pumpAndSettle();
 
-        // Preview is rendered with 'Save to Schedule' enabled
-        expect(find.text('Your Weekly Split'), findsOneWidget);
-        expect(find.text('Save to Schedule'), findsOneWidget);
+        // Preview is rendered with 'Save to schedule' enabled
+        expect(find.text('Your weekly split'), findsOneWidget);
+        expect(find.text('Save to schedule'), findsOneWidget);
 
         // Save plan
-        await tester.tap(find.text('Save to Schedule'));
+        await tester.tap(find.text('Save to schedule'));
         await tester.pumpAndSettle();
 
         // Workouts were persisted
@@ -409,7 +408,7 @@ void main() {
     });
 
     testWidgets(
-      'Scenario 8: The Plate Calculator remains completely accessible and free for all users',
+      'Scenario 8: The Plate calculator remains completely accessible and free for all users',
       (tester) async {
         _setTestViewport(tester);
 
@@ -419,7 +418,7 @@ void main() {
               body: Builder(
                 builder: (context) => ElevatedButton(
                   onPressed: () => PlateCalculatorSheet.show(context, initialWeight: 100),
-                  child: const Text('Open Plate Calculator'),
+                  child: const Text('Open Plate calculator'),
                 ),
               ),
             ),
@@ -427,12 +426,12 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        await tester.tap(find.text('Open Plate Calculator'));
+        await tester.tap(find.text('Open Plate calculator'));
         await tester.pumpAndSettle();
 
         // Plate calculator sheet opens without any paywall
-        expect(find.text('Barbell Plate Math'), findsOneWidget);
-        expect(find.text('Bar Weight'), findsOneWidget);
+        expect(find.text('Barbell plate math'), findsOneWidget);
+        expect(find.text('Bar weight'), findsOneWidget);
       },
     );
 
@@ -480,7 +479,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Free user successfully enters generator
-        expect(find.text('Plan Builder'), findsOneWidget);
+        expect(find.text('Plan builder'), findsOneWidget);
         expect(find.text('Generate weekly plan'), findsOneWidget);
       },
     );
@@ -580,7 +579,7 @@ void main() {
     );
 
     testWidgets(
-      'Scenario 13: Delayed timer triggers in-screen PremiumUpsellBannerCard for free users without modal bottom sheet',
+      'Scenario 13: Free users never get a floating Pro banner on the main screens (Pro lives in Me)',
       (tester) async {
         _setTestViewport(tester);
 
@@ -612,18 +611,10 @@ void main() {
         // Advance timer past the 50ms delay
         await tester.pump(const Duration(milliseconds: 100));
 
-        // Banner appears in-screen
-        expect(find.byType(PremiumUpsellBannerCard), findsOneWidget);
-        expect(find.text('Unlock Gym Buddy Pro'), findsOneWidget);
-
-        // Verify NO modal bottom sheet dialog exists
-        expect(find.byType(BottomSheet), findsNothing);
-
-        // Dismissing the banner hides it
-        await tester.tap(find.byKey(const Key('premium_banner_dismiss_button')));
-        await tester.pump();
-
+        // Still no banner and no modal sheet: the floating Pro banner was
+        // removed in the redesign.
         expect(find.byType(PremiumUpsellBannerCard), findsNothing);
+        expect(find.byType(BottomSheet), findsNothing);
       },
     );
 

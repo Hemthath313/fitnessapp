@@ -18,11 +18,33 @@ double _contrast(Color a, Color b) {
 void main() {
   tearDown(() => ColorManager.updateTheme(false));
 
-  group('text on blue', () {
-    test('blue primary fills take white text', () {
+  group('text on the action colour', () {
+    test('dark mode: Brand Blue fills take white text', () {
+      ColorManager.updateTheme(true);
+      expect(ColorManager.primary, ColorManager.brand);
+      expect(ColorManager.onMint, Colors.white);
+      expect(ColorManager.onColor(ColorManager.primary), ColorManager.onMint);
+      expect(_contrast(ColorManager.onMint, ColorManager.primary), greaterThanOrEqualTo(4.5));
+    });
+
+    test('light mode: Brand Blue fills take white text', () {
+      ColorManager.updateTheme(false);
+      expect(ColorManager.primary, ColorManager.brand);
       expect(ColorManager.onColor(ColorManager.primary), ColorManager.onMint);
       expect(ColorManager.onMint, Colors.white);
       expect(_contrast(ColorManager.onMint, ColorManager.primary), greaterThanOrEqualTo(4.5));
+    });
+
+    test('the action colour stands out on cards in both modes', () {
+      ColorManager.updateTheme(true);
+      expect(_contrast(ColorManager.primary, ColorManager.surface), greaterThanOrEqualTo(3));
+      ColorManager.updateTheme(false);
+      expect(_contrast(ColorManager.primary, ColorManager.surface), greaterThanOrEqualTo(3));
+    });
+
+    test('blue text tokens are readable on their surfaces', () {
+      expect(_contrast(ColorManager.brandTextDark, ColorManager.darkSurface), greaterThanOrEqualTo(4.5));
+      expect(_contrast(ColorManager.brandTextLight, ColorManager.lightSurface), greaterThanOrEqualTo(4.5));
     });
 
     test('light fills (gold Pro) take dark ink', () {
@@ -37,9 +59,11 @@ void main() {
       }
     });
 
-    test('button theme colours use the same dark ink', () {
-      expect(AppTheme.lightColorScheme.onPrimary, ColorManager.onMint);
-      expect(AppTheme.darkColorScheme.onPrimary, ColorManager.onMint);
+    test('Material colour schemes match the action colour per theme', () {
+      expect(AppTheme.lightColorScheme.primary, ColorManager.brand);
+      expect(AppTheme.lightColorScheme.onPrimary, Colors.white);
+      expect(AppTheme.darkColorScheme.primary, ColorManager.brand);
+      expect(AppTheme.darkColorScheme.onPrimary, Colors.white);
     });
   });
 
@@ -50,16 +74,17 @@ void main() {
         expect(_contrast(ColorManager.lightTextSecondary, bg), greaterThanOrEqualTo(4.5));
         expect(_contrast(ColorManager.lightTextTertiary, bg), greaterThanOrEqualTo(4.5));
         expect(_contrast(ColorManager.lightPrimaryText, bg), greaterThanOrEqualTo(4.5));
+        expect(_contrast(ColorManager.brandTextLight, bg), greaterThanOrEqualTo(4.5));
       }
     });
 
-    test('theme switch swaps the blue text colour and the card shadow', () {
+    test('theme switch swaps the accent text colour and the card shadow', () {
       ColorManager.updateTheme(false);
-      expect(ColorManager.primaryText, ColorManager.lightPrimaryText);
+      expect(ColorManager.primaryText, ColorManager.brandTextLight);
       expect(ColorManager.cardShadow, isNotEmpty);
 
       ColorManager.updateTheme(true);
-      expect(ColorManager.primaryText, ColorManager.darkPrimaryText);
+      expect(ColorManager.primaryText, ColorManager.brandTextDark);
       expect(ColorManager.cardShadow, isEmpty);
     });
 

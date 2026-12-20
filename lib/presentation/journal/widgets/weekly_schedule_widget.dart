@@ -1,3 +1,4 @@
+import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/utils/report_error.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/utils/managers/card_size_manager.dart';
@@ -41,7 +42,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: ColorManager.background,
-        title: Text('Reset Weekly Plan?', style: TextStyle(color: ColorManager.textPrimary)),
+        title: Text('Reset weekly plan?', style: TextStyle(color: ColorManager.textPrimary)),
         content: Text(
           'This will delete all generated exercises from your schedule.',
           style: TextStyle(color: ColorManager.textSecondary),
@@ -124,7 +125,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
                       IconButton(
                         onPressed: () => _deleteWeeklyPlan(workoutProvider),
                         icon: Icon(Icons.delete_outline_rounded, color: ColorManager.textTertiary),
-                        tooltip: 'Reset Plan',
+                        tooltip: 'Reset plan',
                       ),
                     ],
                   ),
@@ -213,7 +214,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
                   _buildDayCard(day, groupedMap[day]!, latestLogMap, isToday: false)),
             ],
             if (otherWorkouts.isNotEmpty) ...[
-              Padding(padding: EdgeInsets.symmetric(vertical: 12.h), child: Text('Other Workouts', style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold))),
+              Padding(padding: EdgeInsets.symmetric(vertical: 12.h), child: Text('Other workouts', style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold))),
               ...otherWorkouts.map((w) => _buildWorkoutCard(workout: w, onStart: () => _startSingleExercise(context, w), isGrouped: false, latestLogMap: latestLogMap)),
             ],
           ],
@@ -347,15 +348,15 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
                   ),
                   if (!isToday) ...[
                     SizedBox(width: 8.w),
-                    ElevatedButton.icon(
+                    // Quiet text button: only today's card gets the solid
+                    // action-colour button, so the screen has one main action.
+                    TextButton.icon(
                       onPressed: () => _startDay(day, workouts),
-                      icon: Icon(Icons.play_arrow, size: 16.sp, color: ColorManager.onMint),
-                      label: Text('Start Day', style: TextStyle(fontSize: 12.sp, color: ColorManager.onMint, fontWeight: FontWeight.bold)),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: ColorManager.gradientStart,
-                        padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-                        minimumSize: Size.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      icon: Icon(Icons.play_arrow_rounded, size: 18.sp, color: ColorManager.primaryText),
+                      label: Text('Start day', style: TextStyle(fontSize: 14.sp, color: ColorManager.primaryText, fontWeight: FontWeight.w600)),
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.symmetric(horizontal: 10.w),
+                        minimumSize: Size(44.w, 44.w),
                       ),
                     ),
                   ],
@@ -408,7 +409,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const HeroBadge(
-                  text: 'WEEKLY PLAN',
+                  text: 'Weekly plan',
                   icon: Icons.calendar_month_rounded,
                 ),
                 SizedBox(height: 12.h),
@@ -440,17 +441,17 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
               key: const Key('weekly_choose_plan_button'),
               // One button: every way to get a plan lives on "Choose your plan".
               onPressed: () => context.push(Routes.choosePlanRoute),
-              icon: Icon(Icons.auto_awesome, size: 18.sp, color: ColorManager.inkOnLight),
+              icon: Icon(Icons.auto_awesome, size: 18.sp, color: Colors.white),
               label: Text(
                 'Choose a plan',
                 style: TextStyle(
-                  color: ColorManager.inkOnLight,
+                  color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 14.sp,
                 ),
               ),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
+                backgroundColor: ColorManager.brand,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24.r),
@@ -514,7 +515,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(displayName, style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.w600, fontSize: 16.sp)),
-                Text('${workout.setNumber} sets × ${workout.repNumber} reps', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp)),
+                Text(workout is WorkoutModel && workout.doseText.contains('min') ? workout.doseText : '${workout.setNumber} sets × ${workout is WorkoutModel ? (workout.reps ?? workout.repNumber) : workout.repNumber} reps', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp)),
                 if (lastSessionText != null) ...[
                   SizedBox(height: 5.h),
                   Row(
@@ -536,7 +537,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              IconButton(tooltip: 'Start workout', onPressed: onStart, icon: const Icon(Icons.play_circle_fill, color: ColorManager.gradientStart), iconSize: 32.sp, padding: EdgeInsets.zero, constraints: const BoxConstraints()),
+              IconButton(tooltip: 'Start workout', onPressed: onStart, icon: Icon(Icons.play_arrow_rounded, color: ColorManager.textSecondary), iconSize: 24.sp, constraints: const BoxConstraints(minWidth: 44, minHeight: 44)),
               SizedBox(width: 4.w),
               PopupMenuButton<String>(
                 tooltip: 'More options',
@@ -565,7 +566,7 @@ class _WeeklyScheduleWidgetState extends State<WeeklyScheduleWidget> {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: ColorManager.background,
-        title: Text('Delete Workout?', style: TextStyle(color: ColorManager.textPrimary)),
+        title: Text('Delete workout?', style: TextStyle(color: ColorManager.textPrimary)),
         content: Text('Delete "$displayName"?', style: TextStyle(color: ColorManager.textSecondary)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),

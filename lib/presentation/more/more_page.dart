@@ -1,7 +1,12 @@
 import 'package:fitness_app/utils/managers/layout_manager.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
+import 'package:fitness_app/presentation/auth/providers/auth_provider.dart';
+import 'package:fitness_app/services/home_widget_sync.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
+import 'package:fitness_app/presentation/profile/providers/profile_provider.dart';
+import 'package:fitness_app/presentation/transformation_plans/providers/transformation_provider.dart';
+import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/home/widgets/achievements_widget.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
@@ -12,6 +17,9 @@ import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:fitness_app/utils/widgets/loading_overlay.dart';
 import 'package:fitness_app/utils/units.dart';
+import 'package:fitness_app/presentation/home/widgets/next_badge_card.dart';
+import 'package:fitness_app/presentation/widgets/icon_badge.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:fitness_app/presentation/widgets/feedback_dialog.dart';
@@ -100,10 +108,8 @@ class _MorePageState extends State<MorePage> {
                       padding: EdgeInsets.all(SizeManager.s20.w),
                       decoration: BoxDecoration(
                         gradient: LinearGradient(
-                          colors: [
-                            ColorManager.primary.withValues(alpha: themeProvider.isDarkMode ? 0.2 : 0.3),
-                            ColorManager.primary.withValues(alpha: 0.1),
-                          ],
+                          // Flat tint: no gradients.
+                          colors: [ColorManager.primarySoft, ColorManager.primarySoft],
                         ),
                         borderRadius: BorderRadius.circular(SizeManager.s20.r),
                         border: Border.all(
@@ -120,7 +126,7 @@ class _MorePageState extends State<MorePage> {
                               _getInitials(firstName, surname),
                               style: TextStyle(
                                 color: ColorManager.primaryText,
-                                fontSize: 24.sp,
+                                fontSize: 20.sp,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
@@ -156,6 +162,9 @@ class _MorePageState extends State<MorePage> {
                 ),
                 SizedBox(height: SizeManager.s12.h),
                 _buildStatsStrip(statsProvider),
+                SizedBox(height: SizeManager.s12.h),
+                // The next badge to earn sits with your stats.
+                const NextBadgeCard(padded: false),
                 SizedBox(height: SizeManager.s24.h),
 
                 // Achievements Showcase
@@ -165,24 +174,22 @@ class _MorePageState extends State<MorePage> {
                 SizedBox(height: SizeManager.s24.h),
 
                 // Premium Section
-                _buildSectionTitle('Subscription'),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                _buildSectionTitle('Gym Buddy Pro'),
+                                _buildMenuCard(
                   context,
                   icon: Icons.workspace_premium,
-                  title: subscription.isPremium ? 'Premium active' : 'Go Premium',
+                  title: subscription.isPremium ? 'Gym Buddy Pro is on' : 'Gym Buddy Pro',
                   subtitle: subscription.isPremium
                       ? (subscription.isLifetime
                           ? 'Lifetime access - thank you!'
                           : 'Manage your subscription')
-                      : 'Ad-free, workout splits, diet plans & more',
-                  color: ColorManager.primaryText,
+                      : 'No ads, workout splits, meal plans and more',
+                  color: ColorManager.warningText,
                   onTap: () => context.push(Routes.premiumScreen),
                 ),
                 // Cancel / change plan lives in the store; link straight to it.
                 if (subscription.isPremium && !subscription.isLifetime) ...[
-                  SizedBox(height: SizeManager.s12.h),
-                  _buildMenuCard(
+                                    _buildMenuCard(
                     context,
                     key: const Key('more_manage_subscription'),
                     icon: Icons.credit_card_rounded,
@@ -370,8 +377,7 @@ class _MorePageState extends State<MorePage> {
                   ),
                 ),
 
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   icon: Icons.notifications_active_rounded,
                   title: 'Reminders',
@@ -388,43 +394,48 @@ class _MorePageState extends State<MorePage> {
 
                 // Account
                 _buildSectionTitle('Account'),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   icon: Icons.person_outline_rounded,
-                  title: 'Edit Profile',
+                  title: 'Edit profile',
                   subtitle: 'Name, age, height and gender',
                   color: ColorManager.info,
                   onTap: () => context.push(Routes.editProfileRoute),
                 ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   icon: Icons.email_outlined,
-                  title: 'Change Email',
+                  title: 'Change email',
                   subtitle: 'Update your email address',
                   color: ColorManager.waterText,
                   onTap: () => context.push(Routes.changeEmailRoute),
                 ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   icon: Icons.lock_outline,
-                  title: 'Change Password',
+                  title: 'Change password',
                   subtitle: 'Update your account password',
                   color: ColorManager.warning,
                   onTap: () => context.push(Routes.changePasswordRoute),
+                ),
+                _buildMenuCard(
+                  context,
+                  icon: Icons.delete_outline,
+                  title: 'Delete account',
+                  subtitle: 'Permanently remove your account',
+                  color: ColorManager.red,
+                  isDangerous: true,
+                  onTap: () => context.push(Routes.deleteAccRoute),
                 ),
                 SizedBox(height: SizeManager.s24.h),
 
                 // Help & legal (privacy and terms are required by Play / App Store).
                 // Weigh-ins and body measurements live on the Progress tab.
-                _buildSectionTitle('Help & legal'),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                _buildSectionTitle('Help and legal'),
+                                _buildMenuCard(
                   context,
                   icon: Icons.rate_review_outlined,
-                  title: 'Feedback & Support',
+                  title: 'Feedback and support',
                   subtitle: 'Rate your experience or suggest features',
                   color: ColorManager.waterText,
                   onTap: () {
@@ -434,11 +445,10 @@ class _MorePageState extends State<MorePage> {
                     );
                   },
                 ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   icon: Icons.support_agent_rounded,
-                  title: 'Contact Support',
+                  title: 'Contact support',
                   subtitle: 'Email ${ProfileData.supportEmail}',
                   color: ColorManager.info,
                   onTap: () async {
@@ -464,23 +474,21 @@ class _MorePageState extends State<MorePage> {
                     }
                   },
                 ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   key: const Key('more_privacy_policy'),
                   icon: Icons.privacy_tip_outlined,
-                  title: 'Privacy Policy',
+                  title: 'Privacy policy',
                   subtitle: 'How we handle your data',
                   color: ColorManager.textSecondary,
                   onTap: () =>
                       LegalLinks.open(context, LegalLinks.privacyPolicyUrl),
                 ),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
+                                _buildMenuCard(
                   context,
                   key: const Key('more_terms'),
                   icon: Icons.description_outlined,
-                  title: 'Terms of Use',
+                  title: 'Terms of use',
                   subtitle: 'Subscription and usage terms',
                   color: ColorManager.textSecondary,
                   onTap: () => LegalLinks.open(context, LegalLinks.termsUrl),
@@ -506,20 +514,13 @@ class _MorePageState extends State<MorePage> {
                     );
                   },
                 ),
+                // Debug builds only: switch Pro on and off for testing.
+                if (kDebugMode) ...[
+                  SizedBox(height: SizeManager.s12.h),
+                  _buildDebugProSwitch(subscription),
+                ],
                 SizedBox(height: SizeManager.s24.h),
 
-                // Danger Zone
-                _buildSectionTitle('Danger Zone'),
-                SizedBox(height: SizeManager.s12.h),
-                _buildMenuCard(
-                  context,
-                  icon: Icons.delete_outline,
-                  title: 'Delete Account',
-                  subtitle: 'Permanently remove your account',
-                  color: ColorManager.red,
-                  isDangerous: true,
-                  onTap: () => context.push(Routes.deleteAccRoute),
-                ),
                 SizedBox(height: SizeManager.s28.h),
 
                 // Logout Button
@@ -528,7 +529,7 @@ class _MorePageState extends State<MorePage> {
                     onPressed: () => _showLogoutDialog(context),
                     icon: Icon(Icons.logout, color: ColorManager.errorText),
                     label: Text(
-                      'Logout',
+                      'Log out',
                       style: TextStyle(
                         color: ColorManager.errorText,
                         fontSize: 16.sp,
@@ -717,13 +718,66 @@ class _MorePageState extends State<MorePage> {
     );
   }
 
+  /// Small grey label above a group of rows.
+  Widget _buildDebugProSwitch(SubscriptionProvider subscription) {
+    return Container(
+      key: const Key('more_debug_simulate_pro'),
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      decoration: BoxDecoration(
+        border: Border(top: BorderSide(color: ColorManager.divider, width: 0.8)),
+      ),
+      child: Row(
+        children: [
+          IconBadge(
+            icon: Icons.bug_report_rounded,
+            size: 40,
+            color: ColorManager.warningText,
+          ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Simulate Pro',
+                  style: TextStyle(
+                    color: ColorManager.textPrimary,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Text(
+                  'Debug builds only. Unlocks Pro on this phone.',
+                  style: TextStyle(
+                    color: ColorManager.textTertiary,
+                    fontSize: 13.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Switch(
+            key: const Key('more_debug_simulate_pro_switch'),
+            value: subscription.debugSimulatePro,
+            onChanged: subscription.setDebugSimulatePro,
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: TextStyle(
-        color: ColorManager.textPrimary,
-        fontSize: 18.sp,
-        fontWeight: FontWeight.bold,
+    return Padding(
+      padding: EdgeInsets.only(bottom: 4.h),
+      child: Text(
+        title,
+        style: TextStyle(
+          color: ColorManager.textSecondary,
+          fontSize: 13.sp,
+          fontWeight: FontWeight.w600,
+        ),
       ),
     );
   }
@@ -738,56 +792,52 @@ class _MorePageState extends State<MorePage> {
     required VoidCallback onTap,
     bool isDangerous = false,
   }) {
+    // A flat settings row (no card): icon, title, subtitle, chevron, with a
+    // thin divider on top. Only "Delete account" is coloured.
     return InkWell(
       key: key,
       onTap: onTap,
-      borderRadius: BorderRadius.circular(SizeManager.s16.r),
       child: Container(
-        padding: EdgeInsets.all(SizeManager.s16.w),
+        constraints: BoxConstraints(minHeight: 60.h),
+        padding: EdgeInsets.symmetric(vertical: 10.h),
         decoration: BoxDecoration(
-          color: isDangerous
-              ? ColorManager.red.withValues(alpha: 0.1)
-              : ColorManager.surface,
-          borderRadius: BorderRadius.circular(SizeManager.s16.r),
-          border: Border.all(
-            color: isDangerous ? ColorManager.red : ColorManager.divider,
-            width: isDangerous ? 1.5 : 1,
-          ),
-          boxShadow: isDangerous ? null : ColorManager.cardShadow,
+          border: Border(top: BorderSide(color: ColorManager.divider, width: 0.8)),
         ),
         child: Row(
           children: [
-            Container(
-              padding: EdgeInsets.all(SizeManager.s12.w),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(SizeManager.s12.r),
-              ),
-              child: Icon(
-                icon,
-                color: color,
-                size: SizeManager.s24.sp,
-              ),
+            // Icon badge: red for delete, amber for Pro, brand blue for the
+            // rest (colour means something; no rainbow of icons).
+            IconBadge(
+              icon: icon,
+              size: 40,
+              color: isDangerous
+                  ? ColorManager.errorText
+                  : (color == ColorManager.warningText
+                      ? ColorManager.warningText
+                      : ColorManager.primaryText),
             ),
-            SizedBox(width: SizeManager.s16.w),
+            SizedBox(width: 14.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
                     title,
                     style: TextStyle(
-                      color: ColorManager.textPrimary,
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.bold,
+                      color: isDangerous
+                          ? ColorManager.errorText
+                          : ColorManager.textPrimary,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                  SizedBox(height: SizeManager.s4.h),
+                  SizedBox(height: 2.h),
                   Text(
                     subtitle,
                     style: TextStyle(
-                      color: ColorManager.textSecondary,
-                      fontSize: 12.sp,
+                      color: ColorManager.textTertiary,
+                      fontSize: 13.sp,
                     ),
                   ),
                 ],
@@ -796,7 +846,7 @@ class _MorePageState extends State<MorePage> {
             Icon(
               Icons.chevron_right_rounded,
               color: ColorManager.textTertiary,
-              size: SizeManager.s20.sp,
+              size: 20.sp,
             ),
           ],
         ),
@@ -814,7 +864,7 @@ class _MorePageState extends State<MorePage> {
           borderRadius: BorderRadius.circular(SizeManager.s16.r),
         ),
         title: Text(
-          'Logout',
+          'Log out',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 18.sp,
@@ -859,6 +909,17 @@ class _LogoutButtonState extends State<_LogoutButton> {
     if (_isLoading) return; // Prevent multiple clicks
 
     final parent = widget.parentContext;
+    // Read the providers now: the page behind can rebuild once signed out.
+    AuthProvider? auth;
+    WorkoutProvider? workouts;
+    ProfileProvider? profile;
+    TransformationProvider? programme;
+    try {
+      auth = Provider.of<AuthProvider?>(parent, listen: false);
+      workouts = Provider.of<WorkoutProvider?>(parent, listen: false);
+      profile = Provider.of<ProfileProvider?>(parent, listen: false);
+      programme = Provider.of<TransformationProvider?>(parent, listen: false);
+    } catch (_) {}
     setState(() => _isLoading = true);
 
     // Close the confirmation dialog, then give it one beat to leave the tree
@@ -871,6 +932,15 @@ class _LogoutButtonState extends State<_LogoutButton> {
 
     try {
       await FirebaseAuth.instance.signOut();
+      // The sign-out event reaches AuthProvider a moment later. Until then
+      // the router still sees the old user and sends /boarding straight
+      // back to Home, which is why the first tap seemed to do nothing.
+      // Clear it now, together with the last user's data in memory.
+      auth?.clearState();
+      workouts?.clearAllWorkouts();
+      profile?.clearUserData();
+      await programme?.loadTransformation();
+      await HomeWidgetSync.clearForSignOut();
       // hide(null) uses the overlay's own stored context, so it still works
       // if the auth change has already rebuilt the page behind it.
       LoadingOverlay.hide(null);
@@ -916,7 +986,7 @@ class _LogoutButtonState extends State<_LogoutButton> {
               ),
             )
           : Text(
-              'Logout',
+              'Log out',
               style: TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,

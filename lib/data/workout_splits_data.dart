@@ -3,29 +3,29 @@ import 'package:fitness_app/utils/router/router.dart';
 
 final List<WorkoutSplit> workoutSplits = [
   WorkoutSplit(
-    name: 'Bro Split',
-    description: 'Focuses on one muscle group per day. Best for bodybuilders.',
+    name: 'Bro split',
+    description: 'One body part a day. Long, focused sessions.',
     recommendedDays: 5,
     route: Routes.broSplit,
   ),
   WorkoutSplit(
-    name: 'Push-Pull-Legs (PPL)',
+    name: 'Push / pull / legs',
     description:
-        'Push (chest, shoulders, triceps), Pull (back, biceps), Legs. Great for growth!',
+        'Push (chest, shoulders, triceps), pull (back, biceps) and legs, each twice a week.',
     recommendedDays: 6,
     route: Routes.pushPullLegsSplit,
   ),
   WorkoutSplit(
-    name: 'Upper-Lower Split',
+    name: 'Upper / lower',
     description:
-        'Alternates between upper and lower body. Ideal for 4-day training.',
+        'Upper and lower body take turns, each trained twice a week.',
     recommendedDays: 4,
     route: Routes.upperLowerSplit,
   ),
   WorkoutSplit(
-    name: 'Full Body Split',
+    name: 'Full body',
     description:
-        'Targets all major muscle groups in a single session. Great for beginners.',
+        'Your whole body every session. Best for beginners and busy weeks.',
     recommendedDays: 3,
     route: Routes.fullBodySplit,
   ),

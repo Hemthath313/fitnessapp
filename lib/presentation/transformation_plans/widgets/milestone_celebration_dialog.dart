@@ -93,7 +93,7 @@ class MilestoneCelebrationDialog extends StatelessWidget {
                 borderRadius: BorderRadius.circular(16.r),
               ),
               child: Text(
-                'MILESTONE UNLOCKED!',
+                'Milestone unlocked!',
                 style: TextStyle(
                   color: ColorManager.warning,
                   fontSize: 11.sp,
@@ -154,7 +154,7 @@ class MilestoneCelebrationDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Claim & Continue',
+                  'Claim & continue',
                   style: TextStyle(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.bold,

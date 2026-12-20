@@ -389,7 +389,7 @@ void main() {
     });
 
     testWidgets(
-        'Missing workout routine renders fallback UI and Go to Home navigates to mainRoute',
+        'Missing workout routine renders fallback UI and Go to home navigates to mainRoute',
         (tester) async {
       final workoutProvider = TestWorkoutProvider();
       workoutProvider.setAllWorkoutsForTesting([
@@ -430,9 +430,9 @@ void main() {
         find.text('No workout routine found for Friday.'),
         findsOneWidget,
       );
-      expect(find.text('Go to Home'), findsOneWidget);
+      expect(find.text('Go to home'), findsOneWidget);
 
-      await tester.tap(find.text('Go to Home'));
+      await tester.tap(find.text('Go to home'));
       await tester.pumpAndSettle();
 
       expect(find.text('Home Screen Stub'), findsOneWidget);

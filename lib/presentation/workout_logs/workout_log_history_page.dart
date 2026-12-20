@@ -19,8 +19,12 @@ import 'package:fitness_app/services/workout_export_service.dart';
 import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/utils/app_feedback.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
+import 'package:fitness_app/utils/managers/app_font.dart';
+import 'package:fitness_app/presentation/home/widgets/streak_freeze_reward_card.dart';
+import 'package:fitness_app/presentation/home/widgets/weekly_recap_card.dart';
 import 'package:fitness_app/utils/router/router.dart';
 import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
+import 'package:fitness_app/presentation/widgets/icon_badge.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -89,12 +93,18 @@ class WorkoutLogHistoryPage extends StatefulWidget {
   /// the Workouts tab. Falls back to the main screen when not given.
   final VoidCallback? onStartWorkout;
 
+  /// True inside the Progress tab's "Activity" section: big numbers
+  /// (streak, workouts and hours this month) replace the title and stats
+  /// line, and search/filters open from a search icon.
+  final bool embedded;
+
   const WorkoutLogHistoryPage({
     super.key,
     this.sessionsStream,
     this.logsStream,
     this.showBackButton = false,
     this.onStartWorkout,
+    this.embedded = false,
   });
 
   /// Narrows [feed] to one kind of workout. Strength keeps sessions and
@@ -159,17 +169,17 @@ class WorkoutLogHistoryPage extends StatefulWidget {
     return matches.length == 1 ? matches.values.first : null;
   }
 
-  static DateTime _weekStart(DateTime d) {
-    final day = DateTime(d.year, d.month, d.day);
-    return day.subtract(Duration(days: day.weekday - 1));
-  }
-
-  /// "This week", "Last week", then one group per month.
+  /// Past 7 days: day by day ("Today", "Yesterday", "Thu, Dec 17"),
+  /// older than 7 days: one group per month ("Earlier this month", "November",
+  /// "December 2025").
   static String groupLabel(DateTime date, DateTime now) {
     final d = DateTime(date.year, date.month, date.day);
-    final thisWeek = _weekStart(now);
-    if (!d.isBefore(thisWeek)) return 'This week';
-    if (!d.isBefore(thisWeek.subtract(const Duration(days: 7)))) return 'Last week';
+    final today = DateTime(now.year, now.month, now.day);
+    final diff = today.difference(d).inDays;
+    if (diff == 0) return 'Today';
+    if (diff == 1) return 'Yesterday';
+    if (diff > 1 && diff < 7) return DateFormat('EEE, MMM d').format(d);
+    if (d.year == now.year && d.month == now.month) return 'Earlier this month';
     return DateFormat(d.year == now.year ? 'MMMM' : 'MMMM yyyy').format(d);
   }
 
@@ -379,6 +389,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
   HistoryTypeFilter _typeFilter = HistoryTypeFilter.all;
   final TextEditingController _searchController = TextEditingController();
   String _query = '';
+  bool _searchOpen = false;
 
   @override
   void dispose() {
@@ -526,7 +537,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
           children: [
             Icon(Icons.star, color: ColorManager.premium, size: 24.sp),
             SizedBox(width: 8.w),
-            Text('Pro Feature', style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold)),
+            Text('Pro feature', style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold)),
           ],
         ),
         content: Text(
@@ -538,7 +549,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Maybe Later'),
+            child: const Text('Maybe later'),
           ),
           if (offerAd)
             OutlinedButton(
@@ -566,7 +577,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
               context.push(Routes.premiumScreen);
             },
             style: ElevatedButton.styleFrom(backgroundColor: ColorManager.primary),
-            child: const Text('Go Pro', style: TextStyle(color: ColorManager.onMint)),
+            child: Text('Go Pro', style: TextStyle(color: ColorManager.onMint)),
           ),
         ],
       ),
@@ -579,7 +590,6 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
     final stats = Provider.of<StatisticsProvider>(context);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       body: SafeArea(
         child: StreamBuilder<List<WorkoutSession>>(
           stream: _sessionsStream,
@@ -630,6 +640,15 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
+                            if (widget.embedded)
+                              _buildActivityHeader(
+                                sessions: allSessions,
+                                logs: allLogs,
+                                streak: stats.currentStreak,
+                                isPremium: subProvider.isPremium,
+                                hasNoLogs: logSnapshot.hasData && allLogs.isEmpty,
+                              ),
+                            if (!widget.embedded)
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
@@ -652,12 +671,12 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                           crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
                                             Text(
-                                              'Workout History',
+                                              'Workout history',
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis,
                                               style: TextStyle(
-                                                color: ColorManager.white,
-                                                fontSize: 24.sp,
+                                                color: ColorManager.textPrimary,
+                                                fontSize: 20.sp,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
@@ -779,14 +798,14 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                 ),
                               ],
                             ),
-                            SizedBox(height: 16.h),
+                            if (!widget.embedded) SizedBox(height: 16.h),
 
                             // Last workout strip: one-tap repeat of the latest session
-                            LastWorkoutStrip(sessions: allSessions),
-                            if (allSessions.isNotEmpty) SizedBox(height: 12.h),
+                            if (!widget.embedded) LastWorkoutStrip(sessions: allSessions),
+                            if (!widget.embedded && allSessions.isNotEmpty) SizedBox(height: 12.h),
 
                             // Stats as one quiet line
-                            Row(
+                            if (!widget.embedded) Row(
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
                                 Expanded(
@@ -821,10 +840,10 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                 ),
                               ],
                             ),
-                            SizedBox(height: 14.h),
+                            if (!widget.embedded) SizedBox(height: 14.h),
 
                             // Search by workout or exercise name
-                            TextField(
+                            if (!widget.embedded || _searchOpen) TextField(
                               key: const Key('history_search_field'),
                               controller: _searchController,
                               onChanged: (v) => setState(() => _query = v),
@@ -862,9 +881,9 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                 ),
                               ),
                             ),
-                            SizedBox(height: 12.h),
+                            if (!widget.embedded || _searchOpen) SizedBox(height: 12.h),
 
-                            if (showTypeChips) ...[
+                            if (showTypeChips && (!widget.embedded || _searchOpen)) ...[
                               SingleChildScrollView(
                                 key: const Key('history_type_chips'),
                                 scrollDirection: Axis.horizontal,
@@ -1005,7 +1024,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                           ? 'Workouts ($totalDisplayCount)'
                                           : 'Workouts on ${DateFormat('MMM d').format(_selectedDay!)} ($totalDisplayCount)',
                                   style: TextStyle(
-                                    color: ColorManager.white,
+                                    color: ColorManager.textPrimary,
                                     fontSize: 16.sp,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -1018,7 +1037,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                                       });
                                     },
                                     child: Text(
-                                      'Clear Filter',
+                                      'Clear filter',
                                       style: TextStyle(color: ColorManager.primaryText, fontSize: 13.sp),
                                     ),
                                   ),
@@ -1235,6 +1254,182 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
     );
   }
 
+  /// Activity header (Progress tab): three big numbers, then a "History"
+  /// row with search, log-a-past-workout and a menu for export.
+  Widget _buildActivityHeader({
+    required List<WorkoutSession> sessions,
+    required List<WorkoutLog> logs,
+    required int streak,
+    required bool isPremium,
+    required bool hasNoLogs,
+  }) {
+    final now = DateTime.now();
+    bool thisMonth(DateTime d) => d.year == now.year && d.month == now.month;
+    final monthSessions = sessions.where((x) => thisMonth(x.startedAt)).toList();
+    final monthCount = monthSessions.length +
+        logs.where((l) => thisMonth(l.date)).length;
+    final hours = monthSessions.fold<int>(0, (sum, x) => sum + x.durationSeconds) / 3600.0;
+    final monthName = DateFormat('MMM').format(now);
+
+    Widget stat(IconData icon, String value, String label, Color color, {String? unit}) {
+      return Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconBadge(icon: icon, color: color == ColorManager.textPrimary ? ColorManager.primaryText : color, size: 32),
+            SizedBox(height: 8.h),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text.rich(
+                TextSpan(
+                  text: value,
+                  children: [
+                    if (unit != null)
+                      TextSpan(
+                        text: unit,
+                        style: TextStyle(fontSize: 12.sp, color: ColorManager.textSecondary),
+                      ),
+                  ],
+                ),
+                style: TextStyle(
+                  fontFamily: AppFonts.displayFamily,
+                  color: color,
+                  fontSize: 20.sp,
+                  fontWeight: FontWeight.w700,
+                  height: 1.1,
+                ),
+              ),
+            ),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
+            ),
+          ],
+        ),
+      );
+    }
+
+    return Column(
+      key: const Key('activity_header'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // "Your week" review on Sunday and Monday (renders nothing otherwise).
+        const WeeklyRecapCard(padded: false),
+        // The three numbers sit together on one card.
+        Container(
+          padding: EdgeInsets.all(14.w),
+          decoration: BoxDecoration(
+            color: ColorManager.surface,
+            borderRadius: BorderRadius.circular(AppRadius.card.r),
+            boxShadow: ColorManager.cardShadow,
+          ),
+          child: Row(
+            children: [
+              stat(Icons.local_fire_department_rounded, '$streak', 'day streak', ColorManager.calorieText),
+              stat(Icons.fitness_center_rounded, '$monthCount', 'workouts in $monthName', ColorManager.textPrimary),
+              stat(Icons.timer_rounded, hours.toStringAsFixed(1), 'hours trained', ColorManager.textPrimary, unit: ' h'),
+            ],
+          ),
+        ),
+        SizedBox(height: 8.h),
+        // Opt-in rewarded ad for a streak freeze (free users, once a week;
+        // renders nothing when not offered). It lives next to the streak.
+        const StreakFreezeRewardCard(padded: false),
+        // What you did last time, one tap to repeat it.
+        if (sessions.isNotEmpty) ...[
+          SizedBox(height: 4.h),
+          LastWorkoutStrip(sessions: sessions),
+        ],
+        SizedBox(height: 12.h),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'History',
+                style: TextStyle(
+                  color: ColorManager.textSecondary,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            IconButton(
+              key: const Key('history_search_toggle'),
+              tooltip: _searchOpen ? 'Close search' : 'Search workouts',
+              icon: Icon(
+                _searchOpen ? Icons.close_rounded : Icons.search_rounded,
+                color: ColorManager.textPrimary,
+              ),
+              onPressed: () => setState(() {
+                _searchOpen = !_searchOpen;
+                if (!_searchOpen) {
+                  _searchController.clear();
+                  _query = '';
+                  _typeFilter = HistoryTypeFilter.all;
+                }
+              }),
+            ),
+            IconButton(
+              key: const Key('log_past_workout_button'),
+              tooltip: _selectedDay == null
+                  ? 'Log past workout'
+                  : 'Log a workout on ${DateFormat('MMM d').format(_selectedDay!)}',
+              icon: Icon(Icons.add_rounded, color: ColorManager.textPrimary),
+              onPressed: () => context.push(Routes.workoutLogRoute, extra: _selectedDay),
+            ),
+            PopupMenuButton<String>(
+              key: const Key('history_more_menu'),
+              tooltip: 'More',
+              color: ColorManager.surface,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              icon: Icon(Icons.more_horiz_rounded, color: ColorManager.textPrimary),
+              onSelected: (value) {
+                if (value != 'export') return;
+                if (isPremium) {
+                  _exportLogs(context);
+                } else {
+                  _showProFeatureDialog(context, hasNoLogs: hasNoLogs);
+                }
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem<String>(
+                  key: const Key('history_menu_export'),
+                  value: 'export',
+                  child: Row(
+                    children: [
+                      Icon(Icons.file_download_outlined,
+                          color: ColorManager.textPrimary, size: 18.sp),
+                      SizedBox(width: 10.w),
+                      Flexible(
+                        child: Text('Export CSV',
+                            style: TextStyle(color: ColorManager.textPrimary, fontSize: 14.sp)),
+                      ),
+                      if (!isPremium) ...[
+                        SizedBox(width: 8.w),
+                        Text('PRO',
+                            style: TextStyle(
+                              color: ColorManager.warningText,
+                              fontSize: 11.sp,
+                              fontWeight: FontWeight.bold,
+                            )),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        SizedBox(height: 4.h),
+      ],
+    );
+  }
+
   Widget _buildStatsLine({
     required int sessions,
     required int activeDays,
@@ -1252,7 +1447,7 @@ class _WorkoutLogHistoryPageState extends State<WorkoutLogHistoryPage> {
                 TextSpan(
                   text: value,
                   style: TextStyle(
-                    color: ColorManager.white,
+                    color: ColorManager.textPrimary,
                     fontSize: 13.sp,
                     fontWeight: FontWeight.bold,
                   ),

@@ -16,7 +16,6 @@ class NewMealPageAppBar extends StatelessWidget {
       scrolledUnderElevation: 0.0,
       centerTitle: true,
       automaticallyImplyLeading: false,
-      backgroundColor: ColorManager.background,
       leadingWidth: 68.w,
       leading: Padding(
         padding: EdgeInsets.only(left: 20.w),

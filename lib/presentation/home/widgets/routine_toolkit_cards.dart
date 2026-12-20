@@ -24,7 +24,7 @@ void showOneRepMaxDialog(BuildContext context) {
             children: [
               Icon(Icons.speed_rounded, color: ColorManager.primaryText, size: 24.sp),
               SizedBox(width: 8.w),
-              Text('1-Rep Max Estimator', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
+              Text('1-rep max estimator', style: TextStyle(color: ColorManager.textPrimary, fontSize: 16.sp, fontWeight: FontWeight.bold)),
             ],
           ),
           content: Column(
@@ -32,7 +32,7 @@ void showOneRepMaxDialog(BuildContext context) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Calculate your maximum single-rep strength using the Epley formula.',
+                'Calculate your maximum single-rep strength using the epley formula.',
                 style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
               ),
               SizedBox(height: 16.h),
@@ -66,7 +66,7 @@ void showOneRepMaxDialog(BuildContext context) {
                       keyboardType: TextInputType.number,
                       style: TextStyle(color: ColorManager.textPrimary),
                       decoration: InputDecoration(
-                        labelText: 'Reps Completed',
+                        labelText: 'Reps completed',
                         labelStyle: TextStyle(color: ColorManager.textTertiary),
                         filled: true,
                         fillColor: ColorManager.surfaceDark,
@@ -94,9 +94,9 @@ void showOneRepMaxDialog(BuildContext context) {
                 ),
                 child: Column(
                   children: [
-                    Text('ESTIMATED 1-REP MAX', style: TextStyle(color: ColorManager.primaryText, fontSize: 11.sp, fontWeight: FontWeight.bold, letterSpacing: 0.6)),
+                    Text('Estimated 1-rep max', style: TextStyle(color: ColorManager.primaryText, fontSize: 11.sp, fontWeight: FontWeight.bold, letterSpacing: 0.6)),
                     SizedBox(height: 4.h),
-                    Text('${estimatedMax.toStringAsFixed(1)} ${Units.label}', style: TextStyle(color: ColorManager.white, fontSize: 24.sp, fontWeight: FontWeight.bold)),
+                    Text('${estimatedMax.toStringAsFixed(1)} ${Units.label}', style: TextStyle(color: ColorManager.white, fontSize: 20.sp, fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),
@@ -124,10 +124,7 @@ class RoutineCustomizerCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [
-            ColorManager.surfaceDark,
-            ColorManager.surface,
-          ],
+          colors: [ColorManager.surface, ColorManager.surface],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -144,7 +141,7 @@ class RoutineCustomizerCard extends StatelessWidget {
               Icon(Icons.auto_awesome, color: ColorManager.primaryText, size: 16.sp),
               SizedBox(width: 6.w),
               Text(
-                'Routine Customizer',
+                'Routine customizer',
                 style: TextStyle(color: ColorManager.primaryText, fontSize: 13.sp, fontWeight: FontWeight.bold),
               ),
             ],
@@ -156,9 +153,9 @@ class RoutineCustomizerCard extends StatelessWidget {
           Wrap(
             spacing: 6.w,
             children: [
-              _FeatureBadge('${activeDays.length} Days Active'),
-              _FeatureBadge('Full Equipment'),
-              _FeatureBadge('Hypertrophy'),
+              _FeatureBadge('${activeDays.length} days active'),
+              _FeatureBadge('Full equipment'),
+              _FeatureBadge('Muscle building'),
             ],
           ),
           SizedBox(
@@ -167,7 +164,7 @@ class RoutineCustomizerCard extends StatelessWidget {
             child: ElevatedButton.icon(
               onPressed: () => context.push(Routes.workoutGeneratorRoute),
               icon: Icon(Icons.flash_on_rounded, size: 14.sp, color: ColorManager.onMint),
-              label: Text('Re-generate Split', style: TextStyle(color: ColorManager.onMint, fontSize: 12.sp, fontWeight: FontWeight.bold)),
+              label: Text('Re-generate split', style: TextStyle(color: ColorManager.onMint, fontSize: 12.sp, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: ColorManager.primary,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.button.r)),
@@ -205,7 +202,7 @@ class ProToolkitCard extends StatelessWidget {
               Icon(Icons.star_rounded, color: ColorManager.warningText, size: 18.sp),
               SizedBox(width: 6.w),
               Text(
-                'Lifting Tools & Calculators',
+                'Lifting tools & calculators',
                 style: TextStyle(color: ColorManager.warningText, fontSize: 13.sp, fontWeight: FontWeight.bold),
               ),
             ],
@@ -231,8 +228,8 @@ class ProToolkitCard extends StatelessWidget {
                       children: [
                         Icon(Icons.fitness_center_rounded, color: ColorManager.primaryText, size: 16.sp),
                         SizedBox(height: 3.h),
-                        Text('Plate Math', style: TextStyle(color: ColorManager.white, fontSize: 12.sp, fontWeight: FontWeight.bold)),
-                        Text('Olympic Bar', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp)),
+                        Text('Plate math', style: TextStyle(color: ColorManager.white, fontSize: 12.sp, fontWeight: FontWeight.bold)),
+                        Text('Olympic bar', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp)),
                       ],
                     ),
                   ),
@@ -254,8 +251,8 @@ class ProToolkitCard extends StatelessWidget {
                       children: [
                         Icon(Icons.speed_rounded, color: ColorManager.warningText, size: 16.sp),
                         SizedBox(height: 3.h),
-                        Text('1RM Calc', style: TextStyle(color: ColorManager.white, fontSize: 12.sp, fontWeight: FontWeight.bold)),
-                        Text('Max Strength', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp)),
+                        Text('Max calculator', style: TextStyle(color: ColorManager.white, fontSize: 12.sp, fontWeight: FontWeight.bold)),
+                        Text('Max strength', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp)),
                       ],
                     ),
                   ),
@@ -296,7 +293,7 @@ class StrengthPartnerCard extends StatelessWidget {
                   Icon(Icons.emoji_events_rounded, color: ColorManager.warningText, size: 18.sp),
                   SizedBox(width: 6.w),
                   Text(
-                    'Strength Partner & PRs',
+                    'Strength partner & personal bests',
                     style: TextStyle(color: ColorManager.white, fontSize: 13.sp, fontWeight: FontWeight.bold),
                   ),
                 ],
@@ -305,7 +302,7 @@ class StrengthPartnerCard extends StatelessWidget {
             ],
           ),
           Text(
-            'Track your Estimated 1RMs, progressive overload benchmarks, and PR vault.',
+            'Track your estimated maxes, weight progression benchmarks, and personal bests.',
             style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
           ),
           InkWell(
@@ -324,7 +321,7 @@ class StrengthPartnerCard extends StatelessWidget {
                   Icon(Icons.analytics_outlined, color: ColorManager.primaryText, size: 14.sp),
                   SizedBox(width: 6.w),
                   Text(
-                    'Open PR Vault & Analytics',
+                    'Open personal bests & analytics',
                     style: TextStyle(color: ColorManager.primaryText, fontSize: 12.sp, fontWeight: FontWeight.bold),
                   ),
                 ],

@@ -484,7 +484,7 @@ class _SplashScreenState extends State<SplashScreen>
         color: ColorManager.darkSurface,
         borderRadius: BorderRadius.circular(AppRadius.card),
         border: Border.all(
-          color: borderColor ?? ColorManager.primary.withValues(alpha: 0.3),
+          color: borderColor ?? ColorManager.brandTextDark.withValues(alpha: 0.3),
           width: 1.5,
         ),
       );
@@ -499,8 +499,8 @@ class _SplashScreenState extends State<SplashScreen>
       );
 
   ButtonStyle get _primaryButtonStyle => ElevatedButton.styleFrom(
-        backgroundColor: ColorManager.primary,
-        foregroundColor: ColorManager.onMint,
+        backgroundColor: ColorManager.brand,
+        foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.button),
@@ -514,7 +514,7 @@ class _SplashScreenState extends State<SplashScreen>
       decoration: _cardDecoration(
         borderColor: _hasRetryError
             ? ColorManager.error.withValues(alpha: 0.5)
-            : ColorManager.primary.withValues(alpha: 0.3),
+            : ColorManager.brandTextDark.withValues(alpha: 0.3),
       ),
       child: Column(
         children: [
@@ -522,7 +522,7 @@ class _SplashScreenState extends State<SplashScreen>
             _hasRetryError
                 ? Icons.error_outline_rounded
                 : Icons.wifi_off_rounded,
-            _hasRetryError ? errorColor : ColorManager.primary,
+            _hasRetryError ? errorColor : ColorManager.brandTextDark,
           ),
           const SizedBox(height: 16),
           const Text(
@@ -562,12 +562,12 @@ class _SplashScreenState extends State<SplashScreen>
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(
+                SizedBox(
                   width: 16,
                   height: 16,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: ColorManager.primary,
+                    color: ColorManager.brandTextDark,
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -599,7 +599,7 @@ class _SplashScreenState extends State<SplashScreen>
               onPressed: _retryVerification,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text(
-                'Retry Now',
+                'Retry now',
                 style: TextStyle(
                   fontSize: AppType.small,
                   fontWeight: FontWeight.bold,
@@ -619,10 +619,10 @@ class _SplashScreenState extends State<SplashScreen>
       decoration: _cardDecoration(),
       child: Column(
         children: [
-          _statusIcon(Icons.system_update_rounded, ColorManager.primary),
+          _statusIcon(Icons.system_update_rounded, ColorManager.brandTextDark),
           const SizedBox(height: 16),
           const Text(
-            'Update Required',
+            'Update required',
             key: Key('splash_update_required_title'),
             textAlign: TextAlign.center,
             style: TextStyle(

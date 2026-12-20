@@ -94,7 +94,7 @@ void main() {
       expect(find.text('28'), findsOneWidget);
       expect(find.text('182'), findsOneWidget);
       expect(find.text('84.0'), findsOneWidget);
-      expect(find.text('Profile & Metrics'), findsOneWidget);
+      expect(find.text('Profile & metrics'), findsOneWidget);
     });
 
     testWidgets('2. Multi-step navigation progresses and validates selections',
@@ -130,20 +130,20 @@ void main() {
       await tester.tap(continueButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Workout Environment'), findsOneWidget);
+      expect(find.text('Workout environment'), findsOneWidget);
       expect(find.text('Full Gym'), findsOneWidget);
-      expect(find.text('Home Workout'), findsOneWidget);
+      expect(find.text('Home workout'), findsOneWidget);
 
       // Select Home Workout
-      await tester.tap(find.text('Home Workout'));
+      await tester.tap(find.text('Home workout'));
       await tester.pumpAndSettle();
 
       // Step 2 -> Step 3
       await tester.tap(continueButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('Nutrition & Preferences'), findsOneWidget);
-      expect(find.text('Dietary Type'), findsOneWidget);
+      expect(find.text('Nutrition & preferences'), findsOneWidget);
+      expect(find.text('Dietary type'), findsOneWidget);
 
       // Select Vegetarian
       await tester.tap(find.text('Vegetarian'));
@@ -153,12 +153,12 @@ void main() {
       await tester.tap(continueButton);
       await tester.pumpAndSettle();
 
-      expect(find.text('CALIBRATED NUTRITION TARGET'), findsOneWidget);
-      expect(find.text('Launch Programme Roadmap'), findsOneWidget);
+      expect(find.text('Calibrated nutrition target'), findsOneWidget);
+      expect(find.text('Start programme'), findsOneWidget);
     });
   });
 
-  group('Transformation Roadmap & Workout Integration Tests', () {
+  group('Transformation roadmap & Workout Integration Tests', () {
     testWidgets('3. Renders Roadmap, daily workouts, milestones and nutrition targets',
         (tester) async {
       _configureTestViewport(tester);
@@ -166,7 +166,7 @@ void main() {
       final now = DateTime.now();
       final activeState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now,
         targetEndDate: now.add(const Duration(days: 60)),
         currentDay: 1,
@@ -177,7 +177,7 @@ void main() {
         milestones: const [
           TransformationMilestone(
             id: 'wl_day_7',
-            title: 'Week 1 Survivor',
+            title: 'Week 1 survivor',
             description: 'First week done!',
             triggerDay: 7,
           ),
@@ -198,11 +198,11 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header Progress
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.text('Day 1 of 60'), findsOneWidget);
 
       // Milestone Bar
-      final milestoneFinder = find.textContaining('Next: Week 1 Survivor');
+      final milestoneFinder = find.textContaining('Next: Week 1 survivor');
       await tester.scrollUntilVisible(
         milestoneFinder,
         200,
@@ -217,7 +217,7 @@ void main() {
       await tester.tap(find.byKey(const Key('plan_guide_toggle')));
       await tester.pumpAndSettle();
       // Nutrition Bar
-      expect(find.text('Daily Nutrition Target'), findsOneWidget);
+      expect(find.text('Daily nutrition target'), findsOneWidget);
       expect(find.text('1950'), findsOneWidget);
       expect(find.text('160g'), findsOneWidget);
 
@@ -240,7 +240,7 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Day 3'), findsOneWidget);
-      expect(find.text('Rest & Recovery'), findsWidgets);
+      expect(find.text('Rest and recovery'), findsWidgets);
     });
 
     testWidgets('4. Only rest days can be ticked, and unticking asks first',
@@ -251,7 +251,7 @@ void main() {
       final now = DateTime.now();
       final activeState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now,
         targetEndDate: now.add(const Duration(days: 60)),
         currentDay: 1,
@@ -328,8 +328,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('No Active Programme'), findsOneWidget);
-      expect(find.text('Explore Transformation Plans'), findsOneWidget);
+      expect(find.text('No active programme'), findsOneWidget);
+      expect(find.text('Explore transformation plans'), findsOneWidget);
     });
   });
 
@@ -338,7 +338,7 @@ void main() {
       final session = WorkoutSession(
         id: 'sess_123',
         userId: 'usr_456',
-        workoutName: '60-Day Weight Loss Challenge • Day 1',
+        workoutName: '60-day weight loss challenge • Day 1',
         dayName: 'Monday',
         startedAt: DateTime.now(),
         totalVolume: 4200.0,

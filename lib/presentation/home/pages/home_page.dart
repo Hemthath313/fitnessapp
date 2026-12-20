@@ -1,13 +1,13 @@
-import 'package:fitness_app/presentation/home/widgets/streak_freeze_reward_card.dart';
 import 'package:fitness_app/presentation/banner_ads/banner_ad_service.dart';
 import 'package:fitness_app/presentation/consumption/providers/consumption_provider.dart';
 import 'package:fitness_app/presentation/home/providers/home_provider.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/presentation/home/widgets/achievements_widget.dart';
+import 'package:fitness_app/presentation/home/widgets/today_progress_card.dart';
 import 'package:fitness_app/presentation/home/widgets/home_ai_routine_card.dart';
-import 'package:fitness_app/presentation/home/widgets/quick_actions_widget.dart';
 import 'package:fitness_app/presentation/home/widgets/today_health_snapshot_widget.dart';
-import 'package:fitness_app/presentation/transformation_plans/widgets/dashboard_challenge_section.dart';
+import 'package:fitness_app/presentation/home/widgets/today_programme_line.dart';
+import 'package:fitness_app/presentation/home/widgets/today_quick_actions.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:flutter/material.dart';
@@ -117,20 +117,6 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) => _buildFocusedCompanionLayout();
 
-  Widget _sectionHeader(String title) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 4.h, 20.w, 10.h),
-      child: Text(
-        title,
-        style: TextStyle(
-          color: ColorManager.textPrimary,
-          fontSize: 18.sp,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-
   /// Focused Daily Companion Dashboard
   Widget _buildFocusedCompanionLayout() {
     return SafeArea(
@@ -147,36 +133,36 @@ class _HomePageState extends State<HomePage> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              SizedBox(height: SizeManager.s4.h),
-
-              // 1. Compact Quick Actions bar at top for instant 1-tap shortcuts
-              const QuickActionsWidget(),
               SizedBox(height: SizeManager.s8.h),
 
-              // 2. Workout plan — the single hero answering "what do I do today?"
-              _sectionHeader('Workout Plan'),
+              // Today tab: one question ("what do I do now?"), answered top
+              // down. Cards only for things you tap; no repeated numbers.
+              // 1. The workout: status, big name, one button, week as dots.
               const HomeAiRoutineCard(),
-              SizedBox(height: SizeManager.s12.h),
+              SizedBox(height: SizeManager.s20.h),
 
-              // 3. Home Banner Ad (free users only): placed directly beneath
-              // the hero card for strong viewability without blocking actions.
+              // 2. Log anything in one tap: water, meal, weight, past workout.
+              const TodayQuickActions(),
+              SizedBox(height: SizeManager.s16.h),
+
+              // 3. Water and calories: one number each, with its target.
+              const TodayHealthSnapshotWidget(),
+              SizedBox(height: SizeManager.s16.h),
+
+              // 4. Banner ad (free users only), between content and never
+              //    next to the bottom bar.
               PremiumAwareBannerAd(
                 pageName: 'home',
                 framed: true,
-                margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, SizeManager.s12.h),
+                margin: EdgeInsets.fromLTRB(20.w, 0, 20.w, SizeManager.s16.h),
               ),
 
-              // 4. Today's goals + snapshot (calories & water)
-              const TodayHealthSnapshotWidget(),
-              SizedBox(height: SizeManager.s8.h),
+              // 5. Your progress: last workout, latest best lift, weight
+              //    change. Hidden until the first workout. Opens Progress.
+              const TodayProgressCard(),
 
-              // Free users: opt-in rewarded ad for an extra streak freeze
-              // (once a week; renders nothing when not offered).
-              const StreakFreezeRewardCard(),
-
-              // 5. Discovery Shelf — Transformation Challenges & Programmes
-              // (Weekly activity bars moved to the Progress tab to keep Home calm.)
-              const DashboardChallengeSection(),
+              // 6. One quiet row to programmes and challenges (in Train).
+              const TodayProgrammeLine(),
               SizedBox(height: SizeManager.s24.h),
             ],
           ),

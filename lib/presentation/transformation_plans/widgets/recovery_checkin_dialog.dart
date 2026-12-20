@@ -101,7 +101,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
                   ),
                   SizedBox(width: 10.w),
                   Text(
-                    'Daily Recovery Check-In',
+                    'Daily recovery check-in',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 16.sp,
@@ -133,7 +133,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
             key: const Key('recovery_option_good'),
             level: 'good',
             icon: Icons.bolt_rounded,
-            title: 'Well Rested & Energetic',
+            title: 'Well rested & energetic',
             subtitle: 'Ready to train, recovered muscles, quality sleep',
             color: ColorManager.success,
           ),
@@ -209,7 +209,7 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
                           setState(() => _isSaving = false);
                           messenger.showSnackBar(
                             SnackBar(
-                              content: Text("Couldn't save your recovery check-in. Please try again.", style: const TextStyle(color: Colors.white)),
+                              content: Text("Couldn't save your recovery check-in. please try again.", style: const TextStyle(color: Colors.white)),
                               backgroundColor: ColorManager.error,
                             ),
                           );
@@ -220,11 +220,11 @@ class _RecoveryCheckInDialogState extends State<RecoveryCheckInDialog> {
                   ? SizedBox(
                       width: 16.w,
                       height: 16.w,
-                      child: const CircularProgressIndicator(color: ColorManager.onMint, strokeWidth: 2),
+                      child: CircularProgressIndicator(color: ColorManager.onMint, strokeWidth: 2),
                     )
-                  : const Icon(Icons.check_rounded, color: ColorManager.onMint, size: 18),
+                  : Icon(Icons.check_rounded, color: ColorManager.onMint, size: 18),
               label: Text(
-                _isSaving ? 'Saving...' : 'Save Recovery Check-In',
+                _isSaving ? 'Saving...' : 'Save check-in',
                 style: TextStyle(color: ColorManager.onMint, fontSize: 14.sp, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(

@@ -214,7 +214,7 @@ class UpdateDialog extends StatelessWidget {
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(vertical: 18.h),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
@@ -247,8 +247,8 @@ class UpdateDialog extends StatelessWidget {
                       SizedBox(height: 8.h),
                       Text(
                         isForceUpdate
-                            ? 'Update Required'
-                            : (isRecommended ? 'Update Recommended' : 'Update Available'),
+                            ? 'Update required'
+                            : (isRecommended ? 'Update recommended' : 'Update available'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           color: ColorManager.onMint,
@@ -284,7 +284,7 @@ class UpdateDialog extends StatelessWidget {
                         if (releaseNotes.isNotEmpty) ...[
                           SizedBox(height: 14.h),
                           Text(
-                            'What\'s New:',
+                            'What\'s new:',
                             style: TextStyle(
                               color: ColorManager.textSecondary,
                               fontSize: 13.sp,
@@ -360,11 +360,11 @@ class UpdateDialog extends StatelessWidget {
                         SizedBox(width: 10.w),
                       ],
 
-                      // "Update Now" Action Button
+                      // "Update now" Action Button
                       Expanded(
                         child: Container(
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(
+                            gradient: LinearGradient(
                               begin: Alignment.centerLeft,
                               end: Alignment.centerRight,
                               colors: [

@@ -59,7 +59,6 @@ class WeeklyActivityBars extends StatelessWidget {
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 14.h),
             decoration: BoxDecoration(
               color: ColorManager.surface,
-              border: Border.all(color: ColorManager.divider, width: 1),
               boxShadow: ColorManager.cardShadow,
               borderRadius: BorderRadius.circular(AppRadius.card.r),
             ),
@@ -72,7 +71,7 @@ class WeeklyActivityBars extends StatelessWidget {
                       width: 34.w,
                       height: 34.w,
                       decoration: BoxDecoration(
-                        color: ColorManager.primary.withValues(alpha: 0.14),
+                        color: ColorManager.primaryText.withValues(alpha: 0.10),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -84,7 +83,7 @@ class WeeklyActivityBars extends StatelessWidget {
                     SizedBox(width: 10.w),
                     Expanded(
                       child: Text(
-                        'This Week',
+                        'This week',
                         style: TextStyle(
                           color: ColorManager.textPrimary,
                           fontSize: 14.sp,
@@ -116,12 +115,12 @@ class WeeklyActivityBars extends StatelessWidget {
                           isDone ? 1.0 : (isPlanned ? 0.6 : 0.38);
                       final Color barColor = isDone
                           ? (isToday
-                              ? ColorManager.primary
-                              : ColorManager.barDim)
+                              ? ColorManager.success
+                              : ColorManager.success.withValues(alpha: 0.45))
                           : (isPlanned
-                              ? ColorManager.primary.withValues(alpha: 0.22)
+                              ? ColorManager.primaryText.withValues(alpha: 0.18)
                               : ColorManager.barMuted);
-                      // Today (not done yet) gets a mint outline as a "start here" cue.
+                      // Today (not done yet) gets a clean monochrome outline cue.
                       final bool showTodayRing = isToday && !isDone;
 
                       return Expanded(
@@ -137,7 +136,7 @@ class WeeklyActivityBars extends StatelessWidget {
                                   borderRadius: BorderRadius.circular(8.r),
                                   border: showTodayRing
                                       ? Border.all(
-                                          color: ColorManager.primary,
+                                          color: ColorManager.primaryText,
                                           width: 1.5,
                                         )
                                       : null,

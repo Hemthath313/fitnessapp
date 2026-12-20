@@ -394,8 +394,8 @@ void main() {
         // Rest timer active (120s compound - 5s = 01:55)
         expect(find.text('1430 kg'), findsOneWidget);
         expect(find.text('2/6 sets'), findsOneWidget);
-        expect(find.text('2/4 sets completed'), findsOneWidget);
-        expect(find.text('REST TIMER'), findsOneWidget);
+        expect(find.textContaining('2/4 sets', findRichText: true), findsOneWidget);
+        expect(find.text('Rest timer'), findsOneWidget);
         expect(find.text('01:55'), findsOneWidget);
 
         // 4. Open Exercise Details for Classic Barbell Squat
@@ -434,8 +434,8 @@ void main() {
         expect(find.byKey(const Key('session_weight_input_0_3')), findsOneWidget);
         expect(find.text('1430 kg'), findsOneWidget);
         expect(find.text('2/6 sets'), findsOneWidget);
-        expect(find.text('2/4 sets completed'), findsOneWidget);
-        expect(find.text('REST TIMER'), findsOneWidget);
+        expect(find.textContaining('2/4 sets', findRichText: true), findsOneWidget);
+        expect(find.text('Rest timer'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );
@@ -484,7 +484,7 @@ void main() {
 
           // Switch tabs inside InteractiveExerciseDetailWidget (Instructions -> Log Set -> History -> Instructions)
           // Offstage keeps video mounted so no extra VideoPlayerController is created
-          await tester.tap(find.text('Log Set'));
+          await tester.tap(find.text('Log set'));
           await tester.pump();
           await tester.tap(find.text('History'));
           await tester.pump();
@@ -544,7 +544,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
 
         // The modal should display alternative exercises
-        expect(find.text('Substitute Exercise'), findsOneWidget);
+        expect(find.text('Substitute exercise'), findsOneWidget);
         expect(find.text('Dumbbell Bench Press'), findsOneWidget);
 
         // Select 'Dumbbell Bench Press'
@@ -553,7 +553,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 350));
 
         // Modal should be closed and exercise card now shows 'Dumbbell Bench Press'
-        expect(find.text('Substitute Exercise'), findsNothing);
+        expect(find.text('Substitute exercise'), findsNothing);
         expect(find.textContaining('Dumbbell Bench Press'), findsOneWidget);
 
         // Open details guide for the swapped exercise

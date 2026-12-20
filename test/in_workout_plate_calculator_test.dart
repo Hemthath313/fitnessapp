@@ -128,7 +128,7 @@ void main() {
     WorkoutLogService.clearLastLogCache();
   });
 
-  group('Plate Calculator Eligibility & Math Logic Tests', () {
+  group('Plate calculator Eligibility & Math Logic Tests', () {
     test('1. PlateCalculatorSheet.isBarbellExercise accurately classifies barbell vs unsupported exercises', () {
       // Eligible Barbell movements
       expect(PlateCalculatorSheet.isBarbellExercise(name: 'Barbell Bench Press', equipment: 'Barbell, Bench'), isTrue);
@@ -197,7 +197,7 @@ void main() {
     });
   });
 
-  group('In-Workout Active Session Plate Calculator Widget Tests', () {
+  group('In-Workout Active Session Plate calculator Widget Tests', () {
     final testWorkouts = [
       {
         'name': 'Barbell Bench Press',
@@ -237,7 +237,14 @@ void main() {
       expect(find.byKey(const Key('session_plate_calc_0_1')), findsOneWidget);
       expect(find.byKey(const Key('session_plate_calc_0_2')), findsOneWidget);
 
-      // Deep Pushups (order 1, bodyweight) must NOT have calculator buttons
+      // Deep Pushups (order 1, bodyweight) must NOT have calculator buttons.
+      // One exercise is open at a time, so open it from its row first.
+      final pushupsRow = find.byKey(const Key('session_exercise_open_1'));
+      await tester.ensureVisible(pushupsRow);
+      await tester.pump();
+      await tester.tap(pushupsRow);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.byKey(const Key('session_weight_input_1_0')), findsOneWidget);
       expect(find.byKey(const Key('session_plate_calc_1_0')), findsNothing);
       expect(find.byKey(const Key('session_plate_calc_1_1')), findsNothing);
     });
@@ -270,7 +277,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Modal sheet is open
-      expect(find.text('Barbell Plate Math'), findsOneWidget);
+      expect(find.text('Barbell plate math'), findsOneWidget);
       expect(find.byKey(const Key('plate_calculator_apply_button')), findsOneWidget);
 
       // Tap close button without applying
@@ -278,7 +285,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Modal is dismissed and weight in set 0 is unchanged
-      expect(find.text('Barbell Plate Math'), findsNothing);
+      expect(find.text('Barbell plate math'), findsNothing);
       expect(
         tester
             .widget<TextField>(find.byKey(const Key('session_weight_input_0_0')))
@@ -315,7 +322,7 @@ void main() {
       await tester.tap(find.byKey(const Key('session_plate_calc_0_1')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Barbell Plate Math'), findsOneWidget);
+      expect(find.text('Barbell plate math'), findsOneWidget);
 
       // Tap +10 quick delta button twice to add 20 kg
       await tester.tap(find.text('+10'));
@@ -328,7 +335,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Sheet is closed
-      expect(find.text('Barbell Plate Math'), findsNothing);
+      expect(find.text('Barbell plate math'), findsNothing);
 
       // Set 1 weight has been updated!
       final updatedSet1Weight = tester

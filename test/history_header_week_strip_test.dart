@@ -65,7 +65,7 @@ void main() {
     await _pump(tester);
     expect(find.byKey(const Key('log_past_workout_button')), findsOneWidget);
     expect(find.byTooltip('Export CSV'), findsNothing);
-    expect(find.byTooltip('Barbell Plate Calculator'), findsNothing);
+    expect(find.byTooltip('Barbell plate calculator'), findsNothing);
 
     await tester.tap(find.byKey(const Key('history_more_menu')));
     await tester.pumpAndSettle();
@@ -90,11 +90,11 @@ void main() {
     final todayKey = Key('history_week_day_${DateFormat('yyyyMMdd').format(DateTime.now())}');
     await tester.tap(find.byKey(todayKey));
     await tester.pump();
-    expect(find.text('Clear Filter'), findsOneWidget);
+    expect(find.text('Clear filter'), findsOneWidget);
 
     await tester.tap(find.byKey(todayKey));
     await tester.pump();
-    expect(find.text('Clear Filter'), findsNothing);
+    expect(find.text('Clear filter'), findsNothing);
   });
 
   testWidgets('week arrows move back, forward is disabled on this week', (tester) async {

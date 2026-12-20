@@ -30,10 +30,8 @@ class _ExerciseTrackerPageState extends State<ExerciseTrackerPage> {
     final targetKey = ExerciseIdentity.canonicalKey(widget.exerciseName);
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(cleanTitle, style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold)),
-        backgroundColor: ColorManager.background,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
         elevation: 0,
       ),
@@ -82,7 +80,7 @@ class _ExerciseTrackerPageState extends State<ExerciseTrackerPage> {
                   children: [
                     _buildTabButton(0, 'Weight'),
                     SizedBox(width: 6.w),
-                    _buildTabButton(1, 'Est. 1RM'),
+                    _buildTabButton(1, 'Est. max'),
                     SizedBox(width: 6.w),
                     _buildTabButton(2, 'Volume'),
                     SizedBox(width: 6.w),
@@ -112,7 +110,7 @@ class _ExerciseTrackerPageState extends State<ExerciseTrackerPage> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Session History (${historyLogs.length})',
+                      'Session history (${historyLogs.length})',
                       style: TextStyle(
                         color: ColorManager.textPrimary,
                         fontWeight: FontWeight.bold,
@@ -120,7 +118,7 @@ class _ExerciseTrackerPageState extends State<ExerciseTrackerPage> {
                       ),
                     ),
                     Text(
-                      _activeTab == 1 ? 'Epley 1RM Guardrails Active' : '',
+                      _activeTab == 1 ? 'Estimates capped for accuracy' : '',
                       style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                     ),
                   ],
@@ -190,7 +188,7 @@ class _ExerciseTrackerPageState extends State<ExerciseTrackerPage> {
                                       _buildLogHeaderCell('Set'),
                                       _buildLogHeaderCell('Weight'),
                                       _buildLogHeaderCell('Reps'),
-                                      _buildLogHeaderCell('Est. 1RM'),
+                                      _buildLogHeaderCell('Est. max'),
                                     ],
                                   ),
                                   const Divider(height: 12),

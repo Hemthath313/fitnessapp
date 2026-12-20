@@ -363,7 +363,7 @@ void main() {
         );
 
         // Verify empty state messaging
-        expect(find.text('Start Your First Workout'), findsOneWidget);
+        expect(find.text('Start your first workout'), findsOneWidget);
         expect(
           find.text('Complete your first workout to start a streak'),
           findsOneWidget,

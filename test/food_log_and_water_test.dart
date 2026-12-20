@@ -56,6 +56,25 @@ void main() {
       expect(p.consumedCalories, 1400);
     });
 
+    test('active programme ignores stale legacy plan calories', () {
+      final p = ConsumptionProvider();
+      p.setMealsForTesting(
+        [
+          _meal('1', 'Transformation Breakfast', 900),
+          _meal('2', 'egg', 120),
+        ],
+        planCalories: 1000,
+      );
+
+      // Before flag is enabled, legacy planCalories are still included.
+      expect(p.consumedCalories, 2020);
+      expect(p.effectiveConsumedCalories(hasActiveProgramme: true), 1020);
+
+      p.setIgnoreLegacyPlanCalories(true);
+      expect(p.consumedCalories, 1020);
+      expect(p.manualCaloriesToday, 1020);
+    });
+
     test("yesterday's meals are not counted today", () {
       final p = ConsumptionProvider();
       p.setMealsForTesting([

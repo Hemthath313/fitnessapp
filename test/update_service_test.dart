@@ -253,7 +253,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Update Required'), findsOneWidget);
+      expect(find.text('Update required'), findsOneWidget);
       expect(find.text('Update now'), findsOneWidget);
       expect(find.byKey(const Key('update_later_button')), findsNothing);
       expect(find.text('Later'), findsNothing);
@@ -290,7 +290,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Update Available'), findsOneWidget);
+      expect(find.text('Update available'), findsOneWidget);
       expect(find.text('Update now'), findsOneWidget);
       expect(find.byKey(const Key('update_later_button')), findsOneWidget);
       expect(find.text('Later'), findsOneWidget);
@@ -533,7 +533,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('What\'s New:'), findsOneWidget);
+      expect(find.text('What\'s new:'), findsOneWidget);
       expect(find.text('New chest and tricep routines'), findsOneWidget);
       expect(find.text('Improved rest timer UI'), findsOneWidget);
       expect(find.text('Performance enhancements'), findsOneWidget);
@@ -1191,6 +1191,77 @@ void main() {
 
       // Exactly ONE update-ready SnackBar exists (no duplicated/queued stack)
       expect(find.text('An update has been downloaded and is ready to install.'), findsOneWidget);
+    });
+
+    test('33. Zero-Firebase Android build-only update and Play priority >= 4',
+        () async {
+      final updateService = UpdateService();
+      addTearDown(updateService.resetMockDependencies);
+
+      // Same semantic version (1.0.11), Play reports build 37 with priority 2 -> optional
+      updateService.setMockDependencies(
+        isAndroid: true,
+        packageInfo: PackageInfo(
+          appName: 'Gym Buddy',
+          packageName: 'com.gymbuddy.fitnessapp',
+          version: '1.0.11',
+          buildNumber: '36',
+        ),
+        simulateFirestoreError: true,
+        playStoreUpdateAvailable: true,
+        playStoreVersionCode: 37,
+        playStoreUpdatePriority: 2,
+        playStoreImmediateAllowed: true,
+        playStoreFlexibleAllowed: false,
+      );
+      final optInfo = await updateService.checkForUpdates();
+      expect(optInfo.hasUpdate, isTrue);
+      expect(optInfo.isForceUpdate, isFalse);
+
+      // Play Console priority 4 -> mandatory immediate update without Firestore
+      updateService.setMockDependencies(
+        isAndroid: true,
+        packageInfo: PackageInfo(
+          appName: 'Gym Buddy',
+          packageName: 'com.gymbuddy.fitnessapp',
+          version: '1.0.11',
+          buildNumber: '36',
+        ),
+        simulateFirestoreError: true,
+        playStoreUpdateAvailable: true,
+        playStoreVersionCode: 37,
+        playStoreUpdatePriority: 4,
+        playStoreImmediateAllowed: true,
+      );
+      final forceInfo = await updateService.checkForUpdates();
+      expect(forceInfo.hasUpdate, isTrue);
+      expect(forceInfo.isForceUpdate, isTrue);
+    });
+
+    test('34. Zero-Firebase iOS detects newer App Store version directly',
+        () async {
+      final updateService = UpdateService();
+      addTearDown(updateService.resetMockDependencies);
+
+      updateService.setMockDependencies(
+        isAndroid: false,
+        packageInfo: PackageInfo(
+          appName: 'Gym Buddy',
+          packageName: 'com.gymbuddy.fitnessapp',
+          version: '1.0.11',
+          buildNumber: '36',
+        ),
+        simulateFirestoreError: true,
+        iosStoreLookup: () async => (
+          version: '1.0.12',
+          releaseNotes: 'New Plan Blueprint & Workout Timer',
+        ),
+      );
+      final info = await updateService.checkForUpdates();
+      expect(info.hasUpdate, isTrue);
+      expect(info.latestVersion, '1.0.12');
+      expect(info.releaseNotes, 'New Plan Blueprint & Workout Timer');
+      expect(info.updateUrl, AppUpdateConfig.appStoreUrl);
     });
   });
 }

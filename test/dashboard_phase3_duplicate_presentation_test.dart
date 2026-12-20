@@ -172,17 +172,17 @@ Widget _buildTestDashboard({
           GoRoute(
             path: Routes.transformationRoadmapRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Transformation Roadmap Screen')),
+                const Scaffold(body: Text('Transformation roadmap Screen')),
           ),
           GoRoute(
             path: Routes.transformationPlansRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Transformation Plans Screen')),
+                const Scaffold(body: Text('Transformation plans Screen')),
           ),
           GoRoute(
             path: Routes.transformationProgressRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Transformation Progress Screen')),
+                const Scaffold(body: Text('Transformation progress Screen')),
           ),
           GoRoute(
             path: Routes.transformationCompletionRoute,
@@ -279,7 +279,7 @@ void main() {
 
       // 2. AI Workout Generator card collapses to avoid competing with Hero AI Builder
       expect(find.byType(DashboardAiWorkoutGeneratorCard), findsOneWidget);
-      expect(find.text('PLAN BUILDER'), findsNothing);
+      expect(find.text('Plan builder'), findsNothing);
 
       // 3. Challenge section renders header with View All
       expect(find.text('Challenges'), findsOneWidget);
@@ -289,7 +289,7 @@ void main() {
       // 4. Featured challenge card renders with PRO badge & Explore CTA
       expect(find.byKey(const Key('featured_challenge_card')), findsOneWidget);
       // Personalised (profile data present) -> labelled as a recommendation
-      expect(find.text('RECOMMENDED FOR YOU'), findsOneWidget);
+      expect(find.text('Recommended for you'), findsOneWidget);
       expect(find.byKey(const Key('explore_challenge_cta')), findsOneWidget);
 
       // 5. Active challenge card is NOT present
@@ -334,7 +334,7 @@ void main() {
       expect(find.byType(HomeAiRoutineCard), findsOneWidget);
       expect(find.text(TransformationPlansData.weightLoss60.title), findsOneWidget);
       expect(find.text('DAY 1 OF 60'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
 
       // 2. AI Workout Generator card remains visible alongside
       expect(find.byType(DashboardAiWorkoutGeneratorCard), findsOneWidget);
@@ -392,9 +392,9 @@ void main() {
       // 1. Primary Hero displays Rest Day state
       expect(find.byType(HomeAiRoutineCard), findsOneWidget);
       expect(find.text('DAY 7 • REST DAY'), findsOneWidget);
-      expect(find.text('Rest & Muscle Repair'), findsOneWidget);
+      expect(find.text('Rest and muscle repair'), findsOneWidget);
       expect(find.text('View programme roadmap'), findsOneWidget);
-      expect(find.text('Start Day 7 workout'), findsNothing);
+      expect(find.text('Start day 7 workout'), findsNothing);
 
       // 2. Duplicate card in challenges section is SUPPRESSED
       expect(find.byKey(const Key('active_challenge_card')), findsNothing);
@@ -437,8 +437,9 @@ void main() {
 
       // 1. Primary Hero shows Priority 2 AI routine scroller hub
       expect(find.byType(HomeAiRoutineCard), findsOneWidget);
-      expect(find.text('Workout Schedule'), findsOneWidget);
-      expect(find.text('Monday Routine'), findsOneWidget);
+      // The Today card (its old "Workout Schedule" heading was removed).
+      expect(find.byKey(const Key('home_today_status')), findsOneWidget);
+      expect(find.byKey(const Key('home_today_title')), findsOneWidget);
       expect(find.textContaining('3-Day Split'), findsOneWidget);
 
       // 2. AI Generator companion card is present
@@ -456,13 +457,13 @@ void main() {
     // Scenario 5: User with a completed transformation
     // -------------------------------------------------------------------------
     testWidgets(
-        '5. User with a completed transformation: History card in challenges with View Results, no duplicate hero',
+        '5. User with a completed transformation: History card in challenges with View results, no duplicate hero',
         (tester) async {
       _configureTestViewport(tester);
 
       final completedState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: DateTime.now().subtract(const Duration(days: 60)),
         targetEndDate: DateTime.now(),
         currentDay: 60,
@@ -497,13 +498,13 @@ void main() {
 
       // 2. Challenge section shows completed challenge card
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
-      expect(find.text('PROGRAMME COMPLETED'), findsOneWidget);
+      expect(find.text('Programme completed'), findsOneWidget);
       expect(find.byKey(const Key('view_results_cta')), findsOneWidget);
       expect(find.byKey(const Key('explore_another_challenge_cta')),
           findsOneWidget);
 
       // 3. Completed transformation is NOT duplicated anywhere on the dashboard
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
 
       // 4. Tapping View Results navigates to transformation completion screen
       await tester.tap(find.byKey(const Key('view_results_cta')));
@@ -522,7 +523,7 @@ void main() {
 
       final completedState = UserTransformationState(
         planId: 'strength_12_week',
-        planTitle: '12-Week Strength Building Challenge',
+        planTitle: '12-week strength building challenge',
         startDate: DateTime.now().subtract(const Duration(days: 84)),
         targetEndDate: DateTime.now(),
         currentDay: 84,
@@ -553,7 +554,7 @@ void main() {
 
       // 1. Completed history is retained and accessible via View Results
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       expect(find.byKey(const Key('view_results_cta')), findsOneWidget);
 
       // 2. Hero does not display active transformation
@@ -692,7 +693,7 @@ void main() {
       expect(find.byIcon(Icons.lock_outline_rounded), findsNothing);
 
       // 3. CTA label is shown (premium user gets full access)
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -779,13 +780,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // The 'Roadmap' InkWell is always rendered regardless of subscription
-      expect(find.text('Roadmap'), findsOneWidget);
+      expect(find.text('Your plan'), findsOneWidget);
 
       // Tapping Roadmap navigates to the roadmap screen (no paywall)
-      await tester.tap(find.text('Roadmap'));
+      await tester.tap(find.text('Your plan'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Transformation Roadmap Screen'), findsOneWidget);
+      expect(find.text('Transformation roadmap Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -825,7 +826,7 @@ void main() {
       expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
 
       // Tap the CTA button (locked state routes to premium screen)
-      await tester.tap(find.text('Start Day 1 workout'));
+      await tester.tap(find.text('Unlock day 1 with Pro'));
       await tester.pumpAndSettle();
 
       // No workout launched — user is on the premium paywall screen
@@ -865,7 +866,7 @@ void main() {
     // Scenario 14: Completed transformation card shows View Results navigation
     // -------------------------------------------------------------------------
     testWidgets(
-        '14. Completed transformation: View Results navigates to Transformation Completion Screen',
+        '14. Completed transformation: View results navigates to Transformation Completion Screen',
         (tester) async {
       _configureTestViewport(tester);
 
@@ -903,7 +904,7 @@ void main() {
       // Completed card is rendered
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
       expect(find.text('30-Day Beginner Fitness Challenge'), findsOneWidget);
-      expect(find.text('PROGRAMME COMPLETED'), findsOneWidget);
+      expect(find.text('Programme completed'), findsOneWidget);
 
       // View Results CTA is tappable and navigates to completion screen
       expect(find.byKey(const Key('view_results_cta')), findsOneWidget);
@@ -952,7 +953,7 @@ void main() {
     // Scenario 16: Exercise of the Week explicit navigation assertion
     // -------------------------------------------------------------------------
     testWidgets(
-        '16. Exercise of the Week is not on the Home shelf (it lives in Workouts)',
+        '16. Exercise of the week is not on the Home shelf (it lives in Workouts)',
         (tester) async {
       _configureTestViewport(tester);
 

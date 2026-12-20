@@ -26,7 +26,7 @@ class SplashBrandAnimation extends StatelessWidget {
   });
 
   /// Always-dark brand background (matches the native launch screen).
-  static const Color background = Color(0xFF121314);
+  static const Color background = Color(0xFF0A0E15);
 
   static const String name = 'Gym Buddy';
   static const String tagline = 'Train smarter. Every rep counts.';
@@ -155,7 +155,7 @@ class _ProgressLine extends StatelessWidget {
               width: segment,
               top: 0,
               bottom: 0,
-              child: const ColoredBox(color: ColorManager.primary),
+              child: ColoredBox(color: ColorManager.brandTextDark),
             ),
           ],
         ),
@@ -184,8 +184,8 @@ class _BarbellPainter extends CustomPainter {
   final double idle;
 
   static const _plates = <_Plate>[
-    _Plate(0.20, 0.065, 0.62, ColorManager.primary, 0.10),
-    _Plate(0.275, 0.050, 0.46, ColorManager.primaryDark, 0.17),
+    _Plate(0.20, 0.065, 0.62, ColorManager.brandTextDark, 0.10),
+    _Plate(0.275, 0.050, 0.46, ColorManager.brand, 0.17),
     _Plate(0.335, 0.040, 0.32, Color(0xFFBFD4FF), 0.24),
   ];
 
@@ -218,8 +218,8 @@ class _BarbellPainter extends CustomPainter {
     final paint = Paint()
       ..shader = RadialGradient(
         colors: [
-          ColorManager.primary.withValues(alpha: alpha),
-          ColorManager.primary.withValues(alpha: 0),
+          ColorManager.brandTextDark.withValues(alpha: alpha),
+          ColorManager.brandTextDark.withValues(alpha: 0),
         ],
       ).createShader(Rect.fromCircle(center: center, radius: radius));
     canvas.drawCircle(center, radius, paint);
@@ -232,7 +232,7 @@ class _BarbellPainter extends CustomPainter {
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
-      ..color = ColorManager.primary.withValues(alpha: 0.5 * (1 - t));
+      ..color = ColorManager.brandTextDark.withValues(alpha: 0.5 * (1 - t));
     canvas.drawOval(
       Rect.fromCenter(center: center, width: r * 2, height: r * 0.7),
       paint,

@@ -66,7 +66,7 @@ void main() {
     await _open(tester);
     expect(find.text('Today'), findsOneWidget);
 
-    await _fillExercise(tester, 'Barbell Squat');
+    await _fillExercise(tester, 'Classic Barbell Squat');
     await _tap(tester, const Key('log_save_button'));
 
     final logs = WorkoutLogService.localLogsForTesting;
@@ -93,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Yesterday'), findsOneWidget);
 
-    await _fillExercise(tester, 'Deadlift');
+    await _fillExercise(tester, 'Barbell Straight Leg Deadlift');
     await _tap(tester, const Key('log_save_button'));
 
     final logs = WorkoutLogService.localLogsForTesting;
@@ -104,7 +104,7 @@ void main() {
   testWidgets('two strength exercises are saved as one session', (tester) async {
     await _open(tester);
 
-    await _fillExercise(tester, 'Barbell Squat');
+    await _fillExercise(tester, 'Classic Barbell Squat');
     await _tap(tester, const Key('log_add_another_button'));
     expect(find.byKey(const Key('log_added_0')), findsOneWidget);
     // The form is cleared for the next exercise.
@@ -116,20 +116,20 @@ void main() {
       isEmpty,
     );
 
-    await _fillExercise(tester, 'Deadlift', weight: '120', reps: '3');
+    await _fillExercise(tester, 'Barbell Straight Leg Deadlift', weight: '120', reps: '3');
     await _tap(tester, const Key('log_save_button'));
 
     final sessions = WorkoutLogService.localSessionsForTesting;
     expect(sessions, hasLength(1));
     expect(sessions.first.exercises.map((e) => e.exerciseName).toList(),
-        ['Barbell Squat', 'Deadlift']);
+        ['Classic Barbell Squat', 'Barbell Straight Leg Deadlift']);
     expect(sessions.first.totalVolume, 100 * 5 + 120 * 3);
   });
 
   testWidgets('adding an exercise with no reps is refused', (tester) async {
     await _open(tester);
-    await tester.ensureVisible(find.text('Deadlift'));
-    await tester.tap(find.text('Deadlift'));
+    await tester.ensureVisible(find.text('Barbell Straight Leg Deadlift'));
+    await tester.tap(find.text('Barbell Straight Leg Deadlift'));
     await tester.pumpAndSettle();
     await _tap(tester, const Key('log_add_another_button'));
     expect(find.text('Please enter at least 1 rep for your sets'), findsOneWidget);
@@ -138,7 +138,7 @@ void main() {
 
   testWidgets('an added exercise can be removed before saving', (tester) async {
     await _open(tester);
-    await _fillExercise(tester, 'Barbell Squat');
+    await _fillExercise(tester, 'Classic Barbell Squat');
     await _tap(tester, const Key('log_add_another_button'));
     expect(find.byKey(const Key('log_added_0')), findsOneWidget);
     await _tap(tester, const Key('log_added_remove_0'));

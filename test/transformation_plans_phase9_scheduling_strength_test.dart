@@ -94,7 +94,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
   });
 
-  group('Gym Buddy Phase 9 — Flexible Scheduling & Strength Analytics Tests', () {
+  group('Gym Buddy Phase 9 — Flexible Scheduling & Strength analytics Tests', () {
     // ------------------------------------------------------------------------
     // Part A: Scheduling Tests (1 - 14)
     // ------------------------------------------------------------------------
@@ -739,7 +739,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Strength Progress'), findsOneWidget);
+      expect(find.text('Strength progress'), findsOneWidget);
       expect(find.text('2 Workouts'), findsOneWidget);
       expect(find.text('Bench Press'), findsWidgets);
       expect(find.text('+5.0 kg (+10.0%)'), findsOneWidget);
@@ -804,8 +804,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('ACHIEVEMENT UNLOCKED'), findsOneWidget);
-      expect(find.text('Transformation Summary'), findsOneWidget);
+      expect(find.text('Achievement unlocked'), findsOneWidget);
+      expect(find.text('Transformation summary'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

@@ -120,7 +120,7 @@ class _WorkoutTimerWidgetState extends State<WorkoutTimerWidget> {
     // Show dialog or snackbar
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Rest over. Time for your next set.', style: const TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
+        content: Text('Rest over. Time for your next set.', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.w600)),
         backgroundColor: ColorManager.limerGreen2,
         duration: const Duration(seconds: 2),
       ),
@@ -146,7 +146,7 @@ class _WorkoutTimerWidgetState extends State<WorkoutTimerWidget> {
         children: [
           // Timer display
           Text(
-            widget.isRestTimer ? 'Rest Timer' : 'Workout Timer',
+            widget.isRestTimer ? 'Rest timer' : 'Workout timer',
             style: StyleManager.appbarTitleTextStyle.copyWith(
               fontSize: 14.sp,
               color: ColorManager.white70,

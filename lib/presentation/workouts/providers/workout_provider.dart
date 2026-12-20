@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_app/model/workout_model.dart';
 import 'package:fitness_app/presentation/home/providers/statistics_provider.dart';
 import 'package:fitness_app/services/review_service.dart';
+import 'package:fitness_app/services/workout_log_service.dart';
 import 'package:fitness_app/presentation/widgets/rating_prompt_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -209,15 +210,103 @@ class WorkoutProvider with ChangeNotifier {
     final now = completedAt ?? _nowProvider();
     // Avoid duplicate additions in the same session
     if (!isDayWorkoutCompletedToday(dayName, now: now)) {
-      _finishedWorkouts.add(WorkoutModel(
-        id: 'custom_${dayName}_${now.millisecondsSinceEpoch}',
+      _finishedWorkouts.add(_completionMark(dayName, now));
+    }
+    // Kept on the phone too, so the day still shows as done after a restart.
+    _saveDayCompletion(dayName, now);
+    notifyListeners();
+  }
+
+  // ---- Day "done" marks that survive a restart ---------------------------
+  //
+  // A finished plan day used to be marked only in memory, so after the app
+  // restarted (or on a later day) Monday's finished workout showed as
+  // "Missed". The marks are now rebuilt from a small list on the phone and
+  // from the saved workout sessions (which also covers other devices).
+
+  static const String _dayCompletionsKey = 'day_completions_v1';
+  static const Duration _completionMemory = Duration(days: 14);
+
+  WorkoutModel _completionMark(String dayName, DateTime at) => WorkoutModel(
+        id: 'custom_${dayName}_${at.millisecondsSinceEpoch}',
         name: dayName,
         repNumber: 0,
         setNumber: 1,
-        dateTime: now,
-      ));
+        dateTime: at,
+      );
+
+  bool _hasCompletionOn(String dayName, DateTime at) {
+    return _finishedWorkouts.any((w) =>
+        w.dateTime.year == at.year &&
+        w.dateTime.month == at.month &&
+        w.dateTime.day == at.day &&
+        matchesScheduledDayWorkoutName(w.name, dayName));
+  }
+
+  Future<void> _saveDayCompletion(String dayName, DateTime at) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final cutoff = _nowProvider().subtract(_completionMemory);
+      final list = <Map<String, dynamic>>[];
+      final raw = prefs.getString(_dayCompletionsKey);
+      if (raw != null) {
+        for (final e in (jsonDecode(raw) as List)) {
+          final m = Map<String, dynamic>.from(e as Map);
+          final when = DateTime.fromMillisecondsSinceEpoch((m['at'] as num).toInt());
+          if (when.isAfter(cutoff)) list.add(m);
+        }
+      }
+      list.add({'day': dayName, 'at': at.millisecondsSinceEpoch});
+      await prefs.setString(_dayCompletionsKey, jsonEncode(list));
+    } catch (_) {
+      // No storage (tests) or bad data: the in-memory mark still works.
     }
-    notifyListeners();
+  }
+
+  /// Adds back the "done" marks for the last two weeks: from the phone's
+  /// list and from [sessions] (finished workout sessions: day name + time).
+  Future<void> restoreDayCompletions({
+    List<({String dayName, DateTime at})> sessions = const [],
+  }) async {
+    final marks = <({String dayName, DateTime at})>[...sessions];
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_dayCompletionsKey);
+      if (raw != null) {
+        for (final e in (jsonDecode(raw) as List)) {
+          final m = Map<String, dynamic>.from(e as Map);
+          marks.add((
+            dayName: m['day'] as String,
+            at: DateTime.fromMillisecondsSinceEpoch((m['at'] as num).toInt()),
+          ));
+        }
+      }
+    } catch (_) {}
+    final cutoff = _nowProvider().subtract(_completionMemory);
+    var changed = false;
+    for (final m in marks) {
+      if (m.dayName.trim().isEmpty || m.at.isBefore(cutoff)) continue;
+      if (_hasCompletionOn(m.dayName, m.at)) continue;
+      _finishedWorkouts.add(_completionMark(m.dayName, m.at));
+      changed = true;
+    }
+    if (changed) notifyListeners();
+  }
+
+  /// Finished sessions of the last two weeks that logged at least one set.
+  Future<List<({String dayName, DateTime at})>> _recentSessionCompletions() async {
+    try {
+      final cutoff = _nowProvider().subtract(_completionMemory);
+      final sessions = await WorkoutLogService().getSessionsFuture(limit: 40);
+      return [
+        for (final s in sessions)
+          if ((s.completedAt ?? s.startedAt).isAfter(cutoff) &&
+              s.exercises.any((e) => e.completedSetsCount > 0))
+            (dayName: s.dayName, at: (s.completedAt ?? s.startedAt).toLocal()),
+      ];
+    } catch (_) {
+      return const [];
+    }
   }
 
   void clearAllWorkouts() {
@@ -361,6 +450,7 @@ class WorkoutProvider with ChangeNotifier {
             repNumber: w.repNumber,
             setNumber: w.setNumber,
             dateTime: w.dateTime,
+            reps: w.reps,
           );
           _workouts.add(model);
           _allWorkouts.add(model);
@@ -398,6 +488,7 @@ class WorkoutProvider with ChangeNotifier {
           repNumber: workout.repNumber,
           setNumber: workout.setNumber,
           dateTime: workout.dateTime,
+          reps: workout.reps,
         );
 
         final allWorkoutModel = WorkoutModel(
@@ -406,6 +497,7 @@ class WorkoutProvider with ChangeNotifier {
           repNumber: workout.repNumber,
           setNumber: workout.setNumber,
           dateTime: workout.dateTime,
+          reps: workout.reps,
         );
 
         batch.set(workoutDoc, {
@@ -413,6 +505,7 @@ class WorkoutProvider with ChangeNotifier {
           'repNumber': workout.repNumber,
           'setNumber': workout.setNumber,
           'dateTime': workout.dateTime,
+          if (workout.reps != null) 'reps': workout.reps,
         });
 
         batch.set(allWorkoutDoc, {
@@ -420,6 +513,7 @@ class WorkoutProvider with ChangeNotifier {
           'repNumber': workout.repNumber,
           'setNumber': workout.setNumber,
           'dateTime': workout.dateTime,
+          if (workout.reps != null) 'reps': workout.reps,
         });
 
         workoutsToAdd.add(workoutModel);
@@ -548,6 +642,7 @@ class WorkoutProvider with ChangeNotifier {
             repNumber: workoutData['repNumber'],
             setNumber: workoutData['setNumber'],
             dateTime: (workoutData['dateTime'] as Timestamp).toDate(),
+            reps: workoutData['reps']?.toString(),
           ),
         );
       }
@@ -560,6 +655,7 @@ class WorkoutProvider with ChangeNotifier {
             repNumber: allWorkoutData['repNumber'],
             setNumber: allWorkoutData['setNumber'],
             dateTime: (allWorkoutData['dateTime'] as Timestamp).toDate(),
+            reps: allWorkoutData['reps']?.toString(),
           ),
         );
       }
@@ -583,6 +679,8 @@ class WorkoutProvider with ChangeNotifier {
       _allWorkouts.addAll(allworkoutsLoaded);
       _finishedWorkouts.clear();
       _finishedWorkouts.addAll(loadedFinishedWorkouts);
+      // Plan days finished in a workout session aren't in that collection.
+      await restoreDayCompletions(sessions: await _recentSessionCompletions());
 
       final remotePlanWorkouts =
           allworkoutsLoaded.where((w) => w.name.startsWith('[')).toList();
@@ -611,6 +709,7 @@ class WorkoutProvider with ChangeNotifier {
         if (!hasActiveSplit) {
           await restoreWeeklyPlanFromCache(user.uid);
         }
+        await restoreDayCompletions();
       }
     }
   }

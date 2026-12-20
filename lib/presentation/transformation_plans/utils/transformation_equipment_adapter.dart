@@ -55,8 +55,8 @@ class TransformationEquipmentAdapter {
     'Barbell Lunge': 'Dumbbell Lunge',
 
     // Posterior Chain / Deadlift
-    'Smith Deadlift': 'Dumbbell Sumo Squat',
-    'Barbell Straight Leg Deadlift': 'Dumbbell Sumo Squat',
+    'Smith Deadlift': 'Dumbbell Romanian Deadlift',
+    'Barbell Straight Leg Deadlift': 'Dumbbell Romanian Deadlift',
 
     // Shoulders
     'Overhead Press': 'Dumbbell Bench Seated Press',

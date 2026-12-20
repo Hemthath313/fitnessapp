@@ -121,7 +121,7 @@ Widget _buildTestHarness({
         routes: [
           GoRoute(path: '/', builder: (context, state) => Scaffold(body: SingleChildScrollView(child: child))),
           GoRoute(path: Routes.dayWorkoutSessionRoute, builder: (_, __) => const Scaffold(body: Text('Day Workout Session Screen'))),
-          GoRoute(path: Routes.transformationRoadmapRoute, builder: (_, __) => const Scaffold(body: Text('Transformation Roadmap Screen'))),
+          GoRoute(path: Routes.transformationRoadmapRoute, builder: (_, __) => const Scaffold(body: Text('Transformation roadmap Screen'))),
           GoRoute(path: Routes.transformationCompletionRoute, builder: (_, __) => const Scaffold(body: Text('Transformation Completion Screen'))),
           GoRoute(path: Routes.workoutLogRoute, builder: (_, __) => const Scaffold(body: Text('Workout Log Screen'))),
           GoRoute(path: Routes.workoutGeneratorRoute, builder: (_, __) => const Scaffold(body: Text('Workout Generator Screen'))),
@@ -178,7 +178,7 @@ void main() {
       expect(find.byIcon(Icons.auto_awesome), findsWidgets);
       // Must NOT display transformation hero
       expect(find.textContaining('DAY 1 OF'), findsNothing);
-      expect(find.text('Start Day 1 workout'), findsNothing);
+      expect(find.text('Start day 1 workout'), findsNothing);
     });
 
     // -------------------------------------------------------------------------
@@ -204,9 +204,9 @@ void main() {
       // Priority 2: AI Workout Schedule is prominently rendered
       expect(find.text('Workout Schedule'), findsOneWidget);
       expect(find.textContaining('3-Day Split'), findsOneWidget);
-      expect(find.text('Monday Routine'), findsOneWidget);
+      expect(find.byKey(const Key('home_today_title')), findsOneWidget);
       // Must NOT display empty onboarding or transformation hero
-      expect(find.text('Build Your Workout Plan'), findsNothing);
+      expect(find.text('Build your workout plan'), findsNothing);
       expect(find.textContaining('DAY 1 OF'), findsNothing);
     });
 
@@ -240,10 +240,10 @@ void main() {
       expect(find.text(TransformationPlansData.beginnerFitness30.title), findsOneWidget);
       expect(find.text('DAY 1 OF 30'), findsOneWidget);
       expect(find.textContaining('Week 1'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
       // AI Schedule must NOT be shown
       expect(find.text('Workout Schedule'), findsNothing);
-      expect(find.text('Build Your Workout Plan'), findsNothing);
+      expect(find.text('Build your workout plan'), findsNothing);
     });
 
     // -------------------------------------------------------------------------
@@ -270,8 +270,8 @@ void main() {
 
       expect(find.text(TransformationPlansData.weightLoss60.title), findsOneWidget);
       expect(find.text('DAY 1 OF 60'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
-      expect(find.textContaining('0% Complete'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
+      expect(find.textContaining('0% done'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -298,7 +298,7 @@ void main() {
 
       expect(find.text(TransformationPlansData.muscleBuilding90.title), findsOneWidget);
       expect(find.text('DAY 1 OF 90'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -325,7 +325,7 @@ void main() {
 
       expect(find.text(TransformationPlansData.strength12Week.title), findsOneWidget);
       expect(find.text('DAY 1 OF 84'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -354,9 +354,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('DAY 7 • REST DAY'), findsOneWidget);
-      expect(find.text('Rest & Muscle Repair'), findsOneWidget);
+      expect(find.text('Rest and muscle repair'), findsOneWidget);
       // NO misleading Start Workout button on rest days!
-      expect(find.text('Start Day 7 workout'), findsNothing);
+      expect(find.text('Start day 7 workout'), findsNothing);
       expect(find.text('View programme roadmap'), findsOneWidget);
     });
 
@@ -385,7 +385,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('DAY 2 • ACTIVE RECOVERY'), findsOneWidget);
-      expect(find.text('Active Recovery & Mobility'), findsOneWidget);
+      expect(find.text('Active recovery and mobility'), findsOneWidget);
       expect(find.text('Start active recovery'), findsOneWidget);
     });
 
@@ -460,8 +460,8 @@ void main() {
 
       // Priority 2 wins: AI Workout Schedule is rendered, not onboarding or active transformation
       expect(find.text('Workout Schedule'), findsOneWidget);
-      expect(find.text('Monday Routine'), findsOneWidget);
-      expect(find.text('Build Your Workout Plan'), findsNothing);
+      expect(find.byKey(const Key('home_today_title')), findsOneWidget);
+      expect(find.text('Build your workout plan'), findsNothing);
     });
 
     // -------------------------------------------------------------------------
@@ -492,7 +492,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // 1. Tapping START DAY 1 WORKOUT launches DayWorkoutSessionPage
-      final startButton = find.text('Start Day 1 workout');
+      final startButton = find.text('Start day 1 workout');
       expect(startButton, findsOneWidget);
       await tester.tap(startButton);
       await tester.pumpAndSettle();

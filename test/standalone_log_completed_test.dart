@@ -38,7 +38,7 @@ Future<void> _pumpSheet(
     ),
   );
   await tester.pump();
-  await tester.tap(find.text('Log Set'));
+  await tester.tap(find.text('Log set'));
   await tester.pump();
 }
 

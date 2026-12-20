@@ -8,6 +8,20 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 enum HeroTone { teal, coral, green, purple }
 
 /// Picks the mint body-part cut-out used on hero cards.
+/// The flat card colour of a programme tone (see [HeroImages.toneForPlan]).
+Color heroToneColor(HeroTone tone) {
+  switch (tone) {
+    case HeroTone.coral:
+      return ColorManager.coralStart;
+    case HeroTone.green:
+      return ColorManager.heroGreen;
+    case HeroTone.purple:
+      return ColorManager.heroPurple;
+    case HeroTone.teal:
+      return ColorManager.heroTealStart;
+  }
+}
+
 class HeroImages {
   HeroImages._();
 
@@ -137,9 +151,9 @@ class GradientHeroCard extends StatelessWidget {
       case HeroTone.coral:
         return [ColorManager.coralStart, ColorManager.coralEnd];
       case HeroTone.green:
-        return const [Color(0xFF0F5C4D), Color(0xFF0A3B32)];
+        return [ColorManager.heroGreen, ColorManager.heroGreen];
       case HeroTone.purple:
-        return const [Color(0xFF3730A3), Color(0xFF1E1B4B)];
+        return [ColorManager.heroPurple, ColorManager.heroPurple];
       case HeroTone.teal:
         return [ColorManager.heroTealStart, ColorManager.heroTealMid];
     }
@@ -268,7 +282,7 @@ class HeroPhoto extends StatelessWidget {
   }
 }
 
-/// Small translucent label used on hero cards (e.g. "WORKOUT ROUTINE").
+/// Small translucent label used on hero cards (e.g. "Workout routine").
 class HeroBadge extends StatelessWidget {
   const HeroBadge({super.key, required this.text, this.icon});
 
@@ -374,7 +388,8 @@ class HeroArt extends StatelessWidget {
                 shape: BoxShape.circle,
                 gradient: RadialGradient(
                   colors: [
-                    Colors.white.withValues(alpha: 0.18),
+                    // Glow removed (flat design): fully transparent.
+                    Colors.white.withValues(alpha: 0.0),
                     Colors.white.withValues(alpha: 0.0),
                   ],
                 ),

@@ -5,13 +5,25 @@ class WorkoutModel {
   final int repNumber;
   final DateTime dateTime;
 
+  /// The plan's reps as written, e.g. "8-12", "5" or "10 min". Null for
+  /// plans saved before this existed (the workout then uses its defaults).
+  final String? reps;
+
   WorkoutModel({
     required this.id,
     required this.name,
     required this.repNumber,
     required this.setNumber,
     required this.dateTime,
+    this.reps,
   });
+
+  /// "10 min" for timed cardio, else "3 × 8-12" (or "3 × 8" for old plans).
+  String get doseText {
+    final r = reps;
+    if (r != null && r.contains('min')) return r;
+    return '$setNumber × ${r ?? repNumber}';
+  }
 
   Map<String, dynamic> toMap() {
     return {
@@ -20,6 +32,7 @@ class WorkoutModel {
       'repNumber': repNumber,
       'setNumber': setNumber,
       'dateTime': dateTime.toIso8601String(),
+      if (reps != null) 'reps': reps,
     };
   }
 
@@ -39,6 +52,7 @@ class WorkoutModel {
       repNumber: (map['repNumber'] as num?)?.toInt() ?? 0,
       setNumber: (map['setNumber'] as num?)?.toInt() ?? 0,
       dateTime: parsedDate,
+      reps: map['reps']?.toString(),
     );
   }
 }

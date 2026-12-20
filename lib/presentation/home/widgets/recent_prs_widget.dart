@@ -125,7 +125,7 @@ class _RecentPRsWidgetState extends State<RecentPRsWidget> {
                               SizedBox(width: 8.w),
                               Flexible(
                                 child: Text(
-                                  'Personal Records',
+                                  'Personal records',
                                   style: TextStyle(
                                     color: ColorManager.textPrimary,
                                     fontSize: 14.sp,
@@ -147,7 +147,7 @@ class _RecentPRsWidgetState extends State<RecentPRsWidget> {
                             child: Row(
                               children: [
                                 Text(
-                                  'PR Vault',
+                                  'Personal bests',
                                   style: TextStyle(
                                     color: ColorManager.primaryText,
                                     fontSize: 12.sp,
@@ -187,7 +187,7 @@ class _RecentPRsWidgetState extends State<RecentPRsWidget> {
                             SizedBox(width: 12.w),
                             Expanded(
                               child: Text(
-                                'Unable to load recent personal records. Tap PR Vault to view your strength history.',
+                                'Unable to load recent personal records. Tap personal bests to view your strength history.',
                                 style: TextStyle(
                                   color: ColorManager.textSecondary,
                                   fontSize: 12.sp,
@@ -287,7 +287,7 @@ class _RecentPRsWidgetState extends State<RecentPRsWidget> {
                                   ),
                                 ),
                                 child: Text(
-                                  '${Units.fmt(pr.estimated1RM, 0)} ${Units.label} 1RM',
+                                  '${Units.fmt(pr.estimated1RM, 0)} ${Units.label} est. max',
                                   style: TextStyle(
                                     color: ColorManager.primaryText,
                                     fontSize: 12.sp,
@@ -325,7 +325,7 @@ class _RecentPRsWidgetState extends State<RecentPRsWidget> {
                             SizedBox(width: 12.w),
                             Expanded(
                               child: Text(
-                                'Log your sets during workouts to unlock automatic PR detection, estimated 1RMs, and strength curves.',
+                                'Log your sets during workouts to unlock automatic personal bests, estimated maxes, and strength curves.',
                                 style: TextStyle(
                                   color: ColorManager.textSecondary,
                                   fontSize: 12.sp,

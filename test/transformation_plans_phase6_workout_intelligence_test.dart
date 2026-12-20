@@ -314,7 +314,7 @@ void main() {
       final mockTransformationProvider = MockTransformationProvider(
         activeState: UserTransformationState(
           planId: 'weight_loss_60',
-          planTitle: '60-Day Weight Loss Challenge',
+          planTitle: '60-day weight loss challenge',
           startDate: DateTime.now(),
           targetEndDate: DateTime.now().add(const Duration(days: 60)),
           currentDay: 1,
@@ -353,7 +353,7 @@ void main() {
 
       // Verify Warm-up Card is visible
       expect(find.byKey(const Key('session_warmup_card')), findsOneWidget);
-      expect(find.textContaining('Dynamic Warm-Up'), findsOneWidget);
+      expect(find.textContaining('Dynamic warm-up'), findsOneWidget);
 
       // Scroll to Cooldown Card at the bottom of the routine
       await tester.scrollUntilVisible(
@@ -362,14 +362,14 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       expect(find.byKey(const Key('session_cooldown_card')), findsOneWidget);
-      expect(find.textContaining('Cool-Down'), findsOneWidget);
+      expect(find.textContaining('Cool-down'), findsOneWidget);
     });
 
     test('2. TransformationProvider.markDayCompleted is idempotent and safe against duplicates', () async {
       final provider = MockTransformationProvider(
         activeState: UserTransformationState(
           planId: 'weight_loss_60',
-          planTitle: '60-Day Weight Loss Challenge',
+          planTitle: '60-day weight loss challenge',
           startDate: DateTime.now(),
           targetEndDate: DateTime.now().add(const Duration(days: 60)),
           currentDay: 3,

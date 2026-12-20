@@ -149,8 +149,7 @@ class _TransformationWeeklyCheckInScreenState
 
     if (state == null) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
-        appBar: AppBar(title: const Text('Weekly Check-In')),
+        appBar: AppBar(title: const Text('Weekly check-in')),
         body: const Center(child: Text('No active transformation found.')),
       );
     }
@@ -174,10 +173,9 @@ class _TransformationWeeklyCheckInScreenState
         : null;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
         title: Text(
-          'Week $_targetWeek Check-In',
+          'Week $_targetWeek check-in',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: AppText.appBarTitle,
@@ -210,7 +208,7 @@ class _TransformationWeeklyCheckInScreenState
                     children: [
                       Expanded(
                         child: Text(
-                          'Weekly Adherence',
+                          'Weekly adherence',
                           style: TextStyle(
                             color: ColorManager.textPrimary,
                             fontSize: 14.sp,
@@ -243,7 +241,7 @@ class _TransformationWeeklyCheckInScreenState
                   ),
                   SizedBox(height: 8.h),
                   Text(
-                    'Workouts completed: $completedThisWeek of $scheduledDaysInWeek scheduled days (Days $weekStartDay–$weekEndDay)',
+                    'Workouts completed: $completedThisWeek of $scheduledDaysInWeek scheduled days (days $weekStartDay–$weekEndDay)',
                     style: TextStyle(
                       color: ColorManager.textSecondary,
                       fontSize: 12.sp,
@@ -256,7 +254,7 @@ class _TransformationWeeklyCheckInScreenState
 
             // 2. Weight Entry & Delta
             Text(
-              'Current Weight (${Units.label})',
+              'Current weight (${Units.label})',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 14.sp,
@@ -308,7 +306,7 @@ class _TransformationWeeklyCheckInScreenState
                     child: Column(
                       children: [
                         Text(
-                          'Since Start',
+                          'Since start',
                           style: TextStyle(
                             color: ColorManager.textTertiary,
                             fontSize: 12.sp,
@@ -338,7 +336,7 @@ class _TransformationWeeklyCheckInScreenState
               children: [
                 Expanded(
                   child: Text(
-                    'Body Measurements (Optional, ${Units.lengthLabel})',
+                    'Body measurements (optional, ${Units.lengthLabel})',
                     style: TextStyle(
                       color: ColorManager.textPrimary,
                       fontSize: 14.sp,
@@ -382,7 +380,7 @@ class _TransformationWeeklyCheckInScreenState
 
             // 4. Fatigue & Recovery Level
             Text(
-              'Fatigue & Recovery Level',
+              'Fatigue & recovery level',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 14.sp,
@@ -419,7 +417,7 @@ class _TransformationWeeklyCheckInScreenState
 
             // 5. Personal Notes / Feedback
             Text(
-              'Weekly Notes & Observations',
+              'Weekly notes & observations',
               style: TextStyle(
                 color: ColorManager.textPrimary,
                 fontSize: 14.sp,
@@ -466,13 +464,13 @@ class _TransformationWeeklyCheckInScreenState
                     ? SizedBox(
                         height: 20.h,
                         width: 20.h,
-                        child: const CircularProgressIndicator(
+                        child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: ColorManager.onMint,
                         ),
                       )
                     : Text(
-                        'Submit Week $_targetWeek Check-In',
+                        'Submit Week $_targetWeek check-in',
                         style: TextStyle(
                           color: ColorManager.onMint,
                           fontSize: 14.sp,
@@ -661,7 +659,7 @@ class _TransformationWeeklyCheckInScreenState
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text("Couldn't save your check-in. Please try again.", style: const TextStyle(color: Colors.white)),
+            content: Text("Couldn't save your check-in. please try again.", style: const TextStyle(color: Colors.white)),
             backgroundColor: ColorManager.error,
           ),
         );

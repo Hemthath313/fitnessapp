@@ -153,7 +153,7 @@ void main() {
 
       expect(tester.widget<Text>(find.byKey(const Key('reward_streak_value'))).data, '5');
       expect(find.text('Streak extended to 5 days'), findsOneWidget);
-      expect(find.text('Workout Complete! 🔥'), findsOneWidget);
+      expect(find.text('Workout complete! 🔥'), findsOneWidget);
       expect(find.text('4200 kg'), findsOneWidget);
       expect(find.byKey(const Key('reward_pr_card')), findsOneWidget);
       expect(find.text('New personal record!'), findsOneWidget);
@@ -184,7 +184,7 @@ void main() {
       )));
       await tester.pumpAndSettle();
       expect(find.byKey(Key('reward_badge_${def.id}')), findsOneWidget);
-      expect(find.text('BADGE UNLOCKED'), findsOneWidget);
+      expect(find.text('Badge unlocked'), findsOneWidget);
       expect(find.byKey(const Key('next_badge_card')), findsNothing);
       expect(find.byKey(const Key('reward_pr_card')), findsNothing);
     });
@@ -207,7 +207,7 @@ void main() {
         data: const WorkoutRewardData(streakBefore: 2, streakAfter: 2),
       )));
       await tester.pumpAndSettle();
-      expect(find.text('Workout Saved Early!'), findsOneWidget);
+      expect(find.text('Workout saved early!'), findsOneWidget);
       expect(find.textContaining('Already counted today'), findsOneWidget);
       expect(find.text('Done'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -281,12 +281,11 @@ void main() {
   });
 
   group('PlanReadyScreen', () {
-    Widget screen(PlanReadyArgs args, {VoidCallback? build, VoidCallback? skip}) =>
+    Widget screen(PlanReadyArgs args, {VoidCallback? onContinue}) =>
         _wrap(PlanReadyScreen(
           args: args,
           reminderCard: const SizedBox.shrink(),
-          onBuildWorkout: build ?? () {},
-          onSkip: skip ?? () {},
+          onContinue: onContinue ?? () {},
         ));
 
     testWidgets('shows the personal calorie target and goal copy',
@@ -300,7 +299,8 @@ void main() {
       expect(find.text('1,987'), findsOneWidget);
       expect(find.text('20% below your maintenance calories'), findsOneWidget);
       expect(find.text('Lose weight'), findsOneWidget);
-      expect(find.text('Build my first workout'), findsOneWidget);
+      expect(find.text('Continue'), findsOneWidget);
+      expect(find.text('Skip to dashboard'), findsNothing);
     });
 
     testWidgets('gain and maintain goals use their own explanation',
@@ -318,20 +318,17 @@ void main() {
       expect(find.text('Matches your maintenance calories'), findsOneWidget);
     });
 
-    testWidgets('both actions fire their callbacks', (tester) async {
+    testWidgets('Continue is the one action', (tester) async {
       _viewport(tester);
-      var built = 0;
-      var skipped = 0;
+      var continued = 0;
       await tester.pumpWidget(screen(
         const PlanReadyArgs(name: 'A', goal: StringsManager.lose, calories: 2000),
-        build: () => built++,
-        skip: () => skipped++,
+        onContinue: () => continued++,
       ));
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('plan_ready_build_workout')));
-      await tester.tap(find.byKey(const Key('plan_ready_skip')));
-      expect(built, 1);
-      expect(skipped, 1);
+      await tester.tap(find.byKey(const Key('plan_ready_continue')));
+      expect(continued, 1);
+      expect(find.byKey(const Key('plan_ready_skip')), findsNothing);
     });
   });
 }

@@ -89,7 +89,7 @@ class _AdaptiveStrengthSummaryCardState
                             SizedBox(width: 6.w),
                             Expanded(
                               child: Text(
-                                'Adaptive Strength Overview',
+                                'Adaptive strength overview',
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -110,7 +110,7 @@ class _AdaptiveStrengthSummaryCardState
                           borderRadius: BorderRadius.circular(10.r),
                         ),
                         child: Text(
-                          'This Week',
+                          'This week',
                           style: TextStyle(
                             color: ColorManager.primaryText,
                             fontSize: 12.sp,
@@ -177,7 +177,7 @@ class _AdaptiveStrengthSummaryCardState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Volume Lifted',
+                                'Volume lifted',
                                 style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
                               ),
                               SizedBox(height: 4.h),
@@ -253,7 +253,7 @@ class _AdaptiveStrengthSummaryCardState
                                 ),
                                 SizedBox(height: 2.h),
                                 Text(
-                                  'Top Set: ${Units.intOf(topPR.weight)} ${Units.label} × ${topPR.reps}  •  Est. 1RM: ${Units.fmt(topPR.estimated1RM, 1)} ${Units.label}',
+                                  'Top set: ${Units.intOf(topPR.weight)} ${Units.label} × ${topPR.reps}  •  Estimated max: ${Units.fmt(topPR.estimated1RM, 1)} ${Units.label}',
                                   style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
                                 ),
                               ],
@@ -275,7 +275,7 @@ class _AdaptiveStrengthSummaryCardState
                           SizedBox(width: 10.w),
                           Expanded(
                             child: Text(
-                              'Complete your first routine to unlock your Strength PR Vault!',
+                              'Complete your first routine to unlock your strength personal bests!',
                               style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
                             ),
                           ),
@@ -305,7 +305,7 @@ class _AdaptiveStrengthSummaryCardState
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Text(
-                                'Open Full Strength & PR Vault',
+                                'Open full strength & personal bests',
                                 style: TextStyle(
                                   color: ColorManager.primaryText,
                                   fontSize: 12.sp,

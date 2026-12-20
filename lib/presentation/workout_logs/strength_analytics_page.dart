@@ -1,4 +1,5 @@
 import 'package:fitness_app/presentation/widgets/gym_glossary.dart';
+import 'package:fitness_app/presentation/widgets/icon_badge.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/model/personal_record_model.dart';
@@ -15,7 +16,11 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 class StrengthAnalyticsPage extends StatefulWidget {
-  const StrengthAnalyticsPage({super.key});
+  /// True inside the Progress tab's "Strength" section: one scrolling page
+  /// (top lifts, chart, insights, muscle balance) instead of three tabs.
+  final bool embedded;
+
+  const StrengthAnalyticsPage({super.key, this.embedded = false});
 
   @override
   State<StrengthAnalyticsPage> createState() => _StrengthAnalyticsPageState();
@@ -69,21 +74,23 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
 
   @override
   Widget build(BuildContext context) {
+    if (widget.embedded) return _buildOnePage(context);
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         elevation: 0,
+        scrolledUnderElevation: 0,
+        toolbarHeight: widget.embedded ? 0 : null,
+        automaticallyImplyLeading: !widget.embedded,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
-        title: Text(
-          'Strength Analytics',
+        title: widget.embedded ? null : Text(
+          'Strength analytics',
           style: TextStyle(
             color: ColorManager.textPrimary,
             fontSize: 20.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
-        actions: [
+        actions: widget.embedded ? null : [
           IconButton(
             key: const Key('strength_glossary_button'),
             tooltip: 'What do these words mean?',
@@ -98,7 +105,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
           unselectedLabelColor: ColorManager.textTertiary,
           labelStyle: TextStyle(fontSize: 13.sp, fontWeight: FontWeight.bold),
           tabs: const [
-            Tab(text: 'Personal Bests'),
+            Tab(text: 'Personal bests'),
             Tab(text: 'Progress'),
             Tab(text: 'Insights'),
           ],
@@ -191,7 +198,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
                     ),
                     child: Center(
                       child: Text(
-                        'Heaviest Weight',
+                        'Heaviest weight',
                         style: TextStyle(
                           color: !_showEstimated1RM ? ColorManager.onMint : ColorManager.textSecondary,
                           fontSize: 12.sp,
@@ -280,7 +287,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
             padding: EdgeInsets.symmetric(vertical: 40.h),
             child: Center(
               child: Text(
-                'No PRs found in $_selectedCategory',
+                'No personal bests found in $_selectedCategory',
                 style: TextStyle(color: ColorManager.textTertiary, fontSize: 14.sp),
               ),
             ),
@@ -395,6 +402,20 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
     List<PersonalRecord> prs,
   ) {
     if (prs.isEmpty) return _buildEmptyState();
+    return ListView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      children: _progressChildren(sessions, logs, prs),
+    );
+  }
+
+  /// Exercise picker, chart and "Open full tracker" (shared by the Progress
+  /// tab and the one-page Strength section).
+  List<Widget> _progressChildren(
+    List<WorkoutSession> sessions,
+    List<WorkoutLog> logs,
+    List<PersonalRecord> prs,
+  ) {
+    if (prs.isEmpty) return const [];
 
     // Pick first exercise if none selected
     _selectedExerciseName ??= prs.first.exerciseName;
@@ -450,9 +471,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
 
     points.sort((a, b) => a.date.compareTo(b.date));
 
-    return ListView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-      children: [
+    return [
         // Exercise Selector Scroll Row
         SizedBox(
           height: 38.h,
@@ -571,7 +590,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
             '${Routes.exerciseTracker}?exerciseName=${Uri.encodeComponent(_selectedExerciseName ?? '')}',
           ),
           icon: const Icon(Icons.analytics_outlined, size: 18),
-          label: Text('Open Full Tracker for ${_selectedExerciseName ?? ""}'),
+          label: Text('Open full tracker for ${_selectedExerciseName ?? ""}'),
           style: ElevatedButton.styleFrom(
             backgroundColor: ColorManager.surface,
             foregroundColor: ColorManager.primary,
@@ -580,8 +599,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
             padding: EdgeInsets.symmetric(vertical: 12.h),
           ),
         ),
-      ],
-    );
+    ];
   }
 
   LineChartData _buildChartData(List<_ProgressDataPoint> points) {
@@ -655,16 +673,16 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
       children: [
         Text(
-          'Adaptive Strength Insights',
+          'Adaptive strength insights',
           style: TextStyle(
-            color: ColorManager.white,
+            color: ColorManager.textPrimary,
             fontSize: 16.sp,
             fontWeight: FontWeight.bold,
           ),
         ),
         SizedBox(height: 4.h),
         Text(
-          'Transparent, rule-based feedback analyzing your progressive overload.',
+          'Transparent, rule-based feedback analyzing your weight progression.',
           style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
         ),
         SizedBox(height: 14.h),
@@ -682,7 +700,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
     switch (insight.status) {
       case StrengthStatus.newPR:
         badgeColor = ColorManager.success;
-        badgeLabel = 'New PR';
+        badgeLabel = 'New best';
         badgeIcon = Icons.military_tech_rounded;
         break;
       case StrengthStatus.improving:
@@ -773,7 +791,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
           Row(
             children: [
               Text(
-                'Top Set: ${Units.fmt(insight.latestWeight, 1)} ${Units.label}',
+                'Top set: ${Units.fmt(insight.latestWeight, 1)} ${Units.label}',
                 style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
               ),
               SizedBox(width: 12.w),
@@ -788,6 +806,245 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
     );
   }
 
+  // ─────────────────────────────────────────────────────────────
+  // One-page Strength (inside the Progress tab)
+  // ─────────────────────────────────────────────────────────────
+
+  /// The Progress tab already has a switch on top, so Strength is one
+  /// scrolling page here: top lifts, one chart, a few insights, muscle
+  /// balance. The full page with tabs is one tap away ("See all").
+  Widget _buildOnePage(BuildContext context) {
+    return ColoredBox(
+      color: ColorManager.background,
+      child: StreamBuilder<List<WorkoutSession>>(
+        stream: _logService.getSessions(),
+        builder: (context, sessionSnapshot) {
+          return StreamBuilder<List<WorkoutLog>>(
+            stream: _logService.getLogs(),
+            builder: (context, logSnapshot) {
+              final sessions = sessionSnapshot.data ?? [];
+              final logs = logSnapshot.data ?? [];
+              final isLoading =
+                  sessionSnapshot.connectionState == ConnectionState.waiting &&
+                      logSnapshot.connectionState == ConnectionState.waiting;
+              if (isLoading) {
+                return const Center(child: CircularProgressIndicator());
+              }
+
+              final prs = _strengthService
+                  .getAllTimePRs(sessions: sessions, legacyLogs: logs)
+                  .values
+                  .toList()
+                ..sort((a, b) => b.estimated1RM.compareTo(a.estimated1RM));
+              final insights = (sessions.isEmpty && logs.isEmpty)
+                  ? <ExerciseInsight>[]
+                  : _strengthService.generateInsights(
+                      sessions: sessions,
+                      legacyLogs: logs,
+                    );
+
+              return ListView(
+                key: const Key('strength_one_page'),
+                padding: EdgeInsets.fromLTRB(20.w, 8.h, 20.w, 32.h),
+                children: [
+                  _sectionHeader(
+                    'Top lifts',
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          key: const Key('strength_glossary_button'),
+                          tooltip: 'What do these words mean?',
+                          visualDensity: VisualDensity.compact,
+                          icon: Icon(Icons.help_outline_rounded,
+                              size: 20.sp, color: ColorManager.textSecondary),
+                          onPressed: () => showGymGlossary(context),
+                        ),
+                        if (prs.isNotEmpty)
+                          TextButton(
+                            key: const Key('strength_see_all'),
+                            onPressed: () =>
+                                context.push(Routes.strengthAnalyticsRoute),
+                            style: TextButton.styleFrom(
+                                visualDensity: VisualDensity.compact),
+                            child: Text(
+                              'See all',
+                              style: TextStyle(
+                                color: ColorManager.primaryText,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (prs.isEmpty)
+                    Padding(
+                      padding: EdgeInsets.symmetric(vertical: 24.h),
+                      child: _buildEmptyState(),
+                    )
+                  else ...[
+                    Container(
+                      decoration: BoxDecoration(
+                        color: ColorManager.surface,
+                        borderRadius: BorderRadius.circular(AppRadius.tile.r),
+                        border: Border.all(color: ColorManager.divider),
+                      ),
+                      child: Column(
+                        children: [
+                          for (var i = 0; i < prs.length && i < 5; i++)
+                            _buildLiftRow(prs[i], last: i == prs.length - 1 || i == 4),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: 24.h),
+                    _sectionHeader('Progress'),
+                    ..._progressChildren(sessions, logs, prs),
+                  ],
+                  if (insights.isNotEmpty) ...[
+                    SizedBox(height: 24.h),
+                    _sectionHeader('What to do next'),
+                    ...insights.take(3).map(_buildInsightCard),
+                  ],
+                  SizedBox(height: 12.h),
+                  _buildMuscleBalanceRow(),
+                ],
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _sectionHeader(String title, {Widget? trailing}) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 8.h),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                color: ColorManager.textPrimary,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
+  }
+
+  /// "Bench press · 88 lb × 6 · est. max 104 lb", tap for the exercise.
+  Widget _buildLiftRow(PersonalRecord pr, {required bool last}) {
+    return InkWell(
+      onTap: () => context.push(
+        '${Routes.exerciseTracker}?exerciseName=${Uri.encodeComponent(pr.exerciseName)}',
+      ),
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+        decoration: BoxDecoration(
+          border: last
+              ? null
+              : Border(bottom: BorderSide(color: ColorManager.divider)),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    pr.exerciseName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: ColorManager.textPrimary,
+                      fontSize: 14.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    'Best set ${Units.fmtSmart(pr.weight)} ${Units.label} × ${pr.reps} · ${DateFormat('MMM d').format(pr.achievedAt)}',
+                    style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 8.w),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${Units.fmtSmart(pr.estimated1RM)} ${Units.label}',
+                  style: TextStyle(
+                    color: ColorManager.primaryText,
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                Text(
+                  'est. max',
+                  style: TextStyle(color: ColorManager.textTertiary, fontSize: 11.sp),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMuscleBalanceRow() {
+    return Material(
+      color: ColorManager.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadius.tile.r),
+        side: BorderSide(color: ColorManager.divider),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('progress_muscle_balance_link'),
+        onTap: () => context.push(Routes.muscleAnalyticsRoute),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
+          child: Row(
+            children: [
+              const IconBadge(icon: Icons.accessibility_new_rounded, size: 36),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Muscle balance',
+                      style: TextStyle(
+                        color: ColorManager.textPrimary,
+                        fontSize: 14.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      'Which muscles you train most and least',
+                      style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right_rounded,
+                  size: 20.sp, color: ColorManager.textTertiary),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _buildEmptyState() {
     return Center(
       child: Padding(
@@ -798,7 +1055,7 @@ class _StrengthAnalyticsPageState extends State<StrengthAnalyticsPage>
             Icon(Icons.fitness_center_outlined, size: 64.sp, color: ColorManager.textTertiary),
             SizedBox(height: 16.h),
             Text(
-              'No Strength Data Yet',
+              'No strength data yet',
               style: TextStyle(color: ColorManager.textPrimary, fontSize: 18.sp, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 8.h),

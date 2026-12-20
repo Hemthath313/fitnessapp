@@ -8,28 +8,26 @@ import 'package:fitness_app/presentation/in_app_purchases/providers/subscription
 import 'package:fitness_app/presentation/main/widgets/appbar_home.dart';
 import 'package:fitness_app/presentation/main/widgets/appbar_more.dart';
 import 'package:fitness_app/presentation/more/more_page.dart';
-import 'package:fitness_app/presentation/progress/progress_page.dart';
-import 'package:fitness_app/presentation/widgets/premium_upsell_banner.dart';
+import 'package:fitness_app/presentation/progress/progress_hub_page.dart';
 import 'package:fitness_app/presentation/widgets/update_dialog.dart';
-import 'package:fitness_app/presentation/workout_logs/workout_log_history_page.dart';
 import 'package:fitness_app/presentation/workouts/pages/workout_tab_page.dart';
 import 'package:fitness_app/presentation/workouts/providers/workout_provider.dart';
 import 'package:fitness_app/services/connectivity_service.dart';
+import 'package:fitness_app/services/home_widget_sync.dart';
 import 'package:fitness_app/services/notification_service.dart';
 import 'package:fitness_app/services/review_service.dart';
 import 'package:fitness_app/services/update_service.dart';
 import 'package:fitness_app/utils/managers/color_manager.dart';
 import 'package:fitness_app/utils/managers/value_manager.dart';
 import 'package:fitness_app/utils/widgets/error_boundary.dart';
-import 'package:fitness_app/presentation/custom_workouts/day_workout_session_page.dart';
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:in_app_update/in_app_update.dart' as play;
 import 'package:provider/provider.dart';
 
 class MainPage extends StatefulWidget {
+  /// Kept so older tests still compile; the floating Pro banner was removed.
   final Duration? paywallTimerDelayForTesting;
   final bool? initialShowBannerForTesting;
 
@@ -39,8 +37,14 @@ class MainPage extends StatefulWidget {
     this.initialShowBannerForTesting,
   });
 
-  /// Tab indexes, for [tabRequest].
-  static const int historyTab = 2;
+  /// Tab indexes, for [tabRequest]: Today, Train, Progress, Me.
+  static const int todayTab = 0;
+  static const int trainTab = 1;
+  static const int progressTab = 2;
+  static const int meTab = 3;
+
+  /// Workout history lives in Progress › Activity.
+  static const int historyTab = progressTab;
 
   /// Lets widgets inside the main screen switch tabs (e.g. the streak chip
   /// opens the History tab instead of pushing a second History page).
@@ -63,12 +67,12 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     });
   }
 
+  // Four tabs: Today (what to do now), Train (plan, library, programmes),
+  // Progress (history, body, strength) and Me (profile and settings).
   late final List<Widget> pages = [
     const HomePage(),
     const WorkoutTabPage(),
-    WorkoutLogHistoryPage(
-        onStartWorkout: () => DayWorkoutSessionPage.startQuickWorkout(context)),
-    const ProgressPage(),
+    const ProgressHubPage(),
     const MorePage(),
   ];
 
@@ -81,15 +85,11 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     return null;
   }
 
-  bool get isMorePage => _currentIndex == 4;
-  bool get isProgressPage => _currentIndex == 3;
-  bool get isHistoryPage => _currentIndex == 2;
-  bool get isWorkoutsPage => _currentIndex == 1;
-  bool get isHomePage => _currentIndex == 0;
+  bool get isMorePage => _currentIndex == MainPage.meTab;
+  bool get isProgressPage => _currentIndex == MainPage.progressTab;
+  bool get isWorkoutsPage => _currentIndex == MainPage.trainTab;
+  bool get isHomePage => _currentIndex == MainPage.todayTab;
 
-  Timer? _paywallTimer;
-  bool _showPaywallBanner = false;
-  bool _bannerDismissedByUser = false;
   bool _isCheckingUpdate = false;
   bool _isUpdateDialogOpen = false;
   bool _isMandatoryUpdateBlocked = false;
@@ -108,11 +108,10 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     MainPage._mountedCount++;
     MainPage.tabRequest.addListener(_onTabRequest);
     WidgetsBinding.instance.addObserver(this);
+    // A tap on the home-screen widget opens the app on Today.
+    HomeWidgetSync.listenForTaps(
+        () => MainPage.tabRequest.value = MainPage.todayTab);
     UpdateService().onUpdateReadyPrompt = _showUpdateReadySnackBar;
-    if (widget.initialShowBannerForTesting == true) {
-      _showPaywallBanner = true;
-    }
-    _startPaywallTimer(delay: widget.paywallTimerDelayForTesting);
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Check for App Updates (Force Update / Optional Update)
       _checkForAppUpdates();
@@ -203,7 +202,6 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     MainPage._mountedCount--;
     MainPage.tabRequest.removeListener(_onTabRequest);
     WidgetsBinding.instance.removeObserver(this);
-    _paywallTimer?.cancel();
     if (UpdateService().onUpdateReadyPrompt == _showUpdateReadySnackBar) {
       UpdateService().onUpdateReadyPrompt = null;
     }
@@ -257,47 +255,8 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     });
   }
 
-  void _startPaywallTimer({Duration? delay}) {
-    _paywallTimer?.cancel();
-    final effectiveDelay = delay ?? const Duration(minutes: 1);
-    _paywallTimer = Timer(effectiveDelay, () {
-      if (!mounted) return;
-      final subProvider =
-          Provider.of<SubscriptionProvider?>(context, listen: false);
-      final isPremium = subProvider?.isPremium ?? false;
-      if (isPremium || _bannerDismissedByUser) return;
-      // Tests drive the banner directly with a short delay.
-      if (widget.paywallTimerDelayForTesting != null) {
-        setState(() => _showPaywallBanner = true);
-        return;
-      }
-      _showProBannerIfDue();
-    });
-  }
-
-  static const String _proBannerLastShownKey = 'pro_banner_last_shown';
-
-  /// Shows the Pro banner only when it is relevant and not too often:
-  /// after the user has finished 3+ workouts (they've seen the value), and at
-  /// most once every 3 days. It used to appear after every app launch.
-  Future<void> _showProBannerIfDue() async {
-    try {
-      final stats = Provider.of<StatisticsProvider?>(context, listen: false);
-      final hasValue =
-          (stats?.totalWorkouts ?? 0) >= 3 || (stats?.longestStreak ?? 0) >= 3;
-      if (!hasValue) return;
-      final prefs = await SharedPreferences.getInstance();
-      final last = DateTime.tryParse(prefs.getString(_proBannerLastShownKey) ?? '');
-      final now = DateTime.now();
-      // At most once a week: one gentle reminder, not a nag.
-      if (last != null && now.difference(last) < const Duration(days: 7)) return;
-      if (!mounted) return;
-      setState(() => _showPaywallBanner = true);
-      await prefs.setString(_proBannerLastShownKey, now.toIso8601String());
-    } catch (e) {
-      debugPrint('Pro banner check skipped: $e');
-    }
-  }
+  // The floating Pro banner is gone: Pro lives in Me › Gym Buddy Pro and on
+  // locked features, so the main screens stay free of upsells.
 
   @override
   Widget build(BuildContext context) {
@@ -307,7 +266,6 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         canPop: false,
         child: Scaffold(
           key: const Key('main_mandatory_update_scaffold'),
-          backgroundColor: ColorManager.background,
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -315,7 +273,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
                 child: Container(
                   padding: const EdgeInsets.all(24.0),
                   decoration: BoxDecoration(
-                    color: ColorManager.darkSurface,
+                    color: ColorManager.surface,
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: ColorManager.primary.withValues(alpha: 0.3),
@@ -339,11 +297,11 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
                       ),
                       const SizedBox(height: 20),
                        Text(
-                        'Update Required',
+                        'Update required',
                         key: Key('main_update_required_title'),
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: ColorManager.textPrimary,
                           fontSize: 20.sp,
                           fontWeight: FontWeight.bold,
                         ),
@@ -383,7 +341,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
                           },
                           icon: const Icon(Icons.open_in_new_rounded, size: 18),
                           label: Text(
-                            isAndroid ? 'Update on Google Play' : 'Update App',
+                            isAndroid ? 'Update on Google Play' : 'Update app',
                             style:  TextStyle(
                               fontSize: 14.sp,
                               fontWeight: FontWeight.bold,
@@ -420,11 +378,8 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       WidgetsBinding.instance.addPostFrameCallback(
           (_) => statsForFreeze.setPremiumForStreakFreeze(isPremium));
     }
-    final bool shouldShowBanner =
-        _showPaywallBanner && !isPremium && !_bannerDismissedByUser;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: appBar() != null
           ? PreferredSize(
               preferredSize: Size(
@@ -440,7 +395,6 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
           decoration: BoxDecoration(
             color: ColorManager.surface,
             borderRadius: BorderRadius.circular(28.r),
-            border: Border.all(color: ColorManager.divider, width: 1),
             boxShadow: ColorManager.cardShadow,
           ),
           child: ClipRRect(
@@ -450,8 +404,8 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
               onDestinationSelected: ontap,
               height: 64.h,
               backgroundColor: Colors.transparent,
-              // Active tab: soft electric-blue pill, high-contrast icon & label.
-              indicatorColor: ColorManager.primary.withValues(alpha: 0.16),
+              // Active tab: soft monochrome pill, high-contrast icon & label.
+              indicatorColor: ColorManager.primaryText.withValues(alpha: 0.12),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return TextStyle(
@@ -467,19 +421,14 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         animationDuration: const Duration(milliseconds: 400),
         destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined, color: ColorManager.textTertiary),
-            selectedIcon: Icon(Icons.home_rounded, color: ColorManager.primaryText),
-            label: 'Home',
+            icon: Icon(Icons.wb_sunny_outlined, color: ColorManager.textTertiary),
+            selectedIcon: Icon(Icons.wb_sunny_rounded, color: ColorManager.primaryText),
+            label: 'Today',
           ),
           NavigationDestination(
             icon: Icon(Icons.fitness_center_outlined, color: ColorManager.textTertiary),
             selectedIcon: Icon(Icons.fitness_center_rounded, color: ColorManager.primaryText),
-            label: 'Workouts',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined, color: ColorManager.textTertiary),
-            selectedIcon: Icon(Icons.calendar_month_rounded, color: ColorManager.primaryText),
-            label: 'History',
+            label: 'Train',
           ),
           NavigationDestination(
             icon: Icon(Icons.insights_outlined, color: ColorManager.textTertiary),
@@ -489,7 +438,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
           NavigationDestination(
             icon: Icon(Icons.person_outline_rounded, color: ColorManager.textTertiary),
             selectedIcon: Icon(Icons.person_rounded, color: ColorManager.primaryText),
-            label: 'Profile',
+            label: 'Me',
           ),
         ],
             ),
@@ -501,18 +450,6 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         bottom: false,
         child: Column(
           children: [
-            if (shouldShowBanner)
-              Padding(
-                padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 8.h),
-                child: PremiumUpsellBannerCard(
-                  onDismiss: () {
-                    setState(() {
-                      _bannerDismissedByUser = true;
-                      _showPaywallBanner = false;
-                    });
-                  },
-                ),
-              ),
             Expanded(
               child: ErrorBoundary(
                 fallbackMessage: 'Unable to load this page',
@@ -604,41 +541,46 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
         }
 
         if (updateInfo.hasUpdate) {
-          if (isAndroid) {
-            // Android: Native Google Play flexible update
-            if (updateInfo.canUsePlayStoreFlexibleUpdate &&
-                UpdateService().shouldPromptOptionalUpdate) {
-              UpdateService().markOptionalUpdateAttempted();
-              unawaited(UpdateService().startNativeFlexibleUpdate(
-                fallbackUrl: updateInfo.updateUrl,
-              ));
-            }
-          } else {
-            // iOS: Show custom UpdateDialog if not dismissed this session
-            final bool shouldSkipOptional = !UpdateService().shouldPromptOptionalUpdate;
+          final bool shouldSkipOptional = !UpdateService().shouldPromptOptionalUpdate;
+          bool handledByPlayFlexible = false;
 
-            if (!shouldSkipOptional && !_isUpdateDialogOpen && !UpdateService().isDialogOpen) {
-              UpdateService().markOptionalUpdateAttempted();
-              _isUpdateDialogOpen = true;
-              UpdateService().isDialogOpen = true;
-              await showDialog(
-                context: context,
-                barrierDismissible: true,
-                builder: (BuildContext dialogContext) {
-                  return UpdateDialog(
-                    isForceUpdate: false,
-                    isRecommended: updateInfo.isRecommended,
-                    releaseNotes: updateInfo.releaseNotes,
-                    updateUrl: updateInfo.updateUrl,
-                    canUsePlayStoreImmediateUpdate: false,
-                    canUsePlayStoreFlexibleUpdate: false,
-                  );
-                },
-              );
-              _isUpdateDialogOpen = false;
-              UpdateService().isDialogOpen = false;
-              UpdateService().markOptionalUpdateDismissed();
-            }
+          if (isAndroid &&
+              updateInfo.canUsePlayStoreFlexibleUpdate &&
+              !shouldSkipOptional) {
+            UpdateService().markOptionalUpdateAttempted();
+            final result = await UpdateService().startNativeFlexibleUpdate(
+              fallbackUrl: updateInfo.updateUrl,
+            );
+            handledByPlayFlexible = result == play.AppUpdateResult.success;
+          }
+
+          if (!handledByPlayFlexible &&
+              !shouldSkipOptional &&
+              !_isUpdateDialogOpen &&
+              !UpdateService().isDialogOpen &&
+              mounted) {
+            UpdateService().markOptionalUpdateAttempted();
+            _isUpdateDialogOpen = true;
+            UpdateService().isDialogOpen = true;
+            await showDialog(
+              context: context,
+              barrierDismissible: true,
+              builder: (BuildContext dialogContext) {
+                return UpdateDialog(
+                  isForceUpdate: false,
+                  isRecommended: updateInfo.isRecommended,
+                  releaseNotes: updateInfo.releaseNotes,
+                  updateUrl: updateInfo.updateUrl,
+                  canUsePlayStoreImmediateUpdate:
+                      updateInfo.canUsePlayStoreImmediateUpdate,
+                  canUsePlayStoreFlexibleUpdate:
+                      updateInfo.canUsePlayStoreFlexibleUpdate,
+                );
+              },
+            );
+            _isUpdateDialogOpen = false;
+            UpdateService().isDialogOpen = false;
+            UpdateService().markOptionalUpdateDismissed();
           }
         } else {
           // If user updated and returned, dismiss any open dialog

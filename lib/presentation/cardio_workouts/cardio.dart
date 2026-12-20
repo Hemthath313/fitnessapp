@@ -24,7 +24,6 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
   Widget build(BuildContext context) {
     return ExerciseBrowseExit(
       child: Scaffold(
-        backgroundColor: ColorManager.background,
         bottomNavigationBar: const ExerciseBrowseBanner(),
       body: CustomScrollView(
         slivers: [
@@ -33,14 +32,13 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
             expandedHeight: 120.0,
             floating: false,
             pinned: true,
-            backgroundColor: ColorManager.background,
             flexibleSpace: FlexibleSpaceBar(
               title: Text(
-                'Cardio Workouts',
+                'Cardio workouts',
                 style: TextStyle(
                   color: ColorManager.textPrimary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 24.sp,
+                  fontSize: 18.sp,
                 ),
               ),
               centerTitle: true,
@@ -51,7 +49,7 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
                     end: Alignment.bottomRight,
                     colors: [
                       ColorManager.surfaceDark,
-                      ColorManager.surfaceLight,
+                      ColorManager.surfaceDark,
                       ColorManager.surfaceDark,
                     ],
                   ),
@@ -76,10 +74,10 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Boost Your Cardio',
+                    'Boost your cardio',
                     style: TextStyle(
                       color: ColorManager.primaryText,
-                      fontSize: 24.sp,
+                      fontSize: 20.sp,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -315,7 +313,7 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
                       exercise.name,
                       style: TextStyle(
                         color: ColorManager.textPrimary,
-                        fontSize: 24.sp,
+                        fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -373,7 +371,7 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
                         SizedBox(width: 12),
                         Expanded(
                           child: _buildDetailCard(
-                            'Sets & Reps',
+                            'Sets and reps',
                             exercise.setsReps,
                             Icons.repeat,
                           ),
@@ -384,7 +382,7 @@ class _CardioExercisesPageState extends State<CardioExercisesPage> {
 
                     // Instructions
                     Text(
-                      'How to Perform',
+                      'How to perform',
                       style: TextStyle(
                         color: ColorManager.primaryText,
                         fontSize: 20.sp,

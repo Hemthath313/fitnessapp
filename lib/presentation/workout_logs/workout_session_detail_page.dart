@@ -76,7 +76,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
         backgroundColor: ColorManager.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
         title: Text(
-          'Delete Workout Session?',
+          'Delete workout session?',
           style: TextStyle(color: ColorManager.textPrimary, fontWeight: FontWeight.bold),
         ),
         content: Text(
@@ -157,7 +157,6 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
         appBar: AppBar(backgroundColor: ColorManager.background),
         body: const Center(child: CircularProgressIndicator()),
       );
@@ -166,9 +165,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
     final session = _currentSession;
     if (session == null) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
         appBar: AppBar(
-          backgroundColor: ColorManager.background,
           iconTheme: IconThemeData(color: ColorManager.textPrimary),
         ),
         body: Center(
@@ -184,9 +181,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
     final isPartial = session.isPartial;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
         elevation: 0,
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
         title: Text(
@@ -279,7 +274,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
                       ),
                     ),
                     child: Text(
-                      isPartial ? 'Partial Session' : 'Completed',
+                      isPartial ? 'Partial session' : 'Completed',
                       style: TextStyle(
                         color: isPartial ? ColorManager.warningText : ColorManager.successText,
                         fontSize: 12.sp,
@@ -316,7 +311,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
                   Expanded(
                     child: _buildSummaryItem(
                       icon: Icons.fitness_center_rounded,
-                      label: 'Total Volume',
+                      label: 'Total volume',
                       value: '${Units.intOf(session.totalVolume)} ${Units.label}',
                       color: ColorManager.primaryText,
                     ),
@@ -327,7 +322,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
                       icon: Icons.checklist_rounded,
                       label: 'Exercises',
                       value: '${session.exercises.length}',
-                      color: ColorManager.violetText,
+                      color: ColorManager.primaryText,
                     ),
                   ),
                 ],
@@ -337,7 +332,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
 
             // Exercises Breakdown Header
             Text(
-              'Exercise Log (${session.exercises.length})',
+              'Exercise log (${session.exercises.length})',
               style: TextStyle(
                 color: ColorManager.white,
                 fontSize: 16.sp,
@@ -443,7 +438,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
               ),
               IconButton(
                 icon: Icon(Icons.analytics_outlined, color: ColorManager.primaryText, size: 20.sp),
-                tooltip: 'View Progression',
+                tooltip: 'View progression',
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 onPressed: () => context.push(
@@ -474,7 +469,7 @@ class _WorkoutSessionDetailPageState extends State<WorkoutSessionDetailPage> {
                 Expanded(child: Text('TYPE', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
                 SizedBox(width: 70.w, child: Text('WEIGHT', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
                 SizedBox(width: 50.w, child: Text('REPS', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
-                SizedBox(width: 65.w, child: Text('EST. MAX', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
+                SizedBox(width: 65.w, child: Text('Est. max', style: TextStyle(color: ColorManager.textTertiary, fontSize: 12.sp, fontWeight: FontWeight.bold))),
                 SizedBox(width: 30.w, child: const SizedBox.shrink()),
               ],
             ),

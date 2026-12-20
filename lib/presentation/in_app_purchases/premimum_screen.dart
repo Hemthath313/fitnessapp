@@ -47,12 +47,12 @@ import 'package:provider/provider.dart';
 ///     monthly equivalent, the saving and any free trial the store offers.
 ///  4. Free vs Pro comparison, then the store's legal text.
 ///  Sticky bottom: what the selected plan costs, one clear button and, at
-///  the end of onboarding, "Continue with Free".
+///  the end of onboarding, "Continue with free".
 ///
 /// Two modes:
 ///  * In-app (default): pushed from a locked feature, back arrow closes it.
 ///  * Onboarding ([onboarding] set): shown once after "Your plan is ready".
-///    A close button and "Continue with Free" both call [onFinish], and so
+///    A close button and "Continue with free" both call [onFinish], and so
 ///    does a successful purchase.
 class PremiumScreen extends StatefulWidget {
   const PremiumScreen({super.key, this.onboarding, this.onFinish});
@@ -271,7 +271,6 @@ class _PremiumScreenState extends State<PremiumScreen> {
         if (!didPop && _isOnboarding) _finish();
       },
       child: Scaffold(
-        backgroundColor: ColorManager.background,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -381,7 +380,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       foregroundColor: ColorManager.textSecondary,
                       textStyle: TextStyle(fontSize: 12.sp, decoration: TextDecoration.underline),
                     ),
-                    child: const Text('Terms of Use'),
+                    child: const Text('Terms of use'),
                   ),
                   Text('·', style: TextStyle(fontSize: 12.sp, color: ColorManager.textTertiary)),
                   TextButton(
@@ -391,7 +390,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       foregroundColor: ColorManager.textSecondary,
                       textStyle: TextStyle(fontSize: 12.sp, decoration: TextDecoration.underline),
                     ),
-                    child: const Text('Privacy Policy'),
+                    child: const Text('Privacy policy'),
                   ),
                 ],
               ),
@@ -467,7 +466,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                 key: const Key('premium_continue_free'),
                 onPressed: _buying ? null : _finish,
                 child: Text(
-                  'Continue with Free',
+                  'Continue with free',
                   style: TextStyle(
                     color: ColorManager.textSecondary,
                     fontSize: 14.sp,
@@ -486,10 +485,10 @@ class _PremiumScreenState extends State<PremiumScreen> {
       key: const Key('premium_header'),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [ColorManager.gradientStart, ColorManager.heroTealMid],
+          colors: [ColorManager.heroTealStart, ColorManager.heroTealStart],
         ),
         borderRadius: BorderRadius.circular(AppRadius.hero.r),
       ),
@@ -521,7 +520,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                       Icon(Icons.workspace_premium_rounded, color: Colors.black, size: 13.sp),
                       SizedBox(width: 4.w),
                       Text(
-                        'GYM BUDDY PRO',
+                        'Gym Buddy Pro',
                         style: TextStyle(
                           color: Colors.black,
                           fontSize: 11.sp,
@@ -538,7 +537,7 @@ class _PremiumScreenState extends State<PremiumScreen> {
                   key: const Key('premium_headline'),
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 24.sp,
+                    fontSize: 20.sp,
                     fontWeight: FontWeight.w800,
                     height: 1.15,
                   ),

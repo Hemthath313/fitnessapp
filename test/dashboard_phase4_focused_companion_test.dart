@@ -290,12 +290,12 @@ Widget _buildOptionATestDashboard({
           GoRoute(
             path: Routes.transformationRoadmapRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Transformation Roadmap Screen')),
+                const Scaffold(body: Text('Transformation roadmap Screen')),
           ),
           GoRoute(
             path: Routes.transformationPlansRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Transformation Plans Screen')),
+                const Scaffold(body: Text('Transformation plans Screen')),
           ),
           GoRoute(
             path: Routes.sixPackChallengeRoute,
@@ -325,7 +325,7 @@ Widget _buildOptionATestDashboard({
           GoRoute(
             path: Routes.workoutHistoryRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Workout History Screen')),
+                const Scaffold(body: Text('Workout history Screen')),
           ),
           GoRoute(
             path: Routes.addDataRoute,
@@ -335,7 +335,7 @@ Widget _buildOptionATestDashboard({
           GoRoute(
             path: Routes.editProfileRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Edit Profile Screen')),
+                const Scaffold(body: Text('Edit profile Screen')),
           ),
           GoRoute(
             path: Routes.addWaterRoute,
@@ -362,6 +362,10 @@ Widget _buildOptionATestDashboard({
             builder: (context, state) => const Scaffold(body: Text('Meals Today Screen')),
           ),
           GoRoute(
+            path: Routes.foodRoute,
+            builder: (context, state) => const Scaffold(body: Text('Food Screen')),
+          ),
+          GoRoute(
             path: Routes.transformationNutritionRoute,
             builder: (context, state) =>
                 const Scaffold(body: Text('Transformation Nutrition Screen')),
@@ -374,7 +378,7 @@ Widget _buildOptionATestDashboard({
           GoRoute(
             path: Routes.strengthAnalyticsRoute,
             builder: (context, state) =>
-                const Scaffold(body: Text('Strength Analytics Screen')),
+                const Scaffold(body: Text('Strength analytics Screen')),
           ),
         ],
   );
@@ -464,22 +468,20 @@ void main() {
       // Profile access button present
       expect(find.byKey(const Key('appbar_profile_button')), findsOneWidget);
 
-      // Premium crown button present & tappable in AppBar
-      final appbarCrown = find.descendant(
-        of: find.byType(HomePageAppBarWidget),
-        matching: find.byIcon(Icons.workspace_premium_rounded),
+      // No Pro crown in the Today header: Pro lives in Me › Gym Buddy Pro.
+      expect(
+        find.descendant(
+          of: find.byType(HomePageAppBarWidget),
+          matching: find.byIcon(Icons.workspace_premium_rounded),
+        ),
+        findsNothing,
       );
-      expect(appbarCrown, findsOneWidget);
-      await tester.tap(appbarCrown);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Premium Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
     // Test 1b: Avatar opens Edit Profile, never the sign-up data screen
     // -------------------------------------------------------------------------
-    testWidgets('1b. Home avatar opens Edit Profile, not the sign-up data screen',
+    testWidgets('1b. Home avatar opens Edit profile, not the sign-up data screen',
         (tester) async {
       _configureTestViewport(tester, width: 390);
 
@@ -508,7 +510,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Edit Profile Screen'), findsOneWidget);
+      expect(find.text('Edit profile Screen'), findsOneWidget);
       expect(find.text('Add Data Profile Screen'), findsNothing);
     });
 
@@ -556,7 +558,7 @@ void main() {
       await tester.tap(find.text('7'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Workout History Screen'), findsOneWidget);
+      expect(find.text('Workout history Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -597,7 +599,7 @@ void main() {
       expect(find.byType(HomeAiRoutineCard), findsOneWidget);
       expect(find.text(TransformationPlansData.weightLoss60.title), findsOneWidget);
       expect(find.text('DAY 1 OF 60'), findsOneWidget);
-      expect(find.text('Start Day 1 workout'), findsOneWidget);
+      expect(find.text('Start day 1 workout'), findsOneWidget);
 
       // Competing secondary AI card is NOT on the Home dashboard
       expect(find.byType(DashboardAiWorkoutGeneratorCard), findsNothing);
@@ -651,11 +653,11 @@ void main() {
       expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
 
       // Tapping Roadmap still opens roadmap
-      expect(find.text('Roadmap'), findsOneWidget);
-      await tester.tap(find.text('Roadmap'));
+      expect(find.text('Your plan'), findsOneWidget);
+      await tester.tap(find.text('Your plan'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Transformation Roadmap Screen'), findsOneWidget);
+      expect(find.text('Transformation roadmap Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -693,8 +695,9 @@ void main() {
 
       // Priority 2 AI Routine card is displayed
       expect(find.byType(HomeAiRoutineCard), findsOneWidget);
-      expect(find.text('Workout Schedule'), findsOneWidget);
-      expect(find.text('Monday Routine'), findsOneWidget);
+      // The Today card (its old "Workout Schedule" heading was removed).
+      expect(find.byKey(const Key('home_today_status')), findsOneWidget);
+      expect(find.byKey(const Key('home_today_title')), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -735,7 +738,7 @@ void main() {
     // -------------------------------------------------------------------------
     // Test 7: All four quick actions remain functional
     // -------------------------------------------------------------------------
-    testWidgets('7. Quick actions (Log Meal, Log Lift, AI Plan) navigate; Water is reached via the snapshot card',
+    testWidgets('7. Today quick actions (Water, Meal, Weight, Past workout) navigate in one tap',
         (tester) async {
       _configureTestViewport(tester, width: 390);
 
@@ -762,12 +765,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      // Water is no longer duplicated in Quick Actions: only the snapshot card shows it
-      expect(find.text('Water'), findsOneWidget);
-      await tester.tap(find.text('Water'));
+      // Water quick action opens the Food screen (water chips live there).
+      expect(find.byKey(const Key('today_action_water')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('today_action_water')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Add Water Screen'), findsOneWidget);
+      expect(find.text('Food Screen'), findsOneWidget);
 
       // 2. Log Meal Action
       await tester.pumpWidget(_buildOptionATestDashboard(
@@ -781,11 +784,11 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Log Meal'), findsOneWidget);
-      await tester.tap(find.text('Log Meal'));
+      expect(find.byKey(const Key('today_action_meal')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('today_action_meal')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      // Pro users land on the single "Meals today" screen.
+      // Pro users land straight on "Meals today" to log.
       expect(find.text('Meals Today Screen'), findsOneWidget);
 
       // 3. AI Plan Action
@@ -800,14 +803,9 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Workout plans'), findsOneWidget);
-      await tester.tap(find.text('Workout plans'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      expect(find.text('Choose Plan Screen'), findsOneWidget);
-
-      // 4. Log Lift Action
-      expect(find.text('Log past workout'), findsOneWidget);
+      // Weight and Past workout are the other two one-tap actions.
+      expect(find.byKey(const Key('today_action_weight')), findsOneWidget);
+      expect(find.byKey(const Key('today_action_past_workout')), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -856,21 +854,19 @@ void main() {
 
       // Snapshot is rendered
       expect(find.byType(TodayHealthSnapshotWidget), findsOneWidget);
-      expect(find.text("Today's Snapshot"), findsOneWidget);
+      expect(find.byKey(const Key('snapshot_calorie_card')), findsOneWidget);
 
-      // Transformation target 2350 kcal is used
-      expect(find.text('/ 2350 kcal'), findsOneWidget);
-      expect(find.text('1200 kcal'), findsOneWidget);
+      // Transformation target 2350 kcal is used (eaten / target, said once)
+      expect(find.text('1,200 / 2,350 kcal'), findsOneWidget);
 
       // Raw BMR (1600) is NEVER displayed as goal
-      expect(find.text('/ 1600 kcal'), findsNothing);
+      expect(find.textContaining('1,600'), findsNothing);
 
-      // Tapping calorie section routes to the Diet page
+      // Tapping the calorie tile opens the Food screen
       await tester.tap(find.byKey(const Key('snapshot_calorie_card')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      // Pro users land on the single "Meals today" screen.
-      expect(find.text('Meals Today Screen'), findsOneWidget);
+      expect(find.text('Food Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -911,16 +907,13 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('/ 2150 kcal'), findsOneWidget);
-      expect(find.text('850 kcal'), findsOneWidget);
-      expect(find.text('1300 left'), findsOneWidget);
-      expect(find.text('/ 1550 kcal'), findsNothing);
+      expect(find.text('850 / 2,150 kcal'), findsOneWidget);
+      expect(find.textContaining('1,550'), findsNothing);
 
       await tester.tap(find.byKey(const Key('snapshot_calorie_card')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      // Pro users land on the single "Meals today" screen.
-      expect(find.text('Meals Today Screen'), findsOneWidget);
+      expect(find.text('Food Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -1019,16 +1012,14 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Not Set'), findsOneWidget);
-      expect(find.text('500 kcal'), findsOneWidget);
-      expect(find.text('Set a goal'), findsOneWidget);
+      // No target: an honest "set a goal", never a made-up number.
+      expect(find.text('— Set a goal'), findsOneWidget);
       expect(find.text('Set in profile'), findsNothing);
 
       await tester.tap(find.byKey(const Key('snapshot_calorie_card')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
-      // Pro users land on the single "Meals today" screen.
-      expect(find.text('Meals Today Screen'), findsOneWidget);
+      expect(find.text('Food Screen'), findsOneWidget);
     });
 
     // -------------------------------------------------------------------------
@@ -1223,7 +1214,7 @@ void main() {
 
       final snapshot = find.byType(TodayHealthSnapshotWidget);
       expect(snapshot, findsOneWidget);
-      expect(find.descendant(of: snapshot, matching: find.text("Today's Snapshot")),
+      expect(find.descendant(of: snapshot, matching: find.byKey(const Key('snapshot_water_card'))),
           findsOneWidget);
       expect(find.descendant(of: snapshot, matching: find.byIcon(Icons.check)),
           findsNothing);
@@ -1256,8 +1247,8 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(find.text('Start workout'), findsOneWidget);
-      await tester.tap(find.text('Log past workout'));
+      // Today's "Past workout" quick action opens the log form directly.
+      await tester.tap(find.byKey(const Key('today_action_past_workout')));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('Workout Log Screen'), findsOneWidget);

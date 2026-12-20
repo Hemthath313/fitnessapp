@@ -230,7 +230,7 @@ void main() {
       await tester.tap(find.byKey(const Key('exercise_filter_button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Filter Exercises'), findsOneWidget);
+      expect(find.text('Filter exercises'), findsOneWidget);
       expect(find.byKey(const Key('difficulty_filter_Beginner')), findsOneWidget);
       expect(find.byKey(const Key('equipment_filter_Dumbbell')), findsOneWidget);
       expect(find.byKey(const Key('apply_exercise_filters_button')), findsOneWidget);
@@ -258,8 +258,8 @@ void main() {
       await tester.tap(find.byKey(const Key('exercise_filter_button')));
       await tester.pumpAndSettle();
 
-      // Verify "Apply Filters" text is fully visible without clipping or overflow
-      expect(find.text('Apply Filters'), findsOneWidget);
+      // Verify "Apply filters" text is fully visible without clipping or overflow
+      expect(find.text('Apply filters'), findsOneWidget);
       final applyButtonWidget = find.byKey(const Key('apply_exercise_filters_button'));
       expect(applyButtonWidget, findsOneWidget);
       final applyRenderBox = tester.renderObject(applyButtonWidget) as RenderBox;
@@ -441,7 +441,7 @@ void main() {
       await tester.tap(find.byKey(const Key('exercise_filter_button')));
       await tester.pumpAndSettle();
 
-      expect(find.text('Filter Exercises'), findsOneWidget);
+      expect(find.text('Filter exercises'), findsOneWidget);
       expect(find.byKey(const Key('reset_sheet_filters_button')), findsOneWidget);
       expect(find.byKey(const Key('apply_exercise_filters_button')), findsOneWidget);
       expect(find.byKey(const Key('difficulty_filter_Beginner')), findsOneWidget);
@@ -449,7 +449,7 @@ void main() {
       // Close bottom sheet without applying
       Navigator.of(tester.element(find.byKey(const Key('apply_exercise_filters_button')))).pop();
       await tester.pumpAndSettle();
-      expect(find.text('Filter Exercises'), findsNothing);
+      expect(find.text('Filter exercises'), findsNothing);
 
       // 5. Enter search query 'Press'
       await tester.enterText(find.byKey(const Key('body_parts_search_field')), 'Press');
@@ -515,7 +515,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Bottom sheet closed and background results now updated
-      expect(find.text('Filter Exercises'), findsNothing);
+      expect(find.text('Filter exercises'), findsNothing);
       expect(find.text('Dumbbell Hammer Press'), findsOneWidget);
       expect(find.text('Barbell Bench Press'), findsNothing);
 

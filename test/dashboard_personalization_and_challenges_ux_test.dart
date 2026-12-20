@@ -70,7 +70,7 @@ Widget _wrapWidget(
           ),
           GoRoute(
             path: Routes.transformationPlansRoute,
-            builder: (_, __) => const Scaffold(body: Text('Transformation Plans Screen')),
+            builder: (_, __) => const Scaffold(body: Text('Transformation plans Screen')),
           ),
           GoRoute(
             path: Routes.transformationPlanDetailRoute,
@@ -129,7 +129,7 @@ void main() {
       };
       final recommended = DashboardChallengeSection.getRecommendedProgramme(userData: userData);
       expect(recommended.id, equals(TransformationPlansData.beginnerFitness30.id));
-      expect(recommended.title, equals('Complete Beginner – 30 Days'));
+      expect(recommended.title, equals('Complete beginner – 30 days'));
     });
 
     testWidgets('1b. Dashboard renders Complete Beginner 30-Day for beginner profile', (tester) async {
@@ -152,7 +152,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('featured_challenge_card')), findsOneWidget);
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
       expect(find.text('Foundation'), findsOneWidget);
       expect(find.byKey(const Key('explore_challenge_cta')), findsOneWidget);
     });
@@ -166,7 +166,7 @@ void main() {
       };
       final recommended = DashboardChallengeSection.getRecommendedProgramme(userData: userData);
       expect(recommended.id, equals(TransformationPlansData.weightLoss60.id));
-      expect(recommended.title, equals('60-Day Weight Loss Challenge'));
+      expect(recommended.title, equals('60-day weight loss challenge'));
     });
 
     testWidgets('2b. Dashboard renders 60-Day Weight Loss for weight-loss profile', (tester) async {
@@ -189,8 +189,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('featured_challenge_card')), findsOneWidget);
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
-      expect(find.text('Fat Loss'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
+      expect(find.text('Fat loss'), findsOneWidget);
     });
 
     // 3. Muscle-gain recommendation
@@ -226,7 +226,7 @@ void main() {
 
       expect(find.byKey(const Key('featured_challenge_card')), findsOneWidget);
       expect(find.text(TransformationPlansData.muscleBuilding90.title), findsOneWidget);
-      expect(find.text('Muscle Mass'), findsOneWidget);
+      expect(find.text('Muscle mass'), findsOneWidget);
     });
 
     // 4. Strength recommendation
@@ -274,7 +274,7 @@ void main() {
       };
       final recommended = DashboardChallengeSection.getRecommendedProgramme(userData: userData);
       expect(recommended.id, equals(TransformationPlansData.beginnerFitness30.id));
-      expect(recommended.title, equals('Complete Beginner – 30 Days'));
+      expect(recommended.title, equals('Complete beginner – 30 days'));
     });
 
     testWidgets('5b. Dashboard renders Beginner 30-Day even when user selected muscle gain goal', (tester) async {
@@ -297,7 +297,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('featured_challenge_card')), findsOneWidget);
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
     });
 
     // 6. Existing active transformation takes priority
@@ -359,7 +359,7 @@ void main() {
       transProvider.historyDocFetcherForTesting = (_) => [
         {
           'planId': 'beginner_fitness_30',
-          'planTitle': 'Complete Beginner – 30 Days',
+          'planTitle': 'Complete beginner – 30 days',
           'startDate': now.subtract(const Duration(days: 35)).toIso8601String(),
           'targetEndDate': now.subtract(const Duration(days: 5)).toIso8601String(),
           'currentDay': 30,
@@ -390,7 +390,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
       expect(find.byKey(const Key('explore_another_challenge_cta')), findsOneWidget);
     });
 
@@ -420,7 +420,7 @@ void main() {
             title: StringsManager.sixPackChallenge,
             badge: '30-DAY CHALLENGE',
             subtitle: '30-Day progressive core curriculum',
-            actionText: 'Start Day 1',
+            actionText: 'Start day 1',
             onTap: () {},
           ),
         ),
@@ -428,8 +428,8 @@ void main() {
       await tester.pump();
 
       expect(find.text('30-DAY CHALLENGE'), findsOneWidget);
-      expect(find.text('ACTIVE CHALLENGE'), findsNothing);
-      expect(find.text('Start Day 1'), findsOneWidget);
+      expect(find.text('Active challenge'), findsNothing);
+      expect(find.text('Start day 1'), findsOneWidget);
     });
 
     // 10. Six-Pack active badge

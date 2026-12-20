@@ -19,12 +19,16 @@ class WorkoutSessionLauncherPage extends StatefulWidget {
   final String? planId;
   final int? planDay;
 
+  /// Top-bar title for the session (display only).
+  final String? title;
+
   const WorkoutSessionLauncherPage({
     super.key,
     required this.dayName,
     this.initialWorkouts,
     this.planId,
     this.planDay,
+    this.title,
   });
 
   @override
@@ -149,7 +153,6 @@ class _WorkoutSessionLauncherPageState
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
         body: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -171,9 +174,7 @@ class _WorkoutSessionLauncherPageState
 
     if (_errorMessage != null || _workouts == null || _workouts!.isEmpty) {
       return Scaffold(
-        backgroundColor: ColorManager.background,
         appBar: AppBar(
-          backgroundColor: ColorManager.background,
           elevation: 0,
           leading: IconButton(tooltip: 'Back', 
             icon: Icon(Icons.arrow_back, color: ColorManager.white),
@@ -226,7 +227,7 @@ class _WorkoutSessionLauncherPageState
                   ),
                   onPressed: () => context.go(Routes.mainRoute),
                   child: const Text(
-                    'Go to Home',
+                    'Go to home',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
@@ -242,6 +243,7 @@ class _WorkoutSessionLauncherPageState
       workouts: _workouts!,
       planId: widget.planId,
       planDay: widget.planDay,
+      title: widget.title,
     );
   }
 }

@@ -362,12 +362,12 @@ void main() {
         sub,
       );
 
-      expect(find.text('Premium Day'), findsNothing);
+      expect(find.text('Premium day'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
       sub.update(premium: true, loading: false);
       await tester.pump();
-      expect(find.text('Premium Day'), findsNothing);
+      expect(find.text('Premium day'), findsNothing);
       expect(find.byType(Checkbox), findsNWidgets(3));
     });
 
@@ -377,7 +377,7 @@ void main() {
         DailyExercisePage(day: 4, onComplete: () {}, store: _FakeStore()),
         _FakeSub(),
       );
-      expect(find.text('Premium Day'), findsOneWidget);
+      expect(find.text('Premium day'), findsOneWidget);
       expect(find.textContaining('Finish Day'), findsNothing);
     });
 
@@ -387,7 +387,7 @@ void main() {
         DailyExercisePage(day: 3, onComplete: () {}, store: _FakeStore()),
         _FakeSub(),
       );
-      expect(find.text('Premium Day'), findsNothing);
+      expect(find.text('Premium day'), findsNothing);
     });
   });
 
@@ -528,13 +528,13 @@ void main() {
       await tester.tap(_finishButton(30));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      expect(find.textContaining('CHALLENGE COMPLETE'), findsOneWidget);
+      expect(find.textContaining('Challenge complete'), findsOneWidget);
 
       await tester.enterText(
         find.byKey(const Key('sixpack_feedback_field')),
         '  Loved the plan  ',
       );
-      await tester.tap(find.text('Submit & Finish'));
+      await tester.tap(find.text('Submit & finish'));
       await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(milliseconds: 400));
 
@@ -559,7 +559,7 @@ void main() {
       await tester.tap(_finishButton(30));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
-      await tester.tap(find.text('Submit & Finish'));
+      await tester.tap(find.text('Submit & finish'));
       await tester.pump(const Duration(milliseconds: 100));
   await tester.pump(const Duration(milliseconds: 400));
 

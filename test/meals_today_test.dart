@@ -4,14 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('TodaysMealPlan.resolve', () {
-    test('an active programme wins over the goal plan', () {
+    test('active programme uses unified goal plan (Option A)', () {
       final plan = TodaysMealPlan.resolve(
         hasActiveProgramme: true,
         programmeTitle: '60-Day Fat Loss',
         goal: 'GAIN',
       );
-      expect(plan.route, Routes.transformationNutritionRoute);
-      expect(plan.subtitle, contains('60-Day Fat Loss'));
+      expect(plan.route, Routes.bulkingDietRoute);
+      expect(plan.title, 'Bulking meal plan');
     });
 
     test('goal plans', () {

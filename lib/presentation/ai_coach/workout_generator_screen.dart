@@ -1,6 +1,7 @@
 import 'package:fitness_app/services/starter_plan.dart';
 import 'package:fitness_app/utils/managers/radius_manager.dart';
 import 'package:fitness_app/data/exercise_data.dart';
+import 'package:fitness_app/data/plan_templates.dart';
 import 'package:fitness_app/widgets/exercise_video_player.dart';
 import 'package:fitness_app/presentation/in_app_purchases/providers/subscription_provider.dart';
 import 'package:fitness_app/presentation/rewarded_ads/rewarded_ad_widgets.dart';
@@ -40,7 +41,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
   List<Map<String, dynamic>> _generatedWeek = [];
 
   // Selections
-  String _target = 'Full Body';
+  String _target = 'General fitness';
   String _level = 'Beginner';
   String _equipment = 'Gym (Full Equipment)';
   int _daysPerWeek = 3;
@@ -58,7 +59,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
   List<String> _selectedDays = ['Monday', 'Wednesday', 'Friday'];
 
   final List<String> _targets = [
-    'Full Body',
+    'General fitness',
     'Muscle Build (Hypertrophy)',
     'Strength',
     'Fat Loss'
@@ -105,7 +106,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
       } else if (profileGoal.contains('strength')) {
         _target = 'Strength';
       } else if (profileGoal.contains('maintain')) {
-        _target = 'Full Body';
+        _target = 'General fitness';
       }
     } catch (_) {}
 
@@ -200,45 +201,18 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
     if (_selectedDays.isEmpty) {
       _selectedDays = ['Monday', 'Wednesday', 'Friday'];
     }
+    // Week order, so Upper A / Lower A / Upper B / Lower B land in sequence
+    // even when a day was tapped on later.
+    _selectedDays.sort(
+        (x, y) => _allWeekDays.indexOf(x).compareTo(_allWeekDays.indexOf(y)));
 
-    List<Map<String, dynamic>> plan = [];
-
-    // Generation Logic with Structured Movement Slots mapped to user-selected days
-    if (_selectedDays.length == 3) {
-      // 3 Day Full Body Split (A / B / C)
-      plan = [
-        _createDayPlan(_selectedDays[0], 'Full Body A (Chest & Quad Focus)', _buildFullBodyA()),
-        _createDayPlan(_selectedDays[1], 'Full Body B (Back & Hinge Focus)', _buildFullBodyB()),
-        _createDayPlan(_selectedDays[2], 'Full Body C (Hypertrophy & Core)', _buildFullBodyC()),
-      ];
-    } else if (_selectedDays.length == 4) {
-      // 4 Day Upper / Lower
-      plan = [
-        _createDayPlan(_selectedDays[0], 'Upper Body A', _buildUpperBodyA()),
-        _createDayPlan(_selectedDays[1], 'Lower Body A & Core', _buildLowerBodyA()),
-        _createDayPlan(_selectedDays[2], 'Upper Body B', _buildUpperBodyB()),
-        _createDayPlan(_selectedDays[3], 'Lower Body B & Core', _buildLowerBodyB()),
-      ];
-    } else if (_selectedDays.length == 5) {
-      // 5 Day Bro Split
-      plan = [
-        _createDayPlan(_selectedDays[0], 'Chest Day', _buildChestRoutine()),
-        _createDayPlan(_selectedDays[1], 'Back Day', _buildBackRoutine()),
-        _createDayPlan(_selectedDays[2], 'Legs & Abs Day', _buildLegRoutine()),
-        _createDayPlan(_selectedDays[3], 'Shoulder Day', _buildShoulderRoutine()),
-        _createDayPlan(_selectedDays[4], 'Arms Day (Biceps & Triceps)', _buildArmRoutine()),
-      ];
-    } else {
-      // 6 Day Push / Pull / Legs
-      plan = [
-        _createDayPlan(_selectedDays[0], 'Push Day A', _buildPushRoutine()),
-        _createDayPlan(_selectedDays[1], 'Pull Day A', _buildPullRoutine()),
-        _createDayPlan(_selectedDays[2], 'Legs & Core A', _buildLegRoutine()),
-        _createDayPlan(_selectedDays[3], 'Push Day B', _buildPushRoutine()),
-        _createDayPlan(_selectedDays[4], 'Pull Day B', _buildPullRoutine()),
-        _createDayPlan(_selectedDays[5], 'Legs & Core B', _buildLowerBodyB()),
-      ];
-    }
+    // Hand-written split for the number of days (see PlanTemplates):
+    // 3 full body, 4 upper/lower, 5 bro split, 6 push/pull/legs.
+    final templates = PlanTemplates.forDays(_selectedDays.length);
+    final List<Map<String, dynamic>> plan = [
+      for (var i = 0; i < _selectedDays.length && i < templates.length; i++)
+        _createDayPlan(_selectedDays[i], templates[i]),
+    ];
 
     if (!mounted) return;
     setState(() {
@@ -247,231 +221,46 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
     });
   }
 
-  Map<String, dynamic> _createDayPlan(String day, String focus, List<Exercise> exercises) {
-    final List<Exercise> dayExercises = List<Exercise>.from(exercises);
-    if (_target == 'Fat Loss') {
-      final cardioOptions = _filterEquipment(ExerciseData.cardio)
-          .where((c) => !dayExercises.any((e) => e.name == c.name))
-          .toList();
-      if (cardioOptions.isNotEmpty) {
-        dayExercises.add(cardioOptions.first);
-      }
-    }
+  bool get _isHome => _equipment.toLowerCase().startsWith('home');
 
-    int defaultSets = 3;
-    String defaultReps = '10-12 reps';
-    if (_target == 'Strength') {
-      defaultSets = 4;
-      defaultReps = '5 reps';
-    } else if (_target == 'Fat Loss') {
-      defaultSets = 3;
-      defaultReps = '15 reps';
-    } else if (_target == 'Muscle Build (Hypertrophy)') {
-      defaultSets = 4;
-      defaultReps = '8-12 reps';
+  /// One day of the plan: the template's exercises (gym or home version),
+  /// with sets and reps from the goal and level. Fat loss adds a real cardio
+  /// finisher.
+  Map<String, dynamic> _createDayPlan(String day, PlanDayTemplate template) {
+    final goal = PlanTemplates.goalFromLabel(_target);
+    final entries = <Map<String, dynamic>>[];
+    final seen = <String>{};
+    for (final slot in template.slots) {
+      final exercise = PlanTemplates.exerciseFor(slot, home: _isHome);
+      // Never the same exercise twice in one day.
+      if (exercise == null || !seen.add(exercise.name)) continue;
+      final dose = PlanTemplates.doseFor(slot.role, goal, level: _level);
+      entries.add(_exerciseEntry(exercise, dose.sets, dose.reps));
     }
-
+    if (goal == PlanGoal.fatLoss) {
+      final cardio = ExerciseData.findByName(
+          PlanTemplates.cardioFinisher(home: _isHome, level: _level));
+      if (cardio != null) entries.add(_exerciseEntry(cardio, 1, '10 min'));
+    }
     return {
       'day': day,
-      'focus': focus,
-      'exercises': dayExercises.map((e) {
-        String reps = defaultReps;
-        if (e.setsReps.contains('x') || e.setsReps.contains('×')) {
-          final parts = e.setsReps.split(RegExp(r'[x×]'));
-          if (parts.length > 1) {
-            reps = parts.last.trim();
-          }
-        }
-        return {
-          'name': e.name,
-          'sets': defaultSets,
-          'reps': reps,
-          'videoPath': e.videoPath,
-          'description': e.description,
-          'target': e.target,
-          'equipment': e.equipment,
-          'difficulty': e.difficulty,
-          'instructions': e.instructions,
-          'setsReps': e.setsReps,
-        };
-      }).toList(),
+      'focus': template.title,
+      'exercises': entries,
     };
   }
 
-  // Strict Equipment Filtering
-  List<Exercise> _filterEquipment(List<Exercise> source) {
-    if (source.isEmpty) return [];
-
-    if (_equipment == 'Home (Dumbbells)') {
-      final filtered = source.where((e) {
-        final eq = e.equipment.toLowerCase();
-        final isHomeFriendly = eq.contains('dumbbell') ||
-            eq.contains('bodyweight') ||
-            eq.contains('mat') ||
-            eq.contains('none') ||
-            eq.contains('band');
-        final isNotGymOnly = !eq.contains('barbell') &&
-            !eq.contains('cable') &&
-            !eq.contains('machine');
-        return isHomeFriendly && isNotGymOnly;
-      }).toList();
-
-      if (filtered.isNotEmpty) return filtered;
-    }
-    return source;
-  }
-
-  Exercise _pickBest(List<Exercise> source, {bool preferCompound = true, Set<String>? excludedNames}) {
-    final available = _filterEquipment(source).where((e) => excludedNames == null || !excludedNames.contains(e.name)).toList();
-    if (available.isEmpty) {
-      return source.isNotEmpty ? source.first : ExerciseData.chest.first;
-    }
-
-    if (preferCompound) {
-      final compounds = available.where((e) {
-        final n = e.name.toLowerCase();
-        return n.contains('bench press') ||
-            n.contains('squat') ||
-            n.contains('deadlift') ||
-            n.contains('overhead press') ||
-            n.contains('military press') ||
-            n.contains('row') ||
-            n.contains('dips') ||
-            n.contains('lunge');
-      }).toList();
-      if (compounds.isNotEmpty) {
-        return compounds.first;
-      }
-    }
-
-    return available.first;
-  }
-
-  List<Exercise> _buildFullBodyA() {
-    final Set<String> used = {};
-    final e1 = _pickBest(ExerciseData.chest, preferCompound: true, excludedNames: used);
-    used.add(e1.name);
-    final e2 = _pickBest(ExerciseData.legs, preferCompound: true, excludedNames: used);
-    used.add(e2.name);
-    final e3 = _pickBest(ExerciseData.back, preferCompound: true, excludedNames: used);
-    used.add(e3.name);
-    final e4 = _pickBest(ExerciseData.shoulders, preferCompound: true, excludedNames: used);
-    used.add(e4.name);
-    final e5 = _pickBest(ExerciseData.biceps, preferCompound: false, excludedNames: used);
-    return [e1, e2, e3, e4, e5];
-  }
-
-  List<Exercise> _buildFullBodyB() {
-    final Set<String> used = {};
-    // Deadlift / Hinge focus + Incline + Vertical Pull
-    final backExercises = _filterEquipment(ExerciseData.back);
-    final e1 = backExercises.isNotEmpty ? backExercises.last : ExerciseData.back.first;
-    used.add(e1.name);
-    final e2 = _pickBest(ExerciseData.chest, preferCompound: true, excludedNames: used);
-    used.add(e2.name);
-    final e3 = _pickBest(ExerciseData.legs, preferCompound: true, excludedNames: used);
-    used.add(e3.name);
-    final e4 = _pickBest(ExerciseData.shoulders, preferCompound: false, excludedNames: used);
-    used.add(e4.name);
-    final e5 = _pickBest(ExerciseData.triceps, preferCompound: false, excludedNames: used);
-    return [e1, e2, e3, e4, e5];
-  }
-
-  List<Exercise> _buildFullBodyC() {
-    final Set<String> used = {};
-    final legExercises = _filterEquipment(ExerciseData.legs);
-    final e1 = legExercises.length > 1 ? legExercises[1] : ExerciseData.legs.first;
-    used.add(e1.name);
-    final e2 = _pickBest(ExerciseData.chest, preferCompound: false, excludedNames: used);
-    used.add(e2.name);
-    final e3 = _pickBest(ExerciseData.back, preferCompound: false, excludedNames: used);
-    used.add(e3.name);
-    final e4 = _pickBest(ExerciseData.shoulders, preferCompound: false, excludedNames: used);
-    used.add(e4.name);
-    final e5 = _pickBest(ExerciseData.abs, preferCompound: false, excludedNames: used);
-    return [e1, e2, e3, e4, e5];
-  }
-
-  List<Exercise> _buildUpperBodyA() {
-    final Set<String> used = {};
-    final e1 = _pickBest(ExerciseData.chest, preferCompound: true, excludedNames: used);
-    used.add(e1.name);
-    final e2 = _pickBest(ExerciseData.back, preferCompound: true, excludedNames: used);
-    used.add(e2.name);
-    final e3 = _pickBest(ExerciseData.shoulders, preferCompound: true, excludedNames: used);
-    used.add(e3.name);
-    final e4 = _pickBest(ExerciseData.chest, preferCompound: false, excludedNames: used);
-    used.add(e4.name);
-    final e5 = _pickBest(ExerciseData.biceps, preferCompound: false, excludedNames: used);
-    return [e1, e2, e3, e4, e5];
-  }
-
-  List<Exercise> _buildUpperBodyB() {
-    final Set<String> used = {};
-    final e1 = _pickBest(ExerciseData.back, preferCompound: true, excludedNames: used);
-    used.add(e1.name);
-    final e2 = _pickBest(ExerciseData.chest, preferCompound: true, excludedNames: used);
-    used.add(e2.name);
-    final e3 = _pickBest(ExerciseData.shoulders, preferCompound: false, excludedNames: used);
-    used.add(e3.name);
-    final e4 = _pickBest(ExerciseData.back, preferCompound: false, excludedNames: used);
-    used.add(e4.name);
-    final e5 = _pickBest(ExerciseData.triceps, preferCompound: false, excludedNames: used);
-    return [e1, e2, e3, e4, e5];
-  }
-
-  List<Exercise> _buildLowerBodyA() {
-    final legExercises = _filterEquipment(ExerciseData.legs).take(4).toList();
-    final absExercises = _filterEquipment(ExerciseData.abs).take(1).toList();
-    return [...legExercises, ...absExercises];
-  }
-
-  List<Exercise> _buildLowerBodyB() {
-    final legExercises = _filterEquipment(ExerciseData.legs);
-    final selectedLegs = legExercises.length > 2
-        ? legExercises.reversed.take(4).toList()
-        : legExercises.take(4).toList();
-    final absExercises = _filterEquipment(ExerciseData.abs).reversed.take(1).toList();
-    return [...selectedLegs, ...absExercises];
-  }
-
-  List<Exercise> _buildChestRoutine() {
-    return _filterEquipment(ExerciseData.chest).take(4).toList();
-  }
-
-  List<Exercise> _buildBackRoutine() {
-    return _filterEquipment(ExerciseData.back).take(4).toList();
-  }
-
-  List<Exercise> _buildLegRoutine() {
-    final legs = _filterEquipment(ExerciseData.legs).take(4).toList();
-    final abs = _filterEquipment(ExerciseData.abs).take(1).toList();
-    return [...legs, ...abs];
-  }
-
-  List<Exercise> _buildShoulderRoutine() {
-    return _filterEquipment(ExerciseData.shoulders).take(4).toList();
-  }
-
-  List<Exercise> _buildArmRoutine() {
-    final biceps = _filterEquipment(ExerciseData.biceps).take(2).toList();
-    final triceps = _filterEquipment(ExerciseData.triceps).take(2).toList();
-    return [...biceps, ...triceps];
-  }
-
-  List<Exercise> _buildPushRoutine() {
-    final chest = _filterEquipment(ExerciseData.chest).take(2).toList();
-    final shoulders = _filterEquipment(ExerciseData.shoulders).take(2).toList();
-    final triceps = _filterEquipment(ExerciseData.triceps).take(1).toList();
-    return [...chest, ...shoulders, ...triceps];
-  }
-
-  List<Exercise> _buildPullRoutine() {
-    final back = _filterEquipment(ExerciseData.back).take(3).toList();
-    final biceps = _filterEquipment(ExerciseData.biceps).take(1).toList();
-    return [...back, ...biceps];
-  }
-
+  Map<String, dynamic> _exerciseEntry(Exercise e, int sets, String reps) => {
+        'name': e.name,
+        'sets': sets,
+        'reps': reps,
+        'videoPath': e.videoPath,
+        'description': e.description,
+        'target': e.target,
+        'equipment': e.equipment,
+        'difficulty': e.difficulty,
+        'instructions': e.instructions,
+        'setsReps': reps.contains('min') ? reps : '$sets sets × $reps',
+      };
 
   bool _isSaving = false;
 
@@ -487,7 +276,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
             SizedBox(width: 8.w),
             Flexible(
               child: Text(
-                'Unlock Plan Builder',
+                'Unlock plan builder',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: ColorManager.textPrimary,
@@ -526,7 +315,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
               Navigator.pop(dialogContext);
               await _activateFreeStarterPlan(context);
             },
-            child: Text('Use 3-Day Free Plan', style: TextStyle(color: ColorManager.primaryText, fontWeight: FontWeight.w600, fontSize: 12.sp)),
+            child: Text('Use 3-day free plan', style: TextStyle(color: ColorManager.primaryText, fontWeight: FontWeight.w600, fontSize: 12.sp)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -534,7 +323,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
               context.push(Routes.premiumScreen);
             },
             style: ElevatedButton.styleFrom(backgroundColor: ColorManager.primary),
-            child: const Text('Go Premium', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
+            child: Text('Go premium', style: TextStyle(color: ColorManager.onMint, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -627,6 +416,12 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
               repNumber: repCount,
               setNumber: int.tryParse(exercise['sets'].toString()) ?? 3,
               dateTime: scheduledDate,
+              // Keep the plan's range ("8-12", "5", "10 min") so the
+              // workout shows the same target as the plan.
+              reps: exercise['reps']
+                  .toString()
+                  .replaceAll(RegExp(r'\s*reps?$'), '')
+                  .trim(),
             ),
           );
           count++;
@@ -683,7 +478,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Saved $count exercises to My Workouts!',
+                'Saved $count exercises to my workouts!',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14.sp,
@@ -744,7 +539,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
           children: [
             Flexible(
               child: Text(
-                'Your Weekly Split',
+                'Your weekly split',
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(color: ColorManager.textPrimary, fontSize: 18.sp, fontWeight: FontWeight.bold),
               ),
@@ -758,7 +553,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
                 color: canSave ? ColorManager.onMint : ColorManager.inkOnLight,
               ),
               label: Text(
-                canSave ? 'Save to Schedule' : 'Save (Pro)',
+                canSave ? 'Save to schedule' : 'Save (Pro)',
                 style: TextStyle(color: canSave ? ColorManager.onMint : ColorManager.inkOnLight, fontSize: 12.sp, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
@@ -781,10 +576,8 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
         Provider.of<SubscriptionProvider?>(context)?.isPremium ?? false;
 
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        title: Text('Plan Builder', style: TextStyle(color: ColorManager.textPrimary)),
-        backgroundColor: ColorManager.background,
+        title: Text('Plan builder', style: TextStyle(color: ColorManager.textPrimary)),
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),
       body: SingleChildScrollView(
@@ -805,7 +598,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
                 ),
               ),
               child: _isLoading
-                  ? const SizedBox(
+                  ? SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -848,7 +641,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
       ),
       child: Column(
         children: [
-           _buildDropdown('Days per Week', '$_daysPerWeek Days', _daysOptions.map((e) => '$e Days').toList(), 
+           _buildDropdown('Days per week', '$_daysPerWeek Days', _daysOptions.map((e) => '$e Days').toList(), 
             (val) => _onDaysCountChanged(int.parse(val!.split(' ')[0]))),
            SizedBox(height: 12.h),
 
@@ -856,7 +649,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
            Align(
              alignment: Alignment.centerLeft,
              child: Text(
-               'Active Training Days (${_selectedDays.length} selected):',
+               'Active training days (${_selectedDays.length} selected):',
                style: TextStyle(
                  color: ColorManager.textSecondary,
                  fontSize: 13.sp,
@@ -984,7 +777,9 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
              style: TextStyle(color: ColorManager.textSecondary, fontSize: 12.sp),
           ),
           trailing: Text(
-            '${e['sets']}x${e['reps']}',
+            '${e['reps']}'.contains('min')
+                ? '${e['reps']}'
+                : '${e['sets']} × ${e['reps']}',
             style: TextStyle(color: ColorManager.textSecondary),
           ),
           onTap: () {
@@ -995,7 +790,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
               description: e['description'],
               target: e['target'] ?? 'General',
               equipment: e['equipment'] ?? 'None',
-              difficulty: e['difficulty'] ?? 'All Levels',
+              difficulty: e['difficulty'] ?? 'All levels',
               instructions: List<String>.from(e['instructions'] ?? []),
               setsReps: e['setsReps'] ?? '${e['sets']}x${e['reps']}',
             );
@@ -1066,7 +861,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
                       exercise.name,
                       style: TextStyle(
                         color: ColorManager.textPrimary,
-                        fontSize: 24.sp,
+                        fontSize: 20.sp,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -1124,7 +919,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
                         SizedBox(width: 12.w),
                         Expanded(
                           child: _buildDetailCard(
-                            'Sets & Reps',
+                            'Sets and reps',
                             exercise.setsReps,
                             Icons.repeat,
                           ),
@@ -1135,7 +930,7 @@ class _WorkoutGeneratorScreenState extends State<WorkoutGeneratorScreen> {
 
                     // Instructions
                     Text(
-                      'How to Perform',
+                      'How to perform',
                       style: TextStyle(
                         color: ColorManager.primaryText,
                         fontSize: 20.sp,

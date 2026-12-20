@@ -11,7 +11,7 @@ class TransformationPlansData {
   // ──────────────────────────────────────────────────────────────────────────
   static final TransformationPlanBlueprint beginnerFitness30 = TransformationPlanBlueprint(
     id: 'beginner_fitness_30',
-    title: 'Complete Beginner – 30 Days',
+    title: 'Complete beginner – 30 days',
     subtitle: 'Learn proper exercise mechanics, build consistency & establish a lifelong fitness base',
     description:
         'A structured 30-day foundation curriculum teaching core movement patterns, safe form, bodyweight control, and sustainable fitness habits without burnout.',
@@ -21,17 +21,17 @@ class TransformationPlansData {
     gradientColorHex: '0xFF00B074', // Emerald Green
     iconEmoji: '🌱',
     highlights: [
-      '3 Manageable 25–35 Min Sessions per Week',
-      'Fundamental Movement Patterns & Bodyweight Mechanics',
-      '4 Scheduled Active Recovery & Rest Days per Week',
-      'Zero Intimidation: Home & Gym Equipment Flexibility',
-      'Clear Graduation Pathways to Muscle, Fat Loss, or Strength',
+      '3 manageable 25–35 min sessions per week',
+      'Fundamental movement patterns & bodyweight mechanics',
+      '4 scheduled active recovery & rest days per week',
+      'Zero intimidation: home & gym equipment flexibility',
+      'Clear graduation pathways to muscle, fat loss, or strength',
     ],
     phases: [
       // Phase 1: Getting Started (Week 1 / Days 1-7)
       TransformationPhase(
         phaseNumber: 1,
-        phaseName: 'Phase 1: Getting Started',
+        phaseName: 'Phase 1: Getting started',
         description: 'Introduction to basic movement patterns, safe form, core bracing, and warm-up/cool-down rituals.',
         nutritionFocus: 'Focus on hydration (2.5L+ daily), whole foods, and regular meal timing at calorie maintenance.',
         weeks: [
@@ -41,7 +41,7 @@ class TransformationPlansData {
       // Phase 2: Building Consistency (Week 2 / Days 8-14)
       TransformationPhase(
         phaseNumber: 2,
-        phaseName: 'Phase 2: Building Consistency',
+        phaseName: 'Phase 2: Building consistency',
         description: 'Reinforce gym habits, introduce light dumbbells, practice exercise technique, and learn recovery basics.',
         nutritionFocus: 'Adequate daily protein (1.8g/kg) and consistent pre/post-workout meal timing.',
         weeks: [
@@ -51,7 +51,7 @@ class TransformationPlansData {
       // Phase 3: Building Strength (Week 3 / Days 15-21)
       TransformationPhase(
         phaseNumber: 3,
-        phaseName: 'Phase 3: Building Strength',
+        phaseName: 'Phase 3: Building strength',
         description: 'Introduce simple resistance exercises, slightly increase difficulty, and learn how to record sets and reps.',
         nutritionFocus: 'Balanced complex carbohydrates for steady energy before and after training.',
         weeks: [
@@ -61,7 +61,7 @@ class TransformationPlansData {
       // Phase 4: Developing Independence & 30-Day Graduation (Weeks 4-5 / Days 22-30)
       TransformationPhase(
         phaseNumber: 4,
-        phaseName: 'Phase 4: Independence & 30-Day Graduation',
+        phaseName: 'Phase 4: Independence & 30-day graduation',
         description: 'Develop workout autonomy, understand programming basics, and complete your 30-day assessment and graduation.',
         nutritionFocus: 'Long-term healthy nutritional lifestyle and preparation for specialized goal nutrition.',
         weeks: [
@@ -77,27 +77,27 @@ class TransformationPlansData {
   // ──────────────────────────────────────────────────────────────────────────
   static final TransformationPlanBlueprint weightLoss60 = TransformationPlanBlueprint(
     id: 'weight_loss_60',
-    title: '60-Day Weight Loss Challenge',
+    title: '60-day weight loss challenge',
     subtitle: 'Ignite fat loss, boost conditioning & build lean athletic definition',
     description:
-        'A high-efficiency, progressive 60-day fat loss programme combining compound strength training, metabolic conditioning, and structured deficit nutrition.',
+        'A high-efficiency, progressive 60-day fat loss programme combining big-lift strength training, metabolic conditioning, and structured deficit nutrition.',
     durationDays: 60,
     goal: 'LOSE',
     difficulty: 'Beginner to Intermediate',
     gradientColorHex: '0xFFFF5E36', // Vibrant Orange-Red
     iconEmoji: '🔥',
     highlights: [
-      '4 Resistance & Conditioning Sessions per Week',
-      'Sustainable Caloric Deficit & High-Protein Guidance',
-      '3 Dedicated Active Recovery & Rest Days per Week',
-      'Home or Gym Equipment Flexibility with Alternatives',
-      'Graduation Guidance: Maintenance, Muscle, or Strength',
+      '4 resistance & conditioning sessions per week',
+      'Sustainable calorie deficit & high-protein guidance',
+      '3 dedicated active recovery & rest days per week',
+      'Home or gym equipment flexibility with alternatives',
+      'Graduation guidance: maintenance, muscle, or strength',
     ],
     phases: [
       // Phase 1: Foundation (Weeks 1-2)
       TransformationPhase(
         phaseNumber: 1,
-        phaseName: 'Phase 1: Foundation & Metabolic Prep',
+        phaseName: 'Phase 1: Foundation & metabolic prep',
         description: 'Establish consistent gym habits, prime movement patterns, and kickstart fat oxidation.',
         nutritionFocus: '20% Caloric deficit with 2.0g protein/kg to protect lean muscle mass.',
         weeks: [
@@ -108,7 +108,7 @@ class TransformationPlansData {
       // Phase 2: Fat Burn (Weeks 3-4)
       TransformationPhase(
         phaseNumber: 2,
-        phaseName: 'Phase 2: Accelerated Fat Burn',
+        phaseName: 'Phase 2: Accelerated fat burn',
         description: 'Increase training density and super-charge daily energy expenditure.',
         nutritionFocus: 'Hydration focus: 3L+ water daily and consistent whole-food nutrition.',
         weeks: [
@@ -119,7 +119,7 @@ class TransformationPlansData {
       // Phase 3: Conditioning (Weeks 5-6)
       TransformationPhase(
         phaseNumber: 3,
-        phaseName: 'Phase 3: High-Density Conditioning',
+        phaseName: 'Phase 3: High-density conditioning',
         description: 'Shorter rest intervals and intensified compound resistance circuits.',
         nutritionFocus: 'Strict macro adherence: prioritize fibrous carbohydrates and lean proteins.',
         weeks: [
@@ -130,7 +130,7 @@ class TransformationPlansData {
       // Phase 4: Final Push (Weeks 7-9 / Days 43-60)
       TransformationPhase(
         phaseNumber: 4,
-        phaseName: 'Phase 4: Final Definition & Peak Recomp',
+        phaseName: 'Phase 4: Final definition & peak recomp',
         description: 'Maximal fat reduction and athletic muscle definition for final transformation reveal.',
         nutritionFocus: 'Final deficit push with clean re-feeds and electrolyte balance.',
         weeks: [
@@ -147,41 +147,41 @@ class TransformationPlansData {
   // ──────────────────────────────────────────────────────────────────────────
   static final TransformationPlanBlueprint muscleBuilding90 = TransformationPlanBlueprint(
     id: 'muscle_building_90',
-    title: '90-Day Muscle Building Challenge',
-    subtitle: 'Pack on dense lean muscle with structured hypertrophy periodization',
+    title: '90-day muscle building challenge',
+    subtitle: 'Pack on dense lean muscle with structured muscle growth periodization',
     description:
-        'A comprehensive 3-month hypertrophy curriculum designed to maximize mechanical tension, muscle protein synthesis, and full-body muscular development.',
+        'A comprehensive 3-month muscle growth curriculum designed to maximize mechanical tension, muscle protein synthesis, and full-body muscular development.',
     durationDays: 90,
     goal: 'GAIN',
     difficulty: 'Beginner to Intermediate',
     gradientColorHex: '0xFF2F6BFF', // Electric Blue
     iconEmoji: '⚡',
     highlights: [
-      'Structured 4-5 Day Hypertrophy Split (40-50 min)',
+      'Structured 4-5 day muscle-building split (40-50 min)',
       '10-15% Clean Caloric Surplus & 2.0g Protein/kg',
-      'Progressive Overload Tracking & 1RM Monitoring',
-      'Scheduled Deload Weeks (Weeks 4 & 8) for Recovery',
-      'Gym & Home Dumbbell Equipment Flexibility',
+      'Weight progression tracking & estimated max monitoring',
+      'Scheduled lighter weeks (weeks 4 & 8) for recovery',
+      'Gym & home dumbbell equipment flexibility',
     ],
     phases: [
       // Phase 1: Base Hypertrophy (Weeks 1-4)
       TransformationPhase(
         phaseNumber: 1,
-        phaseName: 'Phase 1: Foundation Hypertrophy',
+        phaseName: 'Phase 1: Foundation muscle growth',
         description: 'Master compound movements and build neuromuscular efficiency for growth.',
         nutritionFocus: '10-15% Caloric surplus with 2.0g protein/kg for clean bulking.',
         weeks: [
-          _generateHypertrophyWeek(1, 'Baseline Volume & Form Alignment'),
-          _generateHypertrophyWeek(2, 'Progressive Load Ramping'),
-          _generateHypertrophyWeek(3, 'Mechanical Tension Build'),
-          _generateHypertrophyWeek(4, 'Phase 1 Deload & Growth Consolidation'),
+          _generateHypertrophyWeek(1, 'Baseline volume and form'),
+          _generateHypertrophyWeek(2, 'Slowly adding weight'),
+          _generateHypertrophyWeek(3, 'Building tension'),
+          _generateHypertrophyWeek(4, 'Lighter week to recover'),
         ],
       ),
       // Phase 2: Maximum Volume (Weeks 5-8)
       TransformationPhase(
         phaseNumber: 2,
-        phaseName: 'Phase 2: Maximum Hypertrophic Volume',
-        description: 'High volume push-pull-legs stimulus targeting maximum sarcoplasmic hypertrophy.',
+        phaseName: 'Phase 2: Maximum muscle-building volume',
+        description: 'High volume push-pull-legs stimulus targeting maximum sarcoplasmic muscle growth.',
         nutritionFocus: 'Consistent nutrient timing: post-workout carbs and protein synthesis peaks.',
         weeks: [
           _generateHypertrophyWeek(5, 'Volume Accumulation – Upper/Lower Focus'),
@@ -193,14 +193,14 @@ class TransformationPlansData {
       // Phase 3: Peak Mass & Density (Weeks 9-13)
       TransformationPhase(
         phaseNumber: 3,
-        phaseName: 'Phase 3: Peak Mass & Density',
+        phaseName: 'Phase 3: Peak mass & density',
         description: 'Heavy compound loads followed by targeted isolation supersets for deep muscle maturity.',
         nutritionFocus: 'Peak caloric support with clean unrefined carbs and essential fatty acids.',
         weeks: [
           _generateHypertrophyWeek(9, 'Heavy Tension & Muscle Density'),
           _generateHypertrophyWeek(10, 'Targeted Muscle Isolation Blast'),
           _generateHypertrophyWeek(11, 'Peak Overload Week – Personal Records'),
-          _generateHypertrophyWeek(12, 'Final Hypertrophic Surge'),
+          _generateHypertrophyWeek(12, 'Final muscle-building push'),
           _generateHypertrophyWeek(13, 'Transformation Results & Measurement Reveal'),
         ],
       ),
@@ -212,60 +212,60 @@ class TransformationPlansData {
   // ──────────────────────────────────────────────────────────────────────────
   static final TransformationPlanBlueprint strength12Week = TransformationPlanBlueprint(
     id: 'strength_12_week',
-    title: '12-Week Strength Building Challenge',
-    subtitle: 'Skyrocket your Squat, Bench, and Deadlift with periodized strength training',
+    title: '12-week strength building challenge',
+    subtitle: 'Skyrocket your squat, bench, and deadlift with periodized strength training',
     description:
-        'An uncompromising 12-week powerbuilding curriculum designed to build raw tendon strength, core stability, and breakthrough numbers on major compound lifts.',
+        'An uncompromising 12-week powerbuilding curriculum designed to build raw tendon strength, core stability, and breakthrough numbers on major big lifts.',
     durationDays: 84, // 12 weeks × 7 days
     goal: 'STRENGTH',
     difficulty: 'Intermediate',
     gradientColorHex: '0xFF9B51E0', // Deep Royal Purple
     iconEmoji: '🏆',
     highlights: [
-      'Structured 4-Day Strength & Power Split (45-55 min)',
-      'Linear Periodization for Squat, Bench & Deadlift',
-      'Estimated 1RM Tracking & PR Vault Integration',
-      'Scheduled Deload Weeks (Weeks 4, 8 & 11) for CNS Reset',
-      'Commercial Gym & Home Dumbbell Equipment Adaptation',
+      'Structured 4-day strength & power split (45-55 min)',
+      'Linear periodization for squat, bench & deadlift',
+      'Estimated max tracking & personal bests integration',
+      'Scheduled lighter weeks (weeks 4, 8 & 11) to recover',
+      'Commercial gym & home dumbbell equipment adaptation',
     ],
     phases: [
       // Phase 1: Technique & Work Capacity (Weeks 1-4)
       TransformationPhase(
         phaseNumber: 1,
-        phaseName: 'Phase 1: Technical Mastery & Work Capacity',
-        description: 'Hone barbell bar path, core bracing, and establish verified 1RM starting baselines.',
+        phaseName: 'Phase 1: Technical mastery & work capacity',
+        description: 'Hone barbell bar path, core bracing, and establish verified estimated max starting baselines.',
         nutritionFocus: 'Maintenance or slight 5% surplus with balanced micronutrients and creatine.',
         weeks: [
-          _generateStrengthWeek(1, 'Barbell Setup & Baseline 1RM Calibration'),
+          _generateStrengthWeek(1, 'Barbell setup and starting max'),
           _generateStrengthWeek(2, 'Volume Accumulation (5x5 Compound Focus)'),
           _generateStrengthWeek(3, 'Load Progression & Scapular/Hip Stability'),
-          _generateStrengthWeek(4, 'Scheduled Deload & Central Nervous System Recovery'),
+          _generateStrengthWeek(4, 'Lighter week to recover'),
         ],
       ),
       // Phase 2: Heavy Load Accumulation (Weeks 5-8)
       TransformationPhase(
         phaseNumber: 2,
-        phaseName: 'Phase 2: Heavy Load Progression',
-        description: 'Shift from 5-rep sets down to heavy 3-rep sets at 80-85% 1RM.',
+        phaseName: 'Phase 2: Heavy load progression',
+        description: 'Shift from 5-rep sets down to heavy 3-rep sets at 80-85% estimated max.',
         nutritionFocus: 'Pre-workout intra-workout carb fueling to maximize heavy lifting output.',
         weeks: [
           _generateStrengthWeek(5, 'Sub-Maximal Heavy 4-Rep Protocol'),
           _generateStrengthWeek(6, 'High-Intensity Overload & Bar Velocity'),
           _generateStrengthWeek(7, '3-Rep Heavy Strength Wave'),
-          _generateStrengthWeek(8, 'Pre-Peak CNS Deload Week'),
+          _generateStrengthWeek(8, 'Lighter week before the peak'),
         ],
       ),
       // Phase 3: Peak Strength & PR Testing (Weeks 9-12)
       TransformationPhase(
         phaseNumber: 3,
-        phaseName: 'Phase 3: Peak Strength & 1RM Breakthrough',
+        phaseName: 'Phase 3: Peak strength & estimated max breakthrough',
         description: 'Taper volume and maximize intensity to test and smash all-time personal records.',
         nutritionFocus: 'Peak recovery nutrition: sleep, hydration, and high-protein intake.',
         weeks: [
-          _generateStrengthWeek(9, 'Heavy Doubles (2-Rep Protocol at 90% 1RM)'),
+          _generateStrengthWeek(9, 'Heavy doubles (2 reps at 90% of max)'),
           _generateStrengthWeek(10, 'Singles Preparation & Neural Potentiation'),
-          _generateStrengthWeek(11, 'Deload & Mental Readiness Taper'),
-          _generateStrengthWeek(12, 'PR Test Day: Squat, Bench & Deadlift Maxes'),
+          _generateStrengthWeek(11, 'Lighter week before test day'),
+          _generateStrengthWeek(12, 'Max test day: squat, bench and deadlift'),
         ],
       ),
     ],
@@ -306,25 +306,25 @@ class TransformationPlansData {
       return const [
         TransformationMilestone(
           id: 'beg_day_7',
-          title: 'First Week Champion',
+          title: 'First week champion',
           description: 'Completed your first 7 days of movement calibration and healthy habits!',
           triggerDay: 7,
         ),
         TransformationMilestone(
           id: 'beg_day_14',
-          title: 'Habit Builder',
+          title: 'Habit builder',
           description: 'Two consecutive weeks of consistent movement and logging. Routine unlocked!',
           triggerDay: 14,
         ),
         TransformationMilestone(
           id: 'beg_day_21',
-          title: 'Form & Strength Master',
+          title: 'Form & strength master',
           description: 'Three weeks strong! Movement patterns feel natural and confidence is high.',
           triggerDay: 21,
         ),
         TransformationMilestone(
           id: 'beg_day_30',
-          title: '30-Day Fitness Graduate',
+          title: '30-day fitness graduate',
           description: 'Congratulations! You completed the 30-day foundation. Ready to level up!',
           triggerDay: 30,
         ),
@@ -333,31 +333,31 @@ class TransformationPlansData {
       return const [
         TransformationMilestone(
           id: 'wl_day_7',
-          title: 'Week 1 Survivor',
+          title: 'Week 1 survivor',
           description: 'Completed your first 7 days of structured fat loss training!',
           triggerDay: 7,
         ),
         TransformationMilestone(
           id: 'wl_day_14',
-          title: 'Consistency Locked',
+          title: 'Consistency locked',
           description: 'Two weeks of uninterrupted nutrition and workouts logged.',
           triggerDay: 14,
         ),
         TransformationMilestone(
           id: 'wl_day_30',
-          title: 'Mid-Way Champion',
+          title: 'Mid-way champion',
           description: 'Halfway point! First milestone weigh-in and measurements check.',
           triggerDay: 30,
         ),
         TransformationMilestone(
           id: 'wl_day_45',
-          title: 'Definition Peak',
+          title: 'Definition peak',
           description: 'Entering the final definition phase with high metabolic momentum.',
           triggerDay: 45,
         ),
         TransformationMilestone(
           id: 'wl_day_60',
-          title: '60-Day Transformation Master',
+          title: '60-day transformation master',
           description: 'You transformed your body, discipline, and daily lifestyle. Bravo!',
           triggerDay: 60,
         ),
@@ -366,26 +366,26 @@ class TransformationPlansData {
       return const [
         TransformationMilestone(
           id: 'mb_day_7',
-          title: 'Foundation Laid',
-          description: 'First week of high-volume hypertrophy finished strong.',
+          title: 'Foundation laid',
+          description: 'First week of high-volume muscle growth finished strong.',
           triggerDay: 7,
         ),
         TransformationMilestone(
           id: 'mb_day_30',
-          title: 'Base Built',
+          title: 'Base built',
           description: 'Phase 1 complete! Noticeable shoulder and chest fullness.',
           triggerDay: 30,
         ),
         TransformationMilestone(
           id: 'mb_day_60',
-          title: 'Volume Master',
-          description: 'Two full months of hypertrophy overload and nutrition adherence.',
+          title: 'Volume master',
+          description: 'Two full months of muscle growth overload and nutrition adherence.',
           triggerDay: 60,
         ),
         TransformationMilestone(
           id: 'mb_day_90',
-          title: 'Titan Physique',
-          description: '90 Days of serious muscle building completed. Legendary dedication!',
+          title: 'Titan physique',
+          description: '90 days of serious muscle building completed. Legendary dedication!',
           triggerDay: 90,
         ),
       ];
@@ -394,26 +394,26 @@ class TransformationPlansData {
       return const [
         TransformationMilestone(
           id: 'st_day_7',
-          title: 'Form Master',
+          title: 'Form master',
           description: 'Week 1 barbell baselines verified and recorded.',
           triggerDay: 7,
         ),
         TransformationMilestone(
           id: 'st_day_28',
-          title: 'Technique Mastered',
+          title: 'Technique mastered',
           description: 'Phase 1 complete! Solid core bracing and linear progress.',
           triggerDay: 28,
         ),
         TransformationMilestone(
           id: 'st_day_56',
-          title: 'Heavy Lifter',
+          title: 'Heavy lifter',
           description: 'Phase 2 complete! Working sets now above 80% of your starting max.',
           triggerDay: 56,
         ),
         TransformationMilestone(
           id: 'st_day_84',
-          title: 'Strength Record Breaker',
-          description: '12 Weeks done! New personal bests recorded on major compound lifts.',
+          title: 'Strength record breaker',
+          description: '12 weeks done! New personal bests recorded on major big lifts.',
           triggerDay: 84,
         ),
       ];
@@ -427,7 +427,7 @@ class TransformationPlansData {
   static TransformationWeekBlueprint _generateBeginnerWeek1() {
     return TransformationWeekBlueprint(
       weekNumber: 1,
-      focus: 'Movement Patterns & Form Guidance',
+      focus: 'Movement patterns & form guidance',
       weekTip: 'Focus on clean technique and full control on every repetition. Never rush through reps.',
       days: [
         TransformationDayBlueprint(
@@ -510,7 +510,7 @@ class TransformationPlansData {
   static TransformationWeekBlueprint _generateBeginnerWeek2() {
     return TransformationWeekBlueprint(
       weekNumber: 2,
-      focus: 'Beginner Full-Body & Equipment Basics',
+      focus: 'Beginner full-body & equipment basics',
       weekTip: 'Select light weights where the final 2 reps feel moderately challenging but form stays immaculate.',
       days: [
         TransformationDayBlueprint(
@@ -594,7 +594,7 @@ class TransformationPlansData {
   static TransformationWeekBlueprint _generateBeginnerWeek3() {
     return TransformationWeekBlueprint(
       weekNumber: 3,
-      focus: 'Progressive Resistance & Workout Logging',
+      focus: 'Progressive resistance & workout logging',
       weekTip: 'Record every completed set and rep in the session tracker. Tracking builds confidence!',
       days: [
         TransformationDayBlueprint(
@@ -678,7 +678,7 @@ class TransformationPlansData {
   static TransformationWeekBlueprint _generateBeginnerWeek4() {
     return TransformationWeekBlueprint(
       weekNumber: 4,
-      focus: 'Developing Training Independence',
+      focus: 'Developing training independence',
       weekTip: 'Trust your technique and intuition. You now understand exercise pacing and form.',
       days: [
         TransformationDayBlueprint(
@@ -761,7 +761,7 @@ class TransformationPlansData {
   static TransformationWeekBlueprint _generateBeginnerWeek5() {
     return TransformationWeekBlueprint(
       weekNumber: 5,
-      focus: 'Assessment & 30-Day Graduation',
+      focus: 'Assessment & 30-day graduation',
       weekTip: 'Celebrate your dedication! 30 days of consistent training is a massive milestone.',
       days: [
         TransformationDayBlueprint(
@@ -830,9 +830,9 @@ class TransformationPlansData {
       // Phase 3: High-Density Conditioning (Weeks 5-6)
       targetSets = 4;
       targetReps = '15';
-      weekTip = 'High-density circuits: Rest strictly 40 seconds to ignite maximum EPOC (excess post-exercise oxygen consumption).';
+      weekTip = 'Fast circuits: rest only 40 seconds so you keep burning calories after the workout.';
       day1Notes = 'Circuit density: 4 sets of 15 reps with 40s rest intervals.';
-      day2Notes = 'Upper hypertrophy conditioning: 4 sets of 15 reps, fast transitions.';
+      day2Notes = 'Upper body conditioning: 4 sets of 15 reps, short rests.';
       day4Notes = 'High-rep leg burn: 4 sets of 15 reps, explosive drive.';
       day5Notes = 'Peak conditioning: 4 sets of 15 reps to failure on the last set.';
     } else if (weekNum <= 8) {
@@ -1020,16 +1020,16 @@ class TransformationPlansData {
       // Deload Weeks 4 and 8: Reduced volume (2 sets per exercise)
       targetSets = 2;
       targetReps = '8-10';
-      weekTip = 'Deload Week! Reduced volume (2 sets, RPE 6-7) dissipates accumulated systemic fatigue and resensitizes muscle tissue.';
-      chestNotes = 'Deload Chest: 2 sets at RPE 6-7. Focus on clean movement tempo without pushing to failure.';
-      backNotes = 'Deload Back: 2 sets at RPE 6-7. Clean scapular retraction and light pump.';
-      legNotes = 'Deload Legs: 2 sets at RPE 6-7. Maintain joint lubrication and mobility.';
-      shoulderNotes = 'Deload Shoulders & Arms: 2 sets at RPE 6-7. Promote recovery for the next heavy phase.';
+      weekTip = 'Lighter (deload) week! Just 2 easy sets per exercise so your body can recover and grow.';
+      chestNotes = 'Light chest (deload): 2 easy sets. Move cleanly and stop well before failure.';
+      backNotes = 'Light back (deload): 2 easy sets. Squeeze your shoulder blades and keep it light.';
+      legNotes = 'Light legs (deload): 2 easy sets. Keep joints moving freely.';
+      shoulderNotes = 'Light shoulders and arms (deload): 2 easy sets to recover for the next heavy phase.';
     } else if (weekNum == 1) {
       // Week 1: Hypertrophy baseline
       targetSets = 3;
       targetReps = '8-12';
-      weekTip = 'Establish baseline weights for all compound exercises. Focus on explosive concentric and 2-second eccentric.';
+      weekTip = 'Find your starting weights on the main lifts. Lift fast and lower slowly for 2 seconds.';
       chestNotes = 'Baseline volume: 3 sets of 8-12 reps. Log starting loads accurately.';
       backNotes = 'Baseline pulling: 3 sets, full lat flare and controlled rows.';
       legNotes = 'Baseline quad & hamstring: 3 sets, hit parallel depth on squats.';
@@ -1038,25 +1038,25 @@ class TransformationPlansData {
       // Weeks 2-3: Phase 1 Volume Ramp
       targetSets = 4;
       targetReps = '8-12';
-      weekTip = 'Aim to add 1 rep or ${Units.loadStepText(1.25)} to your main compound lifts each week for progressive overload.';
+      weekTip = 'Aim to add 1 rep or ${Units.loadStepText(1.25)} to your main lifts each week.';
       chestNotes = 'Volume accumulation: 4 sets of 8-12 reps. Push each set to 2 reps in reserve.';
       backNotes = 'Back thickness: 4 sets, pull with elbows and squeeze shoulder blades.';
-      legNotes = 'Leg hypertrophy: 4 sets of 8-10 reps with powerful leg drive.';
+      legNotes = 'Legs for size: 4 sets of 8-10 reps, drive hard through your legs.';
       shoulderNotes = 'Cannonball shoulders: 4 sets of 10-12 reps, strict execution.';
     } else if (weekNum <= 7) {
       // Weeks 5-7: Phase 2 Volume Accumulation
       targetSets = 4;
       targetReps = '8-12';
-      weekTip = 'Accumulate quality hypertrophy volume. Ensure protein intake reaches at least 2.0g per kg of bodyweight.';
-      chestNotes = 'Overload chest: 4 sets, 8-12 reps, RPE 8-9 on final set.';
+      weekTip = 'Build quality volume. Eat at least 2 g of protein per kg of bodyweight.';
+      chestNotes = 'Heavy chest: 4 sets of 8-12 reps, make the last set hard.';
       backNotes = 'High-volume back: 4 sets, strict rows and pulldowns with maximal squeeze.';
       legNotes = 'Leg overload: 4 sets, progressive weight increases on squats.';
-      shoulderNotes = 'Shoulder hypertrophy: 4 sets, full range lateral raises and presses.';
+      shoulderNotes = 'Shoulders for size: 4 sets, full range raises and presses.';
     } else if (weekNum <= 10) {
       // Weeks 9-10: Phase 3 Heavy Mechanical Tension
       targetSets = 4;
       targetReps = '6-8';
-      weekTip = 'Heavier resistance stimulates high-threshold motor units. Rest 90-120 seconds between sets.';
+      weekTip = 'Heavier weights build more muscle. Rest 90-120 seconds between sets.';
       chestNotes = 'Heavy mechanical tension: 4 sets of 6-8 reps with heavier working weight.';
       backNotes = 'Heavy compound rows: 4 sets of 6-8 reps, strict bracing.';
       legNotes = 'Heavy squat loading: 4 sets of 6-8 reps, explosive drive out of the hole.';
@@ -1065,7 +1065,7 @@ class TransformationPlansData {
       // Week 11: Phase 3 Peak Overload & PR Testing
       targetSets = 4;
       targetReps = '5-6';
-      weekTip = 'Test your personal records! Your 10 weeks of progressive overload culminate this week in the PR Vault.';
+      weekTip = 'Test your personal bests! 10 weeks of adding weight pay off this week.';
       chestNotes = 'PR Bench Press attempt: 4 sets of 5-6 reps, push for a new 5RM.';
       backNotes = 'PR Row attempt: 4 sets of 5-6 reps, maximum strength execution.';
       legNotes = 'PR Squat attempt: 4 sets of 5-6 reps, test your lower body power.';
@@ -1074,7 +1074,7 @@ class TransformationPlansData {
       // Week 12: Phase 3 Metabolic Overload & Drop Sets
       targetSets = 4;
       targetReps = '10-12';
-      weekTip = 'Chase maximal muscle pump and cellular swelling. Final set includes a controlled drop set.';
+      weekTip = 'Chase a big pump. On the last set, drop the weight and keep going.';
       chestNotes = 'Metabolic pump: 4 sets of 10-12 reps, 1 drop set on final exercise.';
       backNotes = 'Back blood pooling: 4 sets of 10-12 reps with squeeze holds.';
       legNotes = 'High-rep leg pump: 4 sets of 10-12 reps, deep quadriceps burn.';
@@ -1192,7 +1192,7 @@ class TransformationPlansData {
           dayType: 'rest',
           muscleGroup: 'Weekly Progress & Rest',
           exerciseNames: [],
-          notes: 'Review week tonnage and prepare for next week progressive overload.',
+          notes: 'Review this week and get ready to add a little weight next week.',
         ),
       ]);
     }
@@ -1232,11 +1232,11 @@ class TransformationPlansData {
       deadliftReps = '5';
       pressSets = 3;
       pressReps = '5';
-      weekTip = 'Scheduled Deload Week! Reduced volume (3 sets, RPE 6-7) dissipates central nervous system fatigue and allows tendons to supercompensate.';
-      benchNotes = 'Deload Bench: 3 crisp sets of 5 reps. Focus on bar speed and scapular stability without pushing near failure.';
-      squatNotes = 'Deload Squat: 3 sets of 5 reps at moderate load. Lubricate knee and hip joints with perfect depth.';
-      deadliftNotes = 'Deload Deadlift: 3 sets of 5 reps. Perfect hip wedge and explosive floor push.';
-      pressNotes = 'Deload Overhead: 3 sets of 5 reps. Solid core bracing and active overhead lockout.';
+      weekTip = 'Lighter (deload) week! Just 3 easy sets per lift so your body and joints can recover.';
+      benchNotes = 'Light bench (deload): 3 crisp sets of 5. Move the bar fast and stop well before failure.';
+      squatNotes = 'Light squat (deload): 3 sets of 5 at a moderate weight, with full depth.';
+      deadliftNotes = 'Light deadlift (deload): 3 sets of 5. Set your hips and push the floor away.';
+      pressNotes = 'Light overhead press (deload): 3 sets of 5. Brace your core and lock out overhead.';
     } else if (weekNum <= 3) {
       // Phase 1 (Weeks 1-3): Technical Foundation & 5x5 Compound Accumulation
       benchSets = 5;
@@ -1247,7 +1247,7 @@ class TransformationPlansData {
       deadliftReps = '5';
       pressSets = 4;
       pressReps = '6-8';
-      weekTip = 'Phase 1: 5x5 Compound Foundation. Rest 2–3 minutes between working sets to ensure complete ATP-CP system recovery.';
+      weekTip = 'Phase 1: 5x5 on the big lifts. Rest 2–3 minutes between working sets.';
       benchNotes = '5x5 Bench: Maintain firm leg drive, retracted shoulder blades, and controlled bar path.';
       squatNotes = '5x5 Squat: Brace abdominal wall with valsalva maneuver before every descent. Hit parallel depth.';
       deadliftNotes = 'Heavy Deadlift: 4 sets of 5 reps. Lock out fully with glutes, avoiding lumbar hyperextension.';
@@ -1262,7 +1262,7 @@ class TransformationPlansData {
       deadliftReps = '3-5';
       pressSets = 4;
       pressReps = '5';
-      weekTip = 'Phase 2: Heavy Strength Progression. Shift to heavy 3–5 rep working sets with 1–2 reps in reserve (RPE 8).';
+      weekTip = 'Phase 2: Heavier sets. Do 3–5 reps per set and stop with 1–2 reps left in the tank.';
       benchNotes = 'Heavy Bench: 4 sets of 3-5 reps. Drive through feet and press explosively off chest.';
       squatNotes = 'Heavy Squat: 4 sets of 3-5 reps. Maintain upright torso and drive out of the hole.';
       deadliftNotes = 'Heavy Pulling: 4 sets of 3-5 reps. Squeeze lats tight and maintain bar contact against shins.';
@@ -1277,7 +1277,7 @@ class TransformationPlansData {
       deadliftReps = '3';
       pressSets = 3;
       pressReps = '5';
-      weekTip = 'Phase 3: Heavy Triples (3 reps) at ~85–90% 1RM. Rest 3 minutes between heavy sets for maximal motor unit recruitment.';
+      weekTip = 'Phase 3: Heavy triples (3 reps) at about 85–90% of your max. Rest 3 minutes between heavy sets.';
       benchNotes = 'Heavy Triples Bench: 4 sets of 3 reps. Maximum focus and crisp bar velocity.';
       squatNotes = 'Heavy Triples Squat: 4 sets of 3 reps. Unshakeable core brace and explosive drive.';
       deadliftNotes = 'Heavy Triples Deadlift: 3 sets of 3 reps. Clean pulls with maximum intent.';
@@ -1292,7 +1292,7 @@ class TransformationPlansData {
       deadliftReps = '3-5';
       pressSets = 3;
       pressReps = '5';
-      weekTip = 'Week 12 Peak & Graduation! Record your clean working weights to update your estimated 1RMs in the PR Vault, then celebrate your 12-week transformation!';
+      weekTip = 'Week 12: peak and finish! Log your best clean sets to update your estimated maxes, then celebrate 12 weeks of work!';
       benchNotes = 'Peak Bench: 3 crisp sets of 3-5 reps. Celebrate your strength breakthrough!';
       squatNotes = 'Peak Squat: 3 crisp sets of 3-5 reps. Showcase your leg armor and depth.';
       deadliftNotes = 'Peak Deadlift: 3 crisp sets of 3-5 reps. Powerful, decisive pulls from the floor.';
@@ -1305,14 +1305,14 @@ class TransformationPlansData {
             dayType: 'active_recovery',
             muscleGroup: '12-Week Strength Titan Celebration & Graduation',
             exerciseNames: [],
-            notes: 'Congratulations on completing 12 weeks of strength building! Review your 1RM milestones in PR Vault and choose your graduation pathway.',
+            notes: 'Congratulations on 12 weeks of strength building! Review your personal bests and pick what to do next.',
           )
         : const TransformationDayBlueprint(
             dayIndex: 7,
             dayType: 'rest',
             muscleGroup: 'Weekly Tonnage Assessment & Rest',
             exerciseNames: [],
-            notes: 'Inspect estimated 1RM trends in PR Vault and rest.',
+            notes: 'Look over your estimated max trends and rest.',
           );
 
     return TransformationWeekBlueprint(

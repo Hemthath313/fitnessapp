@@ -103,7 +103,7 @@ class _TransformationLogMealDialogState
                     ),
                     SizedBox(height: 2.h),
                     Text(
-                      'Day ${widget.dayNumber} • Planned Nutrition',
+                      'Day ${widget.dayNumber} • Planned nutrition',
                       style: TextStyle(
                         color: ColorManager.textSecondary,
                         fontSize: 12.sp,
@@ -167,7 +167,7 @@ class _TransformationLogMealDialogState
             children: [
               Expanded(
                 child: Text(
-                  'Portion Eaten: ${(_portionScale * 100).toInt()}%',
+                  'Portion eaten: ${(_portionScale * 100).toInt()}%',
                   style: TextStyle(
                     color: ColorManager.textPrimary,
                     fontSize: 13.sp,
@@ -286,9 +286,9 @@ class _TransformationLogMealDialogState
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Icon(Icons.check_circle_outline_rounded, color: ColorManager.onMint),
+                  : Icon(Icons.check_circle_outline_rounded, color: ColorManager.onMint),
               label: Text(
-                _isLogging ? 'Logging...' : 'Log to Gym Buddy Food Tracker',
+                _isLogging ? 'Logging...' : 'Log to food tracker',
                 style: TextStyle(
                   color: ColorManager.onMint,
                   fontSize: 14.sp,

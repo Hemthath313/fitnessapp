@@ -50,7 +50,7 @@ class FitnessDataWidget extends StatefulWidget {
         targetCalories:
             transformationProvider.activeTransformation!.targetCalories,
         hasValidTarget: true,
-        sourceDescription: 'Transformation Target',
+        sourceDescription: 'Programme target',
       );
     }
 
@@ -62,7 +62,7 @@ class FitnessDataWidget extends StatefulWidget {
       return CalorieGoalInfo(
         targetCalories: configuredTarget,
         hasValidTarget: true,
-        sourceDescription: 'Daily Goal',
+        sourceDescription: 'Daily goal',
       );
     }
 
@@ -81,7 +81,7 @@ class FitnessDataWidget extends StatefulWidget {
         return CalorieGoalInfo(
           targetCalories: target,
           hasValidTarget: true,
-          sourceDescription: 'TDEE Target',
+          sourceDescription: 'Daily calorie target',
         );
       }
     }
@@ -109,7 +109,7 @@ class FitnessDataWidget extends StatefulWidget {
         return CalorieGoalInfo(
           targetCalories: target,
           hasValidTarget: true,
-          sourceDescription: 'TDEE Target',
+          sourceDescription: 'Daily calorie target',
         );
       }
     }
@@ -118,7 +118,7 @@ class FitnessDataWidget extends StatefulWidget {
     return const CalorieGoalInfo(
       targetCalories: null,
       hasValidTarget: false,
-      sourceDescription: 'Target Not Set',
+      sourceDescription: 'Target not set',
     );
   }
 
@@ -346,7 +346,7 @@ class _FitnessDataWidgetState extends State<FitnessDataWidget> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Daily Calorie Tracker',
+                          'Daily calorie tracker',
                           style: TextStyle(
                             color: textColor,
                             fontSize: 16.sp,
@@ -424,7 +424,7 @@ class _FitnessDataWidgetState extends State<FitnessDataWidget> {
                                     label: "Goal",
                                     value: hasTarget
                                         ? "${targetCalories.toStringAsFixed(0)} kcal"
-                                        : "Not Set",
+                                        : "Not set",
                                     dotColor: ColorManager.primary,
                                     textColor: calorieSecondaryText,
                                     valueColor: textColor,
@@ -453,7 +453,7 @@ class _FitnessDataWidgetState extends State<FitnessDataWidget> {
                                   SizedBox(width: 6.w),
                                   Flexible(
                                     child: Text(
-                                      'Set daily calorie target in Profile',
+                                      'Set daily calorie target in profile',
                                       style: TextStyle(
                                         color: isDarkMode ? ColorManager.primaryText : Colors.white,
                                         fontSize: 12.sp,
@@ -575,7 +575,7 @@ class _FitnessDataWidgetState extends State<FitnessDataWidget> {
                                   child: LinearProgressIndicator(
                                     value: waterPercent,
                                     backgroundColor: isDarkMode ? Colors.white10 : Colors.grey.withValues(alpha: 0.1),
-                                    valueColor: const AlwaysStoppedAnimation<Color>(ColorManager.primary),
+                                    valueColor: AlwaysStoppedAnimation<Color>(ColorManager.primary),
                                     minHeight: 6.h,
                                   ),
                                 ),

@@ -63,8 +63,8 @@ void main() {
 
       // Featured Card
       expect(find.byKey(const Key('featured_challenge_card')), findsOneWidget);
-      expect(find.text('FEATURED PROGRAMME'), findsOneWidget);
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('Featured programme'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.byKey(const Key('explore_challenge_cta')), findsOneWidget);
 
       // Preserved carousel
@@ -78,7 +78,7 @@ void main() {
       final now = DateTime.now();
       final activeState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: now,
         targetEndDate: now.add(const Duration(days: 60)),
         currentDay: 12,
@@ -89,7 +89,7 @@ void main() {
         milestones: const [
           TransformationMilestone(
             id: 'wl_day_14',
-            title: 'Consistency Locked',
+            title: 'Consistency locked',
             description: 'Two weeks of uninterrupted nutrition and workouts logged.',
             triggerDay: 14,
           ),
@@ -111,15 +111,15 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(const Key('active_challenge_card')),
-          matching: find.text('ACTIVE CHALLENGE'),
+          matching: find.text('Active challenge'),
         ),
         findsOneWidget,
       );
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.text('Day 12 of 60'), findsOneWidget);
       expect(find.text('8% Completed'), findsOneWidget);
       expect(find.byKey(const Key('continue_challenge_cta')), findsOneWidget);
-      expect(find.textContaining('Next Milestone: Consistency Locked'), findsOneWidget);
+      expect(find.textContaining('Next milestone: Consistency locked'), findsOneWidget);
     });
 
     testWidgets('3. Displays Completed Challenge Card when plan is finished in history',
@@ -128,7 +128,7 @@ void main() {
 
       final completedState = UserTransformationState(
         planId: 'weight_loss_60',
-        planTitle: '60-Day Weight Loss Challenge',
+        planTitle: '60-day weight loss challenge',
         startDate: DateTime.now().subtract(const Duration(days: 60)),
         targetEndDate: DateTime.now(),
         currentDay: 60,
@@ -152,13 +152,13 @@ void main() {
 
       // Completed Card
       expect(find.byKey(const Key('completed_challenge_card')), findsOneWidget);
-      expect(find.text('PROGRAMME COMPLETED'), findsOneWidget);
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('Programme completed'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.byKey(const Key('explore_another_challenge_cta')), findsOneWidget);
     });
   });
 
-  group('Transformation Plans Hub & Detail Screen Tests', () {
+  group('Transformation plans Hub & Detail Screen Tests', () {
     testWidgets('TransformationHubScreen renders primary and specialised programmes',
         (tester) async {
       _configureTestViewport(tester);
@@ -172,40 +172,40 @@ void main() {
       await tester.pumpAndSettle();
 
       // Title & Primary Section Header
-      expect(find.text('Transformation Plans'), findsOneWidget);
-      expect(find.text('Primary Programmes (3)'), findsOneWidget);
+      expect(find.text('Transformation plans'), findsOneWidget);
+      expect(find.text('Primary programmes (3)'), findsOneWidget);
 
       // Primary programmes visible
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
 
       // Scroll to 60-Day Weight Loss Challenge
       await tester.scrollUntilVisible(
-        find.text('60-Day Weight Loss Challenge'),
+        find.text('60-day weight loss challenge'),
         300,
       );
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
 
       // Scroll to 90-Day Muscle Building
       await tester.scrollUntilVisible(
-        find.text('90-Day Muscle Building Challenge'),
+        find.text('90-day muscle building challenge'),
         300,
       );
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
 
       // Scroll to specialised section & programme
       await tester.scrollUntilVisible(
-        find.text('12-Week Strength Building Challenge'),
+        find.text('12-week strength building challenge'),
         300,
       );
-      expect(find.text('Specialised Programmes (1)'), findsOneWidget);
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('Specialised programmes (1)'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
 
       // View All also lists the mini challenges from the dashboard shelf
       await tester.scrollUntilVisible(
-        find.text('Mini Challenges (2)'),
+        find.text('Mini challenges (2)'),
         300,
       );
-      expect(find.text('Mini Challenges (2)'), findsOneWidget);
+      expect(find.text('Mini challenges (2)'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text(StringsManager.sixPackChallenge),
@@ -213,14 +213,14 @@ void main() {
       );
       expect(find.text(StringsManager.sixPackChallenge), findsOneWidget);
       expect(find.text('30-DAY CHALLENGE'), findsOneWidget);
-      expect(find.text('Start Day 1'), findsOneWidget);
+      expect(find.text('Start day 1'), findsOneWidget);
 
       await tester.scrollUntilVisible(
         find.text(StringsManager.exerciseOfWeek),
         300,
       );
       expect(find.text(StringsManager.exerciseOfWeek), findsOneWidget);
-      expect(find.text('WEEKLY TECHNIQUE'), findsOneWidget);
+      expect(find.text('Weekly technique'), findsOneWidget);
     });
 
     testWidgets('TransformationPlanDetailScreen renders dynamic programme curriculum',
@@ -241,17 +241,18 @@ void main() {
       await tester.pumpAndSettle();
 
       // Header & Title
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
       expect(find.text('90 DAYS'), findsOneWidget);
 
       // Curriculum & Highlights
-      expect(find.text('Programme Overview'), findsOneWidget);
-      expect(find.text('Curriculum Roadmap'), findsOneWidget);
-      expect(find.text('Milestone Checkpoints'), findsOneWidget);
+      expect(find.text('Programme overview'), findsOneWidget);
+      expect(find.text('Curriculum roadmap'), findsOneWidget);
+      expect(find.text('Milestone checkpoints'), findsOneWidget);
 
       // Bottom CTA button
       expect(find.byKey(const Key('plan_detail_bottom_cta')), findsOneWidget);
-      expect(find.text('Start 90-Day Muscle Building Challenge'), findsOneWidget);
+      // No subscription in this test: a free user, so the button says Pro.
+      expect(find.text('Unlock this plan with Pro'), findsOneWidget);
     });
   });
 }

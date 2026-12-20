@@ -105,10 +105,22 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
       size: size,
       request: const AdRequest(),
       listener: BannerAdListener(
-        onAdLoaded: (_) {
+        onAdLoaded: (ad) async {
           debugPrint('[Ads] banner loaded ($adUnitId, ${widget.pageName})');
+          // An adaptive slot can get a smaller ad (e.g. 468x60). Size the box
+          // to the ad that actually loaded, so no empty black strips show
+          // above and below it.
+          AdSize? loadedSize;
+          try {
+            loadedSize = await (ad as BannerAd).getPlatformAdSize();
+          } catch (_) {}
           if (mounted) {
             setState(() {
+              if (loadedSize != null &&
+                  loadedSize.width > 0 &&
+                  loadedSize.height > 0) {
+                _adSize = loadedSize;
+              }
               _isAdLoaded = true;
             });
           }
@@ -172,7 +184,14 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
         : SizedBox(
             width: double.infinity,
             height: displayHeight,
-            child: AdWidget(ad: _bannerAd!),
+            // The ad at its own width, centred (no black side strips).
+            child: Center(
+              child: SizedBox(
+                width: displayWidth,
+                height: displayHeight,
+                child: AdWidget(ad: _bannerAd!),
+              ),
+            ),
           );
 
     if (widget.bottomMargin > 0.0) {

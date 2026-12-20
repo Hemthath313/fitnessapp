@@ -195,7 +195,7 @@ class ProPlansTrial {
       context,
       title: 'Try Pro plans for 24 hours',
       message:
-          'Watch one short video to unlock Workout Splits and the Plan Builder '
+          'Watch one short video to unlock workout splits and the plan builder '
           '(build and save your weekly plan) for 24 hours. Available once a week. '
           'Pro unlocks them for good, with no ads.',
       watchLabel: 'Watch video, unlock 24h',

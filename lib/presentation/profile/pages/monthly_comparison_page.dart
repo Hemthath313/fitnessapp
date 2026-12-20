@@ -67,10 +67,8 @@ class _MonthlyComparisonPageState extends State<MonthlyComparisonPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: ColorManager.background,
       appBar: AppBar(
-        backgroundColor: ColorManager.background,
-        title: Text('Monthly Comparison', style: StyleManager.skillNameTextStyle),
+        title: Text('Monthly comparison', style: StyleManager.skillNameTextStyle),
         iconTheme: IconThemeData(color: ColorManager.textPrimary),
       ),
       body: _isLoading
@@ -205,7 +203,7 @@ class _MonthlyComparisonPageState extends State<MonthlyComparisonPage> {
       padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text('Body Part', style: _headerStyle)),
+          Expanded(flex: 2, child: Text('Body part', style: _headerStyle)),
           Expanded(child: Text('M1', style: _headerStyle, textAlign: TextAlign.center)),
           Expanded(child: Text('M2', style: _headerStyle, textAlign: TextAlign.center)),
           Expanded(child: Text('Diff', style: _headerStyle, textAlign: TextAlign.right)),

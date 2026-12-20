@@ -97,8 +97,8 @@ void main() {
       expect(beginnerPlan.difficulty, equals('Beginner'));
       expect(beginnerPlan.goal, equals('MAINTAIN'));
       expect(beginnerPlan.highlights.length, greaterThanOrEqualTo(4));
-      expect(beginnerPlan.highlights.any((h) => h.contains('3 Manageable 25–35 Min')), isTrue);
-      expect(beginnerPlan.highlights.any((h) => h.contains('4 Scheduled Active Recovery & Rest Days')), isTrue);
+      expect(beginnerPlan.highlights.any((h) => h.contains('3 manageable 25–35 min')), isTrue);
+      expect(beginnerPlan.highlights.any((h) => h.contains('4 scheduled active recovery & rest days')), isTrue);
     });
 
     test('2. Total days across all 5 weeks equals exactly 30 days without ghost days', () {
@@ -326,17 +326,17 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check title and highlights
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
       expect(find.text('30 DAYS'), findsOneWidget);
-      expect(find.text('Beginner Guide: What to Expect'), findsOneWidget);
+      expect(find.text('Beginner guide: what to expect'), findsOneWidget);
 
       // Check Beginner Onboarding Card contents
       expect(find.byKey(const Key('beginner_onboarding_guide_card')), findsOneWidget);
-      expect(find.text('3 Workouts per Week'), findsOneWidget);
-      expect(find.text('4 Recovery & Rest Days'), findsOneWidget);
-      expect(find.text('Home or Gym Flexibility'), findsOneWidget);
-      expect(find.text('Guided Workout Tracking'), findsOneWidget);
-      expect(find.text('Lifelong Habit & Graduation'), findsOneWidget);
+      expect(find.text('3 workouts a week'), findsOneWidget);
+      expect(find.text('4 recovery and rest days'), findsOneWidget);
+      expect(find.text('Home or gym'), findsOneWidget);
+      expect(find.text('Guided workout tracking'), findsOneWidget);
+      expect(find.text('Habits that last'), findsOneWidget);
 
       // Check CTA
       expect(find.byKey(const Key('plan_detail_bottom_cta')), findsOneWidget);
@@ -363,7 +363,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
       expect(find.text('Day 1 of 30'), findsOneWidget);
       // Tips, nutrition and advice live in the folded "Plan guide" section.
       await tester.ensureVisible(find.byKey(const Key('plan_guide_toggle')));
@@ -371,13 +371,13 @@ void main() {
       await tester.tap(find.byKey(const Key('plan_guide_toggle')));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('beginner_roadmap_orientation_banner')), findsOneWidget);
-      expect(find.textContaining('Beginner Rule: Form beats weight'), findsOneWidget);
+      expect(find.textContaining('Beginner rule: form beats weight'), findsOneWidget);
     });
 
     testWidgets('14. Graduation Screen renders all 4 progression pathways without auto-enrolment', (tester) async {
       final completedState = UserTransformationState(
         planId: 'beginner_fitness_30',
-        planTitle: 'Complete Beginner – 30 Days',
+        planTitle: 'Complete beginner – 30 days',
         startDate: DateTime.now().subtract(const Duration(days: 30)),
         targetEndDate: DateTime.now(),
         currentDay: 30,
@@ -398,24 +398,24 @@ void main() {
       await tester.pumpAndSettle();
 
       // Check trophy and completion title
-      expect(find.text('Complete Beginner – 30 Days'), findsOneWidget);
-      expect(find.text('Graduate to Your Next Programme'), findsOneWidget);
+      expect(find.text('Complete beginner – 30 days'), findsOneWidget);
+      expect(find.text('Graduate to your next programme'), findsOneWidget);
 
       // Verify all 4 progression options are present:
       // 1. Muscle Building
-      expect(find.text('90-Day Muscle Building Challenge'), findsOneWidget);
+      expect(find.text('90-day muscle building challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_to_muscle_building_btn')), findsOneWidget);
 
       // 2. Weight Loss
-      expect(find.text('60-Day Weight Loss Challenge'), findsOneWidget);
+      expect(find.text('60-day weight loss challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_to_weight_loss_btn')), findsOneWidget);
 
       // 3. Strength Building
-      expect(find.text('12-Week Strength Building Challenge'), findsOneWidget);
+      expect(find.text('12-week strength building challenge'), findsOneWidget);
       expect(find.byKey(const Key('graduate_to_strength_btn')), findsOneWidget);
 
       // 4. Continued General Fitness
-      expect(find.text('Continued General Fitness'), findsOneWidget);
+      expect(find.text('Continued general fitness'), findsOneWidget);
       expect(find.byKey(const Key('graduate_to_maintenance_btn')), findsOneWidget);
 
       // Tap Muscle Building CTA -> navigates to plan detail without auto-enrolling
@@ -423,7 +423,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('graduate_to_muscle_building_btn')));
       await tester.pumpAndSettle();
-      expect(find.text('90-Day Muscle Building Challenge'), findsAtLeastNWidgets(1));
+      expect(find.text('90-day muscle building challenge'), findsAtLeastNWidgets(1));
     });
   });
 }

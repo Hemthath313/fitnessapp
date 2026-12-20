@@ -56,7 +56,7 @@ class MealDetailsSheet extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Foods & Ingredients:',
+                'Foods & ingredients:',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: ColorManager.textPrimary,
@@ -64,7 +64,7 @@ class MealDetailsSheet extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Add food',
+                tooltip: 'Add ingredient note',
                 onPressed: () => _showAddFoodDialog(context),
                 icon: Icon(Icons.add_circle, color: ColorManager.primaryText, size: 24.sp),
               ),
@@ -119,7 +119,7 @@ class MealDetailsSheet extends StatelessWidget {
               onPressed: onSwapMeal,
               icon: Icon(Icons.swap_horiz, size: 20.sp),
               label: Text(
-                'Swap With Library Meal',
+                'Swap with library meal',
                 style: TextStyle(color: ColorManager.onMint, fontSize: 14.sp, fontWeight: FontWeight.bold),
               ),
               style: ElevatedButton.styleFrom(
@@ -139,7 +139,7 @@ class MealDetailsSheet extends StatelessWidget {
                 onPressed: onDelete,
                 icon: Icon(Icons.delete_outline_rounded, size: 20.sp),
                 label: Text(
-                  'Remove This Meal',
+                  'Remove this meal',
                   style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.bold),
                 ),
                 style: TextButton.styleFrom(
@@ -160,12 +160,12 @@ class MealDetailsSheet extends StatelessWidget {
       context: context,
       builder: (c) => AlertDialog(
         backgroundColor: ColorManager.surface,
-        title: Text("Add Food Item", style: TextStyle(color: ColorManager.textPrimary, fontSize: 18.sp)),
+        title: Text("Add ingredient note", style: TextStyle(color: ColorManager.textPrimary, fontSize: 18.sp)),
         content: TextField(
           controller: controller,
           style: TextStyle(color: ColorManager.textPrimary),
           decoration: InputDecoration(
-            hintText: "e.g., 1 Banana", 
+            hintText: "e.g., 1 Banana (note only)",
             hintStyle: TextStyle(color: ColorManager.textTertiary)
           ),
         ),
@@ -179,7 +179,7 @@ class MealDetailsSheet extends StatelessWidget {
               }
             },
             style: ElevatedButton.styleFrom(backgroundColor: ColorManager.primary),
-            child: const Text("Add", style: TextStyle(color: ColorManager.onMint)),
+            child: Text("Add", style: TextStyle(color: ColorManager.onMint)),
           )
         ],
       ),
