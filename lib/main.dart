@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:fitness_app/app/app.dart';
 import 'package:fitness_app/services/ad_consent_service.dart';
 import 'package:fitness_app/services/notification_service.dart';
+import 'package:fitness_app/services/revenuecat_service.dart';
 import 'package:fitness_app/utils/units.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart'; // For kDebugMode
@@ -73,6 +75,13 @@ void main() {
 
       // Consent form (EU/UK) and then the ads SDK, without blocking startup.
       unawaited(AdConsentService.initialize());
+
+      // Configure RevenueCat SDK without blocking first frame.
+      String? currentUid;
+      try {
+        currentUid = FirebaseAuth.instance.currentUser?.uid;
+      } catch (_) {}
+      unawaited(RevenueCatService().initialize(appUserId: currentUid));
     },
     (error, stackTrace) {
       // Send all Dart errors to Crashlytics

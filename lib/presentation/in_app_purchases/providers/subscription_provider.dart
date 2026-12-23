@@ -4,10 +4,12 @@ import 'dart:io' show Platform;
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fitness_app/services/iap_service.dart';
+import 'package:fitness_app/services/revenuecat_service.dart';
 import 'package:fitness_app/utils/report_error.dart';
 import 'package:flutter/foundation.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
+import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Manages premium subscription status.
@@ -56,6 +58,7 @@ class SubscriptionProvider with ChangeNotifier {
   List<SubscriptionPlan> _plans = [];
   StreamSubscription<PurchaseDetails>? _purchaseSubscription;
   StreamSubscription<User?>? _authSubscription;
+  StreamSubscription<CustomerInfo>? _rcSubscription;
 
   /// Debug builds only: act as Pro to test Pro screens without buying.
   /// Always off in release and profile builds (kDebugMode is false there).
@@ -330,8 +333,20 @@ class SubscriptionProvider with ChangeNotifier {
     }
 
     try {
+      final rc = RevenueCatService();
+      _rcSubscription = rc.customerInfoStream.listen(_applyRevenueCatInfo);
+      final latestRc = rc.latestCustomerInfo;
+      if (latestRc != null) {
+        await _applyRevenueCatInfo(latestRc);
+      }
+    } catch (e) {
+      debugPrint('SubscriptionProvider: RevenueCat listener error: $e');
+    }
+
+    try {
       _authSubscription =
           FirebaseAuth.instance.authStateChanges().listen((User? user) async {
+        unawaited(RevenueCatService().syncUser(user?.uid));
         if (user == null) {
           _isPremium = false;
           _isLifetime = false;
@@ -524,10 +539,25 @@ class SubscriptionProvider with ChangeNotifier {
     }
   }
 
+  Future<void> _applyRevenueCatInfo(CustomerInfo info) async {
+    final state = RevenueCatService.parseEntitlement(info);
+    if (!state.isPro) return;
+    final lifetime = state.isLifetime || _isLifetime;
+    if (_playIsSourceOfTruth) {
+      await _applyPlayEntitlement(premium: true, lifetime: lifetime);
+    } else {
+      await setPremiumStatus(true, isLifetime: lifetime);
+    }
+  }
+
   Future<void> restorePurchases() async {
     _isLoading = true;
     notifyListeners();
     try {
+      final rcInfo = await RevenueCatService().restorePurchases();
+      if (rcInfo != null) {
+        await _applyRevenueCatInfo(rcInfo);
+      }
       await iapService.restorePurchases();
       // purchase stream handler will set premium if entitlement exists
       await loadPremiumStatus();
@@ -838,6 +868,27 @@ class SubscriptionProvider with ChangeNotifier {
 
   Future<void> buyPlan(SubscriptionPlan plan) async {
     try {
+      final rc = RevenueCatService();
+      if (rc.isConfigured) {
+        final packages = await rc.getPackages();
+        final targetType = plan.isLifetime
+            ? PackageType.lifetime
+            : (plan.isYearly ? PackageType.annual : PackageType.monthly);
+        Package? matched;
+        for (final pkg in packages) {
+          if (pkg.packageType == targetType) {
+            matched = pkg;
+            break;
+          }
+        }
+        if (matched != null) {
+          final info = await rc.purchasePackage(matched);
+          if (info != null) {
+            await _applyRevenueCatInfo(info);
+          }
+          return;
+        }
+      }
       await iapService.buyProduct(plan.productDetails);
     } catch (e) {
       // If the store says the item is already owned, we should restore instead.
@@ -853,6 +904,7 @@ class SubscriptionProvider with ChangeNotifier {
   void dispose() {
     _purchaseSubscription?.cancel();
     _authSubscription?.cancel();
+    _rcSubscription?.cancel();
     _iapService?.dispose();
     super.dispose();
   }
